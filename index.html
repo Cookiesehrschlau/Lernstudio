@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3569d4">
+<title>Green Line 1 · Lernstudio</title>
+<meta name="claude:search" content="Lernstudio für den Englisch-Wortschatz des Schulbuchs Green Line 1. Man wählt Units und Abschnitte aus und übt Vokabeln mit Karteikarten, Schreiben, Multiple Choice oder Zuordnen. Dazu gibt es Grammatik G1–G37 mit Erklärungen, Beispielen und prüfbaren Übungen, Lernstatistiken, Farbwahl und Dunkelmodus. Aufgeräumte, helle Lern-App ähnlich Quizlet oder Anki.">
+<style>
+:root{--accent:#3569d4;--accent-rgb:53,105,212;--bg:#f4f6fb;--surface:#fff;--surface2:#eef2f9;--text:#172033;--muted:#6d7890;--border:#e1e6f0;--shadow:0 12px 35px rgba(27,43,78,.08);--radius:20px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .2s,color .2s}
+body.dark{--bg:#101522;--surface:#192233;--surface2:#222e42;--text:#edf2fc;--muted:#a3afc4;--border:#303d53;--shadow:0 14px 36px rgba(0,0,0,.24)}
+button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(var(--accent-rgb),.35);outline-offset:2px}
+.topbar{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,48px);background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.03em}.logo{width:38px;height:38px;border-radius:12px;background:var(--accent);color:white;display:grid;place-items:center;font-weight:900}.brand small{display:block;color:var(--muted);font-weight:500;letter-spacing:0;font-size:11px}
+.top-actions{display:flex;gap:10px;align-items:center}.icon-btn{width:42px;height:42px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:13px;font-size:19px}
+main{max-width:1180px;margin:0 auto;padding:34px 22px 70px}.welcome{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:26px}.eyebrow{color:var(--accent);font-weight:800;text-transform:uppercase;letter-spacing:.11em;font-size:11px}.welcome h1{font-size:clamp(28px,4vw,42px);line-height:1.08;letter-spacing:-.045em;margin:8px 0}.welcome p{color:var(--muted);margin:0;max-width:620px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);min-height:180px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;transition:transform .18s,border .18s}.tile:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}.tile .symbol{width:48px;height:48px;border-radius:15px;background:rgba(var(--accent-rgb),.11);color:var(--accent);display:grid;place-items:center;font-size:24px;margin-bottom:18px}.tile h2{margin:0 0 5px;font-size:20px}.tile p{color:var(--muted);margin:0}.tile .meta{margin-top:auto;padding-top:16px;color:var(--accent);font-weight:700;font-size:13px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:clamp(16px,3vw,26px);box-shadow:var(--shadow)}.page-head{display:flex;align-items:center;gap:14px;margin-bottom:20px}.back{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:12px;padding:9px 13px}.page-head h1{font-size:26px;margin:0;letter-spacing:-.03em}.page-head p{margin:2px 0 0;color:var(--muted)}
+.hidden{display:none!important}.toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:15px}.btn{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:10px 15px;font-weight:700;box-shadow:0 5px 13px rgba(var(--accent-rgb),.2)}.btn.secondary{background:var(--surface2);color:var(--text);box-shadow:none;border:1px solid var(--border)}.btn.ghost{background:transparent;color:var(--accent);box-shadow:none}.btn:disabled{opacity:.45;cursor:not-allowed}
+.select-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(var(--accent-rgb),.08);border:1px solid rgba(var(--accent-rgb),.2);border-radius:14px;padding:12px 15px;margin:12px 0 18px;font-weight:700}.tree{display:grid;gap:10px}.tree-unit{border:1px solid var(--border);border-radius:15px;overflow:hidden}.tree-head{display:flex;align-items:center;gap:10px;padding:13px 15px;background:var(--surface2)}.tree-head strong{flex:1}.tree-head small{color:var(--muted)}.twisty{border:0;background:transparent;color:var(--muted);font-size:17px;width:25px}.tree-content{padding:9px 13px 13px}.tree-section{border:1px solid var(--border);border-radius:12px;margin-top:8px;overflow:hidden}.section-head{display:flex;align-items:center;gap:9px;padding:10px 12px}.section-head strong{flex:1;font-size:14px}.vocab-list{padding:0 12px 10px 43px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.vocab-choice{display:flex;gap:8px;align-items:flex-start;color:var(--muted);font-size:13px}.vocab-choice input,.tree-head input,.section-head input{accent-color:var(--accent);margin-top:3px}.filter{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:11px;padding:9px 12px;min-width:190px}
+.mode-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.mode{padding:12px;border:1px solid var(--border);border-radius:13px;background:var(--surface);color:var(--text);text-align:left}.mode.active{border-color:var(--accent);background:rgba(var(--accent-rgb),.09)}.mode strong{display:block}.mode small{color:var(--muted)}
+.learning-layout{max-width:760px;margin:0 auto}.progress-line{height:9px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:12px 0 20px}.progress-line span{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}.stats-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:13px}.flashcard{min-height:240px;border:1px solid var(--border);border-radius:22px;background:linear-gradient(145deg,var(--surface),var(--surface2));display:grid;place-items:center;text-align:center;padding:30px;margin:20px 0;cursor:pointer;position:relative}.flashcard .word{font-size:clamp(28px,6vw,42px);font-weight:800;letter-spacing:-.04em}.flashcard .hint{color:var(--muted);font-size:12px;margin-top:12px}.flashcard .answer{color:var(--accent);font-size:clamp(23px,5vw,34px);font-weight:800}.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.actions .btn{min-width:130px;padding:13px 18px}.feedback{border-radius:13px;padding:12px 15px;margin:12px 0;font-weight:700}.good{background:#e5f7ed;color:#146b3c}.bad{background:#fff0e9;color:#a33e19}.dark .good{background:#173c2b;color:#9be2b8}.dark .bad{background:#48291f;color:#ffc0a6}
+.answer-input{width:100%;padding:14px 16px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:13px;font-size:18px;margin:14px 0}.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}.choice{padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);font-weight:700}.choice:hover{border-color:var(--accent)}.choice:disabled{opacity:.7}
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.match-col{display:grid;gap:9px}.match-item{padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);min-height:48px}.match-item.selected{border:2px solid var(--accent);background:rgba(var(--accent-rgb),.1)}.match-item.done{opacity:.3;pointer-events:none}
+.stats-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}.stat{background:var(--surface2);padding:16px;border-radius:15px}.stat b{display:block;font-size:25px;letter-spacing:-.04em}.stat span{font-size:12px;color:var(--muted)}
+.bar-row{display:grid;grid-template-columns:120px 1fr 42px;gap:12px;align-items:center;margin:12px 0;font-size:13px}.bar{height:9px;background:var(--surface2);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+.settings{position:fixed;right:18px;top:64px;width:min(340px,calc(100vw - 36px));background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:18px;box-shadow:var(--shadow);z-index:10}.settings h3{margin:0 0 12px}.settings label{display:block;font-weight:700;margin:14px 0 7px}.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.swatch{height:34px;border:3px solid var(--surface);outline:1px solid var(--border);border-radius:10px}.swatch.active{outline:3px solid var(--text)}.setting-row{display:flex;gap:8px;flex-wrap:wrap}.notice{font-size:12px;color:var(--muted);margin-top:12px}.empty{text-align:center;padding:38px;color:var(--muted)}.footer-note{margin-top:20px;color:var(--muted);font-size:12px;text-align:center}
+@media(max-width:760px){main{padding:24px 14px 50px}.grid{grid-template-columns:1fr}.mode-grid{grid-template-columns:repeat(2,1fr)}.stats-cards{grid-template-columns:repeat(2,1fr)}.vocab-list{grid-template-columns:1fr}.welcome{display:block}.welcome .toolbar{margin-top:16px}.page-head h1{font-size:22px}.bar-row{grid-template-columns:92px 1fr 36px}}
+@media(max-width:420px){.topbar{height:62px;padding:0 12px}.brand{font-size:14px}.brand small{font-size:10px}.logo{width:34px;height:34px}.choices{grid-template-columns:1fr}.stats-row{font-size:12px}}
+
+/* Interaktion: klare Rückmeldung und gut bedienbare Touch-Ziele */
+button,.tile,.flashcard{ -webkit-tap-highlight-color: transparent; }
+button{touch-action:manipulation;transition:transform .12s ease,filter .12s ease,background-color .12s ease,border-color .12s ease;}
+button:active,.tile:active{transform:scale(.975);filter:brightness(.97)}
+button:disabled{cursor:not-allowed;transform:none;filter:none}
+button,.vocab-choice,.flashcard{ -webkit-user-select:none; user-select:none; }
+button{min-height:42px}
+.vocab-choice{line-height:1.4}
+.match-item{min-height:56px;white-space:normal;overflow-wrap:anywhere}
+.match-item:focus-visible{outline:3px solid rgba(var(--accent-rgb),.35);outline-offset:2px}
+.tile{width:100%;font:inherit;color:var(--text)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+.tree-head,.section-head{min-height:48px}
+.twisty{min-width:36px;min-height:36px;border-radius:9px}
+.vocab-choice{min-height:34px;padding:5px 0;cursor:pointer}
+.vocab-choice input{width:18px;height:18px;flex:0 0 auto}
+.choice,.match-item{min-height:52px;cursor:pointer;overflow-wrap:anywhere}
+.choice:focus-visible,.match-item:focus-visible,.mode:focus-visible,.tile:focus-visible{outline:3px solid rgba(var(--accent-rgb),.45);outline-offset:3px}
+.match-item.selected{font-weight:800;box-shadow:0 0 0 2px rgba(var(--accent-rgb),.12)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Grammatik */
+code.en{font-family:inherit;font-weight:700;background:rgba(var(--accent-rgb),.1);color:var(--text);padding:1px 6px;border-radius:6px;white-space:normal}
+.g-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.chip{padding:8px 15px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:99px;font-weight:700;font-size:13px;min-height:38px}.chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.g-unit-title{margin:26px 0 12px;font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.g-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.g-card{text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:7px;color:var(--text);width:100%;box-shadow:var(--shadow);transition:transform .15s,border-color .15s}.g-card:hover{transform:translateY(-2px);border-color:rgba(var(--accent-rgb),.45)}
+.g-card h3{margin:0;font-size:16px;line-height:1.3}.g-card p{margin:0;color:var(--muted);font-size:13px}
+.g-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.g-badge{display:inline-block;background:rgba(var(--accent-rgb),.12);color:var(--accent);font-weight:800;border-radius:8px;padding:2px 9px;font-size:12px}
+.g-score{font-size:12px;font-weight:800;color:var(--muted)}.g-score.full{color:#21865a}
+.g-head{margin:4px 0 6px}.g-head h2{margin:6px 0 4px;font-size:clamp(22px,3.4vw,30px);letter-spacing:-.03em;line-height:1.15}.g-head p{margin:0;color:var(--muted)}
+.g-sec{margin:26px 0 0}.g-sec h3{margin:0 0 10px;font-size:15px;letter-spacing:.02em}
+.g-list{margin:0;padding-left:20px;display:grid;gap:8px}.g-list li{line-height:1.55}
+.g-table-wrap{overflow-x:auto;margin:14px 0 0;border:1px solid var(--border);border-radius:14px}
+.gtable{border-collapse:collapse;width:100%;font-size:14px}.gtable th,.gtable td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}.gtable tr:last-child td{border-bottom:0}.gtable th{background:var(--surface2);font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.g-pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.g-pair{background:var(--surface2);border-radius:13px;padding:12px 14px}.g-pair b{display:block}.g-pair span{color:var(--muted);font-size:13px}
+.g-watch,.g-extra{border-radius:13px;padding:13px 16px;margin-top:12px}.g-watch{background:rgba(217,119,37,.12);border-left:4px solid #d97725}.g-extra{background:rgba(var(--accent-rgb),.08);border-left:4px solid var(--accent)}
+.g-watch h3,.g-extra h3{margin-bottom:8px}.g-tag{font-size:11px;font-weight:700;color:var(--muted);margin-left:8px;letter-spacing:0;text-transform:none}
+.g-src{font-size:12px;color:var(--muted);margin-top:26px}
+.g-ex{margin-top:26px}.g-ex-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}.g-ex-head h3{margin:0;font-size:18px}
+.qi{padding:14px 16px;border:1px solid var(--border);border-radius:14px;margin:10px 0;background:var(--surface)}.qi.ok{border-color:#21865a;background:rgba(33,134,90,.09)}.qi.bad{border-color:#d34e55;background:rgba(211,78,85,.09)}
+.qtext{line-height:2;font-size:16px}.qn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--surface2);font-size:12px;font-weight:800;margin-right:6px}
+.gap{border:0;border-bottom:2px solid var(--accent);background:rgba(var(--accent-rgb),.06);color:var(--text);font:inherit;font-weight:700;text-align:center;min-width:110px;width:150px;max-width:100%;padding:3px 6px;border-radius:6px 6px 0 0}.gap:focus{outline:none;background:rgba(var(--accent-rgb),.14)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.opt{padding:9px 14px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:11px;font-weight:700;text-align:left}.opt[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.fb{font-size:13px;font-weight:800;margin-top:6px;min-height:0}.qi.ok .fb{color:#21865a}.qi.bad .fb{color:#d34e55}
+.sol{display:none;font-size:13px;margin-top:6px;color:var(--text);background:var(--surface2);border-radius:9px;padding:7px 11px}.showsol .sol{display:block}
+.g-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}.g-result{font-weight:800}
+.g-nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:30px}
+@media(max-width:760px){.g-grid,.g-pairs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<noscript><div style="padding:24px;font:16px/1.5 sans-serif;max-width:560px;margin:40px auto">Diese Lern-App braucht JavaScript. Bitte öffne die Datei in einem normalen Browser (Chrome, Safari, Firefox, Edge) und nicht in der Dateivorschau.</div></noscript>
+<script>window.addEventListener("error",function(e){var d=document.getElementById("errBanner");if(!d){d=document.createElement("div");d.id="errBanner";d.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99;background:#7a1f24;color:#fff;padding:10px 14px;font:13px/1.4 sans-serif";document.body.appendChild(d)}d.textContent="Fehler: "+(e.message||"unbekannt")+" – bitte neu laden oder in einem aktuellen Browser öffnen."});</script>
+<header class="topbar">
+  <div class="brand"><div class="logo">GL</div><div>Green Line 1<small>LERNSTUDIO · OFFLINE</small></div></div>
+  <div class="top-actions"><button class="icon-btn" id="settingsToggle" aria-label="Einstellungen öffnen" title="Einstellungen">⚙</button></div>
+</header>
+<aside class="settings hidden" id="settingsPanel" aria-label="Einstellungen">
+  <h3>Einstellungen</h3>
+  <label>Hauptfarbe</label><div class="swatches" id="swatches"></div>
+  <label>Darstellung</label><div class="setting-row"><button class="btn secondary" id="lightMode">☀ Hell</button><button class="btn secondary" id="darkMode">☾ Dunkel</button></div>
+  <label>Zurücksetzen</label><div class="setting-row"><button class="btn secondary" id="resetProgress">Lernfortschritt</button><button class="btn secondary" id="resetSettings">Einstellungen</button></div>
+  <p class="notice">Deine Daten bleiben lokal in diesem Browser auf diesem Gerät gespeichert.</p>
+</aside>
+<main>
+<section id="home">
+  <div class="welcome"><div><div class="eyebrow">Dein persönlicher Lernbereich</div><h1>Hallo! Bereit zum Lernen?</h1><p>Trainiere deinen Green-Line-1-Wortschatz, wiederhole schwierige Wörter und behalte deinen Lernfortschritt im Blick.</p></div></div>
+  <div class="grid">
+    <button type="button" class="tile" data-page="vocab"><span class="symbol">▤</span><h2>Vokabeltrainer</h2><p>Wähle Units und Kapitel aus und übe in vier verschiedenen Lernmodi.</p><span class="meta" id="homeVocabMeta">Vokabeln auswählen →</span></button>
+    <button type="button" class="tile" data-page="grammar"><span class="symbol">Aa</span><h2>Grammatik</h2><p>G1–G37 mit Erklärung, Beispielen und einer kleinen Übung mit Lösungen.</p><span class="meta" id="homeGrammarMeta">Themen ansehen →</span></button>
+    <button type="button" class="tile" data-page="assistant"><span class="symbol">✦</span><h2>KI-Lernassistent</h2><p>Ein eigener Bereich für spätere Lernhilfe.</p><span class="meta">Coming soon</span></button>
+    <button type="button" class="tile" data-page="stats"><span class="symbol">▥</span><h2>Statistiken</h2><p>Sieh dir deinen echten Lernfortschritt und schwierige Wörter an.</p><span class="meta">Statistiken ansehen →</span></button>
+  </div>
+  <p class="footer-note">Eine eigenständige HTML-Datei · Keine Anmeldung · Keine externen Bibliotheken</p>
+</section>
+<section id="vocab" class="hidden">
+  <div class="page-head"><button class="back" data-home>←</button><div><h1>Vokabeln auswählen</h1><p>Wähle ganze Units, Abschnitte oder einzelne Vokabeln.</p></div></div>
+  <div class="toolbar"><button class="btn secondary" id="selectAll">Alle auswählen</button><button class="btn secondary" id="clearAll">Auswahl aufheben</button><button class="btn secondary" id="invertAll">Umkehren</button><select class="filter" id="unitFilter" aria-label="Nach Unit filtern"><option value="">Alle Units</option></select></div>
+  <div class="select-summary"><span id="selectionCount">0 Vokabeln ausgewählt</span><span id="totalCount">0 insgesamt</span></div>
+  <div id="tree" class="tree"></div>
+  <div class="panel" style="margin-top:18px">
+    <h3 style="margin-top:0">Lernrunde vorbereiten</h3>
+    <div class="toolbar"><label for="direction">Lernrichtung</label><select class="filter" id="direction"><option value="en-de">Englisch → Deutsch</option><option value="de-en">Deutsch → Englisch</option></select></div>
+    <div class="mode-grid" id="modePicker">
+      <button type="button" class="mode active" data-mode="cards"><strong>▣ Karteikarten</strong><small>Aufdecken & bewerten</small></button>
+      <button type="button" class="mode" data-mode="write"><strong>⌨ Schreiben</strong><small>Übersetzung eintippen</small></button>
+      <button type="button" class="mode" data-mode="choice"><strong>☷ Multiple Choice</strong><small>Vier Antworten</small></button>
+      <button type="button" class="mode" data-mode="match"><strong>⇄ Zuordnen</strong><small>Paare finden</small></button>
+    </div>
+    <button class="btn" id="startLearning">Lernrunde starten →</button>
+    <span class="notice" id="startNotice"></span>
+  </div>
+</section>
+<section id="learning" class="hidden">
+  <div class="page-head"><button class="back" id="exitLearning">← Auswahl</button><div><h1 id="learningTitle">Lernrunde</h1><p id="learningSubtitle">Bleib dran!</p></div></div>
+  <div class="learning-layout panel">
+    <div class="stats-row"><span id="roundProgress">0 / 0</span><span id="roundCounts">Richtig 0 · Falsch 0</span></div>
+    <div class="progress-line"><span id="roundBar"></span></div>
+    <div id="learningContent"></div>
+    <div id="learningFeedback" aria-live="polite"></div>
+  </div>
+</section>
+<section id="stats" class="hidden">
+  <div class="page-head"><button class="back" data-home>←</button><div><h1>Deine Statistiken</h1><p>Alle Werte basieren auf deinen gespeicherten Lernschritten.</p></div></div>
+  <div id="statsContent"></div>
+</section>
+<section id="grammar" class="hidden">
+  <div class="page-head" id="grammarHead"><button class="back" data-home aria-label="Zurück zur Startseite">←</button><div><h1 id="grammarHeading">Grammatik</h1><p id="grammarSub">Wähle ein Thema: Erklärung, Beispiele und eine kleine Übung mit Lösungen.</p></div></div>
+  <div id="grammarOverview"></div>
+  <div id="grammarDetail" class="hidden"></div>
+</section>
+<section id="assistant" class="hidden">
+  <div class="page-head"><button class="back" data-home>←</button><div><h1>KI-Lernassistent</h1><p>Dein Bereich für zukünftige Lernhilfe.</p></div></div>
+  <div class="panel"><div class="eyebrow">Coming soon</div><h2>Hier entsteht dein Lernassistent.</h2><p>Es ist bewusst keine KI-Simulation eingebaut. Für diesen Bereich ist aktuell keine Funktion aktiviert.</p></div>
+</section>
+</main>
+<script>
+(async()=>{
+let VOCAB;
+let doneIds=new Set();
+let GRAMMAR=[],TERMS=[],grammarError=false;
+const openSet=new Set();
+try{const r=await fetch("vocab.json");if(!r.ok)throw new Error(r.status);VOCAB=await r.json();}
+catch(e){document.querySelector("main").insertAdjacentHTML("afterbegin","<div class=\"panel\"><h2>Vokabeln konnten nicht geladen werden</h2><p>Bitte lade die Seite neu.</p></div>");console.error(e);return;}
+try{const gr=await fetch("grammar.json");if(!gr.ok)throw new Error(gr.status);const gd=await gr.json();GRAMMAR=gd.filter(x=>/^G\d+$/.test(x.id));TERMS=(gd.find(x=>x.id==="TERMS")||{rows:[]}).rows;}catch(e){grammarError=true;console.error(e);}
+
+const THEMES = [{n:"Blau",c:"#3569d4"},{n:"Lila",c:"#8055c7"},{n:"Grün",c:"#21865a"},{n:"Türkis",c:"#0d9b9b"},{n:"Rot",c:"#d34e55"},{n:"Orange",c:"#d97725"},{n:"Rosa",c:"#d35b9a"},{n:"Dunkelgrau",c:"#536171"}];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const defaultState={theme:"#3569d4",dark:false,progress:{},selection:[],lastSessions:[],grammar:{}};
+let state=loadState(), selected=new Set(state.selection||[]), mode="cards", round=[], queue=[], current=null, direction="en-de", correct=0, wrong=0, answered=0, revealed=false, matchLeft=null, matchRight=null, matchDone=new Set(), matchBatch=[];
+function loadState(){try{return {...defaultState,...JSON.parse(localStorage.getItem("gl1-state")||"{}")}}catch(e){return JSON.parse(JSON.stringify(defaultState))}}
+function save(){state.selection=[...selected];try{localStorage.setItem("gl1-state",JSON.stringify(state));}catch(e){console.warn("Speichern nicht möglich",e);}}
+function applyTheme(){document.documentElement.style.setProperty("--accent",state.theme);let c=state.theme;let n=parseInt(c.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;document.documentElement.style.setProperty("--accent-rgb",`${r},${g},${b}`);document.body.classList.toggle("dark",!!state.dark);$$(".swatch").forEach(x=>x.classList.toggle("active",x.dataset.color===state.theme));}
+function showPage(id){
+ ["home","vocab","learning","stats","grammar","assistant"].forEach(x=>$("#"+x).classList.toggle("hidden",x!==id));
+ $("#settingsPanel").classList.add("hidden");
+ if(id==="stats")renderStats();
+ if(id==="grammar")renderGrammarList();
+ window.scrollTo({top:0,behavior:"smooth"});
+ const heading=$("#"+id+" h1"); if(heading){heading.setAttribute("tabindex","-1");heading.focus({preventScroll:true});}
+}
+function vocabGroups(){let map=new Map();VOCAB.forEach(v=>{let k=v.unitId;if(!map.has(k))map.set(k,{id:k,name:v.unit,sections:new Map()});let u=map.get(k);if(!u.sections.has(v.sectionId))u.sections.set(v.sectionId,{id:v.sectionId,name:v.section,items:[]});u.sections.get(v.sectionId).items.push(v);});return [...map.values()];}
+const groups=vocabGroups(), byId=new Map(VOCAB.map(v=>[v.id,v]));
+function setGroup(ids,on){ids.forEach(id=>on?selected.add(id):selected.delete(id));save();syncTreeChecks();}
+function syncTreeChecks(){
+ $$(".word-check").forEach(x=>{x.checked=selected.has(x.dataset.id);});
+ $$(".unit-check,.section-check").forEach(x=>{
+  const ids=x.dataset.ids?x.dataset.ids.split("|").filter(Boolean):[];
+  const count=ids.filter(id=>selected.has(id)).length;
+  x.checked=ids.length>0&&count===ids.length;
+  x.indeterminate=count>0&&count<ids.length;
+ });
+ $("#selectionCount").textContent=`${selected.size} Vokabeln ausgewählt`;
+ $("#startNotice").textContent=selected.size?`${selected.size} ausgewählte Vokabeln · ${modeLabel(mode)}`:"Wähle mindestens eine Vokabel aus.";
+}
+function checkState(ids){let n=ids.filter(id=>selected.has(id)).length;return n===0?"none":n===ids.length?"all":"some";}
+function checkboxHTML(ids,label,cls){let st=checkState(ids),id="cb"+Math.random().toString(36).slice(2);return `<input type="checkbox" class="${cls}" data-ids="${ids.join("|")}" aria-label="${esc(label)}" ${st==="all"?"checked":""} ${st==="some"?'data-indeterminate="true"':""}>`;}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderTree(){let filter=$("#unitFilter").value;let shown=groups.filter(g=>!filter||g.id===filter);$("#tree").innerHTML=shown.map((u,i)=>{let all=u.sections.size?[].concat.apply([],[...u.sections.values()].map(s=>s.items.filter(v=>v.de).map(v=>v.id))):[];return `<article class="tree-unit"><div class="tree-head"><button class="twisty" aria-label="Unit ein-/ausklappen" data-toggle="unit-${u.id}" aria-expanded="${openSet.has("unit-"+u.id)}">${openSet.has("unit-"+u.id)?"⌄":"›"}</button>${checkboxHTML(all,u.name,"unit-check")}<strong>${esc(u.name)}</strong><small>${all.length} Wörter</small></div><div class="tree-content${openSet.has("unit-"+u.id)?"":" hidden"}" id="unit-${u.id}">${[...u.sections.values()].map(s=>`<div class="tree-section"><div class="section-head"><button class="twisty" aria-label="Abschnitt ein-/ausklappen" data-toggle="sec-${s.id}" aria-expanded="${openSet.has("sec-"+s.id)}">${openSet.has("sec-"+s.id)?"⌄":"›"}</button>${checkboxHTML(s.items.filter(v=>v.de).map(v=>v.id),s.name,"section-check")}<strong>${esc(s.name)}</strong><small>${s.items.filter(v=>v.de).length}</small></div><div class="vocab-list${openSet.has("sec-"+s.id)?"":" hidden"}" id="sec-${s.id}">${s.items.map(v=>`<label class="vocab-choice"><input type="checkbox" class="word-check" data-id="${v.id}" ${selected.has(v.id)?"checked":""} ${v.de?"":"disabled title='Keine Übersetzung in der Quelle vorhanden'"}><span>${esc(v.en)}${v.de?` – ${esc(v.de)}`:" <em>(Quellenliste ohne Übersetzung – nicht abfragbar)</em>"}</span></label>`).join("")}</div></div>`).join("")}</div></article>`}).join("");
+$$('[data-indeterminate="true"]').forEach(x=>x.indeterminate=true);
+$$("[data-toggle]").forEach(b=>b.onclick=()=>{let el=$("#"+b.dataset.toggle);el.classList.toggle("hidden");const open=!el.classList.contains("hidden");open?openSet.add(b.dataset.toggle):openSet.delete(b.dataset.toggle);b.textContent=open?"⌄":"›";b.setAttribute("aria-expanded",String(open));});
+$$(".unit-check,.section-check").forEach(x=>x.onchange=()=>setGroup((x.dataset.ids||"").split("|").filter(Boolean),x.checked));
+$$(".word-check").forEach(x=>x.onchange=()=>{x.checked?selected.add(x.dataset.id):selected.delete(x.dataset.id);save();syncTreeChecks();});
+$("#selectionCount").textContent=`${selected.size} Vokabeln ausgewählt`;$("#totalCount").textContent=`${VOCAB.filter(v=>v.de).length} lernbare insgesamt`;$("#startNotice").textContent=selected.size?`${selected.size} ausgewählte Vokabeln · ${modeLabel(mode)}`:"Wähle mindestens eine Vokabel aus.";
+}
+function modeLabel(m){return ({cards:"Karteikarten",write:"Schreiben",choice:"Multiple Choice",match:"Zuordnen"})[m]}
+function setup(){applyTheme();$("#homeVocabMeta").textContent=`${VOCAB.filter(v=>v.de).length.toLocaleString("de-DE")} lernbare Einträge · Vokabeln auswählen →`;$("#unitFilter").innerHTML='<option value="">Alle Units</option>'+groups.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join("");renderTree();$("#swatches").innerHTML=THEMES.map(t=>`<button class="swatch" title="${t.n}" aria-label="${t.n}" data-color="${t.c}" style="background:${t.c}"></button>`).join("");$$(".swatch").forEach(b=>b.onclick=()=>{state.theme=b.dataset.color;save();applyTheme()});updateGrammarMeta();}
+$("#settingsToggle").onclick=()=>{const panel=$("#settingsPanel");panel.classList.toggle("hidden");$("#settingsToggle").setAttribute("aria-expanded",String(!panel.classList.contains("hidden")));};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("#settingsPanel").classList.add("hidden");$("#settingsToggle").setAttribute("aria-expanded","false");}});
+document.addEventListener("click",e=>{const panel=$("#settingsPanel"),toggle=$("#settingsToggle");if(!panel.classList.contains("hidden")&&!panel.contains(e.target)&&!toggle.contains(e.target)){panel.classList.add("hidden");toggle.setAttribute("aria-expanded","false");}});
+$("#lightMode").onclick=()=>{state.dark=false;save();applyTheme()};$("#darkMode").onclick=()=>{state.dark=true;save();applyTheme()};
+$("#resetProgress").onclick=()=>{if(confirm("Wirklich alle Lernstatistiken und Vokabelfortschritte zurücksetzen?")){state.progress={};state.lastSessions=[];state.grammar={};save();updateGrammarMeta();alert("Lernfortschritt wurde zurückgesetzt.");}};
+$("#resetSettings").onclick=()=>{if(confirm("Design und Einstellungen auf Standard zurücksetzen?")){state.theme=defaultState.theme;state.dark=false;save();applyTheme();}};
+$("#selectAll").onclick=()=>setGroup(VOCAB.filter(v=>v.de).map(v=>v.id),true);$("#clearAll").onclick=()=>setGroup(VOCAB.filter(v=>v.de).map(v=>v.id),false);$("#invertAll").onclick=()=>{VOCAB.filter(v=>v.de).forEach(v=>selected.has(v.id)?selected.delete(v.id):selected.add(v.id));save();renderTree()};
+$("#unitFilter").onchange=renderTree;
+// Navigation und Lernmodus über Event-Delegation: bleibt auch nach dynamischen Updates zuverlässig.
+document.addEventListener("click",e=>{
+ const pageButton=e.target.closest("[data-page]");
+ const homeButton=e.target.closest("[data-home]");
+ const modeButton=e.target.closest("[data-mode]");
+ if(pageButton){e.preventDefault();showPage(pageButton.dataset.page);return;}
+ if(homeButton){e.preventDefault();showPage("home");return;}
+ if(modeButton){
+  e.preventDefault();mode=modeButton.dataset.mode;
+  $$('[data-mode]').forEach(x=>{const active=x===modeButton;x.classList.toggle("active",active);x.setAttribute("aria-pressed",String(active));});
+  $("#startNotice").textContent=selected.size?`${selected.size} ausgewählte Vokabeln · ${modeLabel(mode)}`:"Wähle mindestens eine Vokabel aus.";
+ }
+});
+$$('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===mode)));
+$("#startLearning").onclick=()=>{let chosen=[...selected].map(id=>byId.get(id)).filter(Boolean);if(!chosen.length){alert("Bitte wähle zuerst Vokabeln aus.");return;}if(chosen.some(v=>!v.de)){alert("In deiner Auswahl sind Einträge ohne deutsche Übersetzung. Entferne diese bitte vor dem Lernstart.");return;}direction=$("#direction").value;round=shuffle(chosen);queue=[...round];correct=0;wrong=0;answered=0;doneIds=new Set();showPage("learning");$("#learningTitle").textContent=modeLabel(mode);$("#learningSubtitle").textContent=`${round.length} Vokabeln · ${direction==="en-de"?"Englisch → Deutsch":"Deutsch → Englisch"}`;nextQuestion();};
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function qText(v){return direction==="en-de"?v.en:v.de}function aText(v){return direction==="en-de"?v.de:v.en}
+function updateRound(){let done=mode==="cards"?doneIds.size:Math.min(answered,round.length),pct=round.length?done/round.length*100:0;$("#roundProgress").textContent=`${done} / ${round.length} beantwortet`;$("#roundCounts").textContent=`Richtig ${correct} · Falsch ${wrong} · Offen ${mode==="cards"?round.length-doneIds.size:queue.length}`;$("#roundBar").style.width=pct+"%";}
+function nextQuestion(){updateRound();$("#learningFeedback").innerHTML="";if(!queue.length){finishRound();return;}current=queue.shift();revealed=false;matchDone.clear();if(mode==="cards")renderCard();if(mode==="write")renderWrite();if(mode==="choice")renderChoice();if(mode==="match")renderMatch();}
+function renderCard(){let c=$("#learningContent");c.innerHTML=`<div class="flashcard" id="flipCard" role="button" tabindex="0" aria-label="Karte aufdecken"><div><div class="word">${esc(qText(current))}</div><div class="hint">Tippe zum Umdrehen · ${current.page?`Seite ${current.page}`:"Seitenzahl nicht angegeben"}</div><div id="cardAnswer" class="answer hidden">${esc(aText(current))}</div></div></div><div class="actions hidden" id="cardActions"><button class="btn secondary" id="wrongBtn">✕ Falsch</button><button class="btn" id="rightBtn">✓ Richtig</button></div>`;let flip=()=>{if(revealed)return;revealed=true;$("#cardAnswer").classList.remove("hidden");$("#cardActions").classList.remove("hidden");};$("#flipCard").onclick=flip;$("#flipCard").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}};$("#wrongBtn").onclick=()=>mark(false);$("#rightBtn").onclick=()=>mark(true);}
+function renderWrite(){let c=$("#learningContent");c.innerHTML=`<div class="flashcard" style="min-height:150px;cursor:default"><div class="word">${esc(qText(current))}</div></div><form id="writeForm"><label for="writeAnswer"><b>Deine Übersetzung</b></label><input id="writeAnswer" class="answer-input" autocomplete="off" autofocus placeholder="Antwort eingeben …"><button class="btn" type="submit">Überprüfen ↵</button></form>`;$("#writeForm").onsubmit=e=>{e.preventDefault();let val=$("#writeAnswer").value.trim();let ok=val.toLocaleLowerCase("de-DE")===aText(current).trim().toLocaleLowerCase("de-DE");mark(ok,`Deine Antwort: „${val||"—"}“`);};$("#writeAnswer").focus();}
+function renderChoice(){let answers=[aText(current)];let candidates=shuffle(round.filter(v=>v.id!==current.id).map(aText).filter(x=>x!==aText(current)));for(let x of candidates){if(!answers.includes(x))answers.push(x);if(answers.length===4)break;}if(answers.length<4){let extra=shuffle(VOCAB.filter(v=>v.id!==current.id).map(aText).filter(x=>x&&!answers.includes(x)));for(let x of extra){answers.push(x);if(answers.length===4)break;}}answers=shuffle(answers);$("#learningContent").innerHTML=`<div class="flashcard" style="min-height:150px;cursor:default"><div class="word">${esc(qText(current))}</div></div><div class="choices">${answers.map(a=>`<button class="choice">${esc(a)}</button>`).join("")}</div>`;$$(".choice").forEach(b=>b.onclick=()=>{let ok=b.textContent===aText(current);$$(".choice").forEach(x=>x.disabled=true);mark(ok);b.style.borderColor=ok?"#21865a":"#d34e25";});}
+function mark(ok,extra=""){answered++;if(ok){correct++;doneIds.add(current.id);}else{wrong++;queue.push(current);}
+ if(mode==="cards"){record(current,ok);nextQuestion();return;}
+let msg=ok?"Richtig!":`Noch nicht richtig. Lösung: ${aText(current)}`;$("#learningFeedback").innerHTML=`<div class="feedback ${ok?"good":"bad"}">${msg}${extra?`<br><small>${esc(extra)}</small>`:""}</div><button class="btn" id="nextBtn">${queue.length||answered<round.length?"Weiter →":"Ergebnis anzeigen"}</button>`;updateRound();$("#nextBtn").onclick=nextQuestion;record(current,ok);}
+function record(v,ok){let p=state.progress[v.id]||{right:0,wrong:0,last:null};p[ok?"right":"wrong"]++;p.last=new Date().toISOString();p.learned=!!(p.right>=2&&p.right>p.wrong);state.progress[v.id]=p;save();}
+function finishRound(){let session={date:new Date().toISOString(),total:round.length,right:correct,wrong};state.lastSessions=[...(state.lastSessions||[]),session].slice(-60);save();$("#learningContent").innerHTML=`<div class="empty"><div style="font-size:42px">🎉</div><h2>Lernrunde abgeschlossen!</h2><p>${correct} richtige und ${wrong} falsche Antworten.</p><p>Falsch beantwortete Vokabeln wurden in dieser Runde wiederholt.</p><button class="btn" id="againBtn">Noch einmal üben</button> <button class="btn secondary" id="backStats">Statistiken</button></div>`;$("#learningFeedback").innerHTML="";$("#roundBar").style.width="100%";$("#againBtn").onclick=()=>{queue=shuffle(round);correct=wrong=answered=0;doneIds=new Set();nextQuestion()};$("#backStats").onclick=()=>showPage("stats");}
+function renderMatch(){matchBatch=current?[current,...queue.splice(0,9)]:queue.splice(0,10);current=null;matchLeft=shuffle(matchBatch);matchRight=shuffle(matchBatch);matchDone=new Set();matchLeftSelected=null;matchRightSelected=null;$("#learningContent").innerHTML=`<p class="notice">Wähle links ein englisches Wort und rechts die passende Übersetzung. ${matchBatch.length} Paare.</p><div class="match-grid"><div class="match-col" id="leftCol"></div><div class="match-col" id="rightCol"></div></div>`;renderMatchButtons();}
+function renderMatchButtons(){if(!$("#leftCol"))return;$("#leftCol").innerHTML=matchLeft.map(v=>`<button class="match-item ${matchDone.has(v.id)?"done":""} ${matchLeftSelected===v.id?"selected":""}" data-left="${v.id}">${esc(direction==="en-de"?v.en:v.de)}</button>`).join("");$("#rightCol").innerHTML=matchRight.map(v=>`<button class="match-item ${matchDone.has(v.id)?"done":""} ${matchRightSelected===v.id?"selected":""}" data-right="${v.id}">${esc(direction==="en-de"?v.de:v.en)}</button>`).join("");$$("[data-left]").forEach(b=>b.onclick=()=>{matchLeftSelected=b.dataset.left;renderMatchButtons();tryMatch()});$$("[data-right]").forEach(b=>b.onclick=()=>{matchRightSelected=b.dataset.right;renderMatchButtons();tryMatch()});}
+let matchLeftSelected=null,matchRightSelected=null;
+function tryMatch(){
+ if(!matchLeftSelected||!matchRightSelected)return;
+ const leftId=matchLeftSelected,rightId=matchRightSelected;
+ const ok=leftId===rightId;
+ if(ok){
+  matchDone.add(leftId);correct++;answered++;
+  record(byId.get(leftId),true);
+  $("#learningFeedback").innerHTML='<div class="feedback good">Richtig zugeordnet! ✓</div>';
+ }else{
+  wrong++;
+  record(byId.get(leftId),false);
+  $("#learningFeedback").innerHTML='<div class="feedback bad">Das passt noch nicht. Probiere es noch einmal.</div>';
+ }
+ matchLeftSelected=matchRightSelected=null;
+ updateRound();
+ if(matchDone.size===matchBatch.length){
+  $("#learningFeedback").innerHTML+='<button class="btn" id="matchNext">Nächste Runde →</button>';
+  $("#matchNext").onclick=()=>{if(queue.length){renderMatch();}else finishRound();};
+ }else renderMatchButtons();
+}
+$("#exitLearning").onclick=()=>{showPage("vocab");renderTree()};
+function renderStats(){let vals=Object.values(state.progress||{}),learned=vals.filter(p=>p.learned).length,right=vals.reduce((a,p)=>a+p.right,0),wrongN=vals.reduce((a,p)=>a+p.wrong,0),unsure=vals.filter(p=>p.wrong>p.right||!p.learned).length;let totalLearnable=VOCAB.filter(v=>v.de).length;let percent=totalLearnable?Math.round(learned/totalLearnable*100):0;let html=`<div class="stats-cards"><div class="stat"><b>${VOCAB.filter(v=>v.de).length}</b><span>Lernbare Vokabeleinträge</span></div><div class="stat"><b>${learned}</b><span>Sicher gelernt</span></div><div class="stat"><b>${unsure}</b><span>Noch unsicher / offen</span></div><div class="stat"><b>${percent}%</b><span>Lernfortschritt</span></div></div><div class="panel"><h3>Antworten insgesamt</h3><div class="stats-cards"><div class="stat"><b>${right}</b><span>Richtige Antworten</span></div><div class="stat"><b>${wrongN}</b><span>Falsche Antworten</span></div><div class="stat"><b>${(state.lastSessions||[]).length}</b><span>Abgeschlossene Runden</span></div><div class="stat"><b>${vals.length}</b><span>Bearbeitete Vokabeln</span></div></div><h3>Fortschritt pro Unit</h3>${groups.map(g=>{let items=VOCAB.filter(v=>v.unitId===g.id&&v.de),n=items.filter(v=>(state.progress[v.id]||{}).learned).length,p=items.length?Math.round(n/items.length*100):0;return `<div class="bar-row"><span>${esc(g.name.replace(/^UNIT /,"U"))}</span><div class="bar"><i style="width:${p}%"></i></div><b>${p}%</b></div>`}).join("")}</div><div class="panel" style="margin-top:16px"><h3>Schwierige Vokabeln</h3>${VOCAB.filter(v=>state.progress[v.id]&&state.progress[v.id].wrong>state.progress[v.id].right).sort((a,b)=>(state.progress[b.id].wrong-state.progress[b.id].right)-(state.progress[a.id].wrong-state.progress[a.id].right)).slice(0,12).map(v=>`<div class="bar-row"><span>${esc(v.en)}</span><div>${esc(v.de)}</div><b>${state.progress[v.id].wrong}×</b></div>`).join("")||'<p class="notice">Noch keine schwierigen Vokabeln erfasst.</p>'}</div><div class="panel" style="margin-top:16px"><h3>Lernverlauf</h3>${(state.lastSessions||[]).slice().reverse().slice(0,10).map(s=>`<div class="bar-row"><span>${new Date(s.date).toLocaleDateString("de-DE")}</span><div>${s.right} richtig · ${s.wrong} falsch</div><b>${s.total}</b></div>`).join("")||'<p class="notice">Noch keine abgeschlossenen Lernrunden.</p>'}</div>`;$("#statsContent").innerHTML=html;}
+
+/* ===== Grammatik ===== */
+const fmt=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`(.+?)`/g,'<code class="en">$1</code>');
+let gUnit="all",gTab="topics",gCurrent=null,gAns=[];
+const gNorm=s=>String(s).toLowerCase().replace(/[’‘`´]/g,"'").replace(/\s+/g," ").trim().replace(/[.!?]+$/,"");
+const gProg=id=>(state.grammar||{})[id]||null;
+function updateGrammarMeta(){const el=$("#homeGrammarMeta");if(!el)return;if(!GRAMMAR.length){el.textContent="Grammatik ansehen →";return;}const n=GRAMMAR.filter(g=>gProg(g.id)).length;el.textContent=n?`${n} von ${GRAMMAR.length} Themen geübt →`:`${GRAMMAR.length} Themen mit Übungen →`;}
+function gTable(t){return `<div class="g-table-wrap"><table class="gtable"><thead><tr>${t.h.map(x=>`<th>${fmt(x)}</th>`).join("")}</tr></thead><tbody>${t.r.map(r=>`<tr>${r.map(c=>`<td>${fmt(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;}
+function renderGrammarList(){
+ gCurrent=null;$("#grammarHead").classList.remove("hidden");$("#grammarDetail").classList.add("hidden");$("#grammarOverview").classList.remove("hidden");
+ const box=$("#grammarOverview");
+ if(grammarError||!GRAMMAR.length){box.innerHTML='<div class="panel"><h2>Grammatik konnte nicht geladen werden</h2><p>Bitte lade die Seite neu.</p></div>';return;}
+ const tabs=`<div class="g-tabs" role="group" aria-label="Ansicht"><button type="button" class="chip ${gTab==="topics"?"active":""}" data-gtab="topics">Themen G1–G${GRAMMAR.length}</button><button type="button" class="chip ${gTab==="terms"?"active":""}" data-gtab="terms">Fachbegriffe</button></div>`;
+ if(gTab==="terms"){
+  box.innerHTML=tabs+`<div class="panel"><h3 style="margin-top:0">Grammatische Begriffe</h3><p class="notice" style="margin-top:0">Die wichtigsten Fachwörter aus deinem Buch (Seiten 158–159).</p>${gTable({h:["Englischer Begriff","Bedeutung","Beispiel"],r:TERMS.map(r=>[r[0],r[1],"`"+r[2]+"`"])})}</div>`;return;}
+ const units=[...new Set(GRAMMAR.map(g=>g.unit))];
+ const chips=`<div class="g-tabs" role="group" aria-label="Unit wählen"><button type="button" class="chip ${gUnit==="all"?"active":""}" data-gunit="all">Alle</button>${units.map(u=>`<button type="button" class="chip ${gUnit===u?"active":""}" data-gunit="${esc(u)}">${esc(u)}</button>`).join("")}</div>`;
+ const cards=units.filter(u=>gUnit==="all"||gUnit===u).map(u=>`<div class="g-unit-title">${esc(u)}</div><div class="g-grid">${GRAMMAR.filter(g=>g.unit===u).map(g=>{const p=gProg(g.id);const sc=p?`<span class="g-score ${p.best===p.total?"full":""}">${p.best===p.total?"✓ ":""}${p.best}/${p.total}</span>`:'<span class="g-score">Neu</span>';return `<button type="button" class="g-card" data-gopen="${g.id}"><span class="g-top"><span class="g-badge">${g.id}</span>${sc}</span><h3>${fmt(g.title)}</h3><p>${esc(g.intro)}</p></button>`}).join("")}</div>`).join("");
+ box.innerHTML=tabs+chips+cards;
+}
+function openTopic(id){
+ const g=GRAMMAR.find(x=>x.id===id);if(!g)return;gCurrent=g;gAns=[];
+ $("#grammarHead").classList.add("hidden");$("#grammarOverview").classList.add("hidden");$("#grammarDetail").classList.remove("hidden");
+ const i=GRAMMAR.indexOf(g),prev=GRAMMAR[i-1],next=GRAMMAR[i+1];
+ const ul=a=>`<ul class="g-list">${a.map(x=>`<li>${fmt(x)}</li>`).join("")}</ul>`;
+ const p=gProg(g.id);
+ $("#grammarDetail").innerHTML=`
+ <button type="button" class="back" data-gback>← Alle Themen</button>
+ <div class="panel" style="margin-top:14px">
+  <div class="g-head"><span class="g-badge">${g.id} · ${esc(g.unit)} · Buchseite ${esc(g.page)}</span><h2 id="gTitle" tabindex="-1">${fmt(g.title)}</h2><p>${esc(g.intro)}</p></div>
+  <div class="g-sec"><h3>So funktioniert’s</h3>${ul(g.how)}${g.table?gTable(g.table):""}</div>
+  <div class="g-sec"><h3>Wann benutzt man es?</h3>${ul(g.use)}</div>
+  <div class="g-sec"><h3>Beispiele</h3><div class="g-pairs">${g.examples.map(e=>`<div class="g-pair"><b>${fmt(e[0])}</b><span>${fmt(e[1])}</span></div>`).join("")}</div></div>
+  ${g.watch?`<div class="g-watch"><h3>Achtung</h3>${ul(g.watch)}</div>`:""}
+  ${g.extra?`<div class="g-extra"><h3>Gut zu wissen<span class="g-tag">Ergänzung, nicht aus dem Buch</span></h3>${ul(g.extra)}</div>`:""}
+  <div class="g-ex" id="gEx"></div>
+  <p class="g-src">Grundlage ist deine Grammatikdatei (Buchseite ${esc(g.page)}). Die Hinweise zur Verwendung und der Kasten „Gut zu wissen“ ergänzen sie mit Regeln aus allgemeinen Grammatikreferenzen, z. B. des British Council.</p>
+ </div>
+ <div class="g-nav">${prev?`<button type="button" class="btn secondary" data-gopen="${prev.id}">← ${prev.id}</button>`:"<span></span>"}<button type="button" class="btn secondary" data-gback>Alle Themen</button>${next?`<button type="button" class="btn" data-gopen="${next.id}">${next.id} →</button>`:"<span></span>"}</div>`;
+ renderEx();
+ window.scrollTo({top:0,behavior:"auto"});const h=$("#gTitle");if(h)h.focus({preventScroll:true});
+}
+function renderEx(){
+ const g=gCurrent;if(!g)return;gAns=[];const p=gProg(g.id);
+ const items=g.ex.map((e,i)=>{
+  const sol=`<div class="sol">Lösung: <b>${esc(e.a.join(" / "))}</b>${e.e?` · ${fmt(e.e)}`:""}</div>`;
+  if(e.o)return `<div class="qi" data-qi="${i}"><div class="qtext"><span class="qn">${i+1}</span>${fmt(e.q.replace("___","_____"))}</div><div class="opts">${e.o.map((o,k)=>`<button type="button" class="opt" data-gopt="${i}:${k}" aria-pressed="false">${esc(o)}</button>`).join("")}</div><div class="fb" aria-live="polite"></div>${sol}</div>`;
+  const parts=e.q.split("___");
+  return `<div class="qi" data-qi="${i}"><div class="qtext"><span class="qn">${i+1}</span>${fmt(parts[0])}<input class="gap" data-gin="${i}" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Antwort ${i+1}">${fmt(parts.slice(1).join("___"))}</div><div class="fb" aria-live="polite"></div>${sol}</div>`;
+ }).join("");
+ $("#gEx").innerHTML=`<div class="g-ex-head"><h3>Kleine Übung</h3><span class="notice" style="margin:0">${p?`Letztes Ergebnis ${p.last}/${p.total} · Bestwert ${p.best}/${p.total}`:`${g.ex.length} Aufgaben`}</span></div><div id="gItems">${items}</div><div class="g-actions"><button type="button" class="btn" data-gcheck>Prüfen</button><button type="button" class="btn secondary" data-gsol aria-expanded="false">Lösungen anzeigen</button><button type="button" class="btn secondary" data-greset>Zurücksetzen</button><span class="g-result" id="gResult" aria-live="polite"></span></div>`;
+}
+function gCheck(){
+ const g=gCurrent;if(!g)return;let right=0,empty=0;
+ g.ex.forEach((e,i)=>{
+  const box=$(`[data-qi="${i}"]`),inp=box.querySelector("[data-gin]");
+  const val=e.o?(gAns[i]||""):(inp.value||"");
+  const ok=!!val.trim()&&e.a.some(a=>gNorm(a)===gNorm(val));
+  if(!val.trim())empty++;
+  box.classList.remove("ok","bad");box.classList.add(ok?"ok":"bad");
+  box.querySelector(".fb").textContent=ok?"✓ Richtig":(val.trim()?"✗ Noch nicht richtig":"✗ Noch keine Antwort");
+  if(ok)right++;
+ });
+ const total=g.ex.length;
+ $("#gResult").textContent=right===total?`🎉 ${right} von ${total} richtig – super!`:`${right} von ${total} richtig`+(empty?` · ${empty} offen`:"");
+ state.grammar=state.grammar||{};const old=state.grammar[g.id]||{};
+ state.grammar[g.id]={last:right,total,best:Math.max(old.best||0,right),date:new Date().toISOString()};
+ save();updateGrammarMeta();
+ const pn=$("#gEx .notice");if(pn){const p=state.grammar[g.id];pn.textContent=`Letztes Ergebnis ${p.last}/${p.total} · Bestwert ${p.best}/${p.total}`;}
+}
+$("#grammar").addEventListener("click",e=>{
+ const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.gtab){gTab=t.dataset.gtab;renderGrammarList();return;}
+ if(t.dataset.gunit){gUnit=t.dataset.gunit;renderGrammarList();return;}
+ if(t.dataset.gopen){openTopic(t.dataset.gopen);return;}
+ if(t.hasAttribute("data-gback")){const id=gCurrent&&gCurrent.id;renderGrammarList();window.scrollTo({top:0,behavior:"auto"});const c=id&&$(`[data-gopen="${id}"]`);if(c)c.focus({preventScroll:true});return;}
+ if(t.dataset.gopt){const [i,k]=t.dataset.gopt.split(":").map(Number);const e0=gCurrent.ex[i];gAns[i]=e0.o[k];const box=$(`[data-qi="${i}"]`);box.querySelectorAll(".opt").forEach(b=>b.setAttribute("aria-pressed",String(b===t)));box.classList.remove("ok","bad");box.querySelector(".fb").textContent="";return;}
+ if(t.hasAttribute("data-gcheck")){gCheck();return;}
+ if(t.hasAttribute("data-gsol")){const on=!$("#gEx").classList.contains("showsol");$("#gEx").classList.toggle("showsol",on);t.textContent=on?"Lösungen verbergen":"Lösungen anzeigen";t.setAttribute("aria-expanded",String(on));return;}
+ if(t.hasAttribute("data-greset")){renderEx();return;}
+});
+$("#grammar").addEventListener("input",e=>{const inp=e.target.closest("[data-gin]");if(!inp)return;const box=inp.closest(".qi");box.classList.remove("ok","bad");box.querySelector(".fb").textContent="";});
+$("#grammar").addEventListener("keydown",e=>{
+ if(e.key!=="Enter"||!e.target.classList.contains("gap"))return;e.preventDefault();
+ const all=$$("#gItems .gap"),idx=all.indexOf(e.target);if(idx<all.length-1)all[idx+1].focus();else gCheck();
+});
+
+setup();showPage("home");
+})();
+</script>
+</body></html>
