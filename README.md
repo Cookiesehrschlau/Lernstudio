@@ -2,7 +2,7 @@
 
 Lern-App für den Englisch-Wortschatz und die Grammatik (G1–G37) von Green Line 1.
 
-## 👉 [Hier klicken, um die Lernwebsite zu öffnen](https://DEIN-BENUTZERNAME.github.io/Lernwebsite/)
+## 👉 [Hier klicken, um die Lernwebsite zu öffnen](https://Cookiesehrschlau.github.io/Lernstudio/)
 
 ## Funktionen
 - Vokabeltrainer mit Karteikarten, Schreiben, Multiple Choice und Zuordnen
