@@ -14,7 +14,7 @@
 <title>Lernstudio</title>
 <meta name="claude:search" content="Lernstudio: Lern-App für Schulfächer. Man wählt Fach und Klasse (derzeit Englisch Klasse 5 mit Green Line 1) und übt Vokabeln seitenweise mit Karteikarten, Schreiben, Multiple Choice oder Zuordnen. Dazu Grammatik G1–G37 mit Kurz-Erklärung, Beispielen, Übungen und Spickzettel, Statistiken, Farbwahl und Dunkelmodus.">
 <style>
-:root{--accent:#3569d4;--accent-rgb:53,105,212;--bg:#f4f6fb;--surface:#fff;--surface2:#eef2f9;--text:#172033;--muted:#6d7890;--border:#e1e6f0;--shadow:0 12px 35px rgba(27,43,78,.08);--radius:20px}
+:root{--accent:#0f9f77;--accent-rgb:15,159,119;--bg:#f4f6fb;--surface:#fff;--surface2:#eef2f9;--text:#172033;--muted:#6d7890;--border:#e1e6f0;--shadow:0 12px 35px rgba(27,43,78,.08);--radius:20px}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .2s,color .2s}
 body.dark{--bg:#101522;--surface:#192233;--surface2:#222e42;--text:#edf2fc;--muted:#a3afc4;--border:#303d53;--shadow:0 14px 36px rgba(0,0,0,.24)}
 button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(var(--accent-rgb),.35);outline-offset:2px}
@@ -149,9 +149,57 @@ code.en{font-size:.95em}
  .g-grid{gap:10px}.g-nav .btn{padding:12px 14px;min-width:0}
 }
 @media(max-width:420px){main{padding:16px 12px 70px}.step-title{font-size:19px}.hero h1{font-size:25px}.g-acc-body{padding:0 14px 16px}.g-acc>summary{padding:13px 14px}}
+/* ===== v3: Design & Animationen ===== */
+:root{--grad:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 50%,#6d5dfc))}
+.fx-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.fx-bg i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.22;animation:fxFloat 18s ease-in-out infinite alternate}
+.fx-bg i:nth-child(1){width:320px;height:320px;background:var(--accent);top:-80px;right:-60px}
+.fx-bg i:nth-child(2){width:260px;height:260px;background:#6d5dfc;bottom:-60px;left:-70px;animation-delay:-6s}
+.fx-bg i:nth-child(3){width:200px;height:200px;background:#f59e0b;top:45%;left:60%;opacity:.12;animation-delay:-11s}
+body.dark .fx-bg i{opacity:.16}
+@keyframes fxFloat{to{transform:translate3d(-40px,50px,0) scale(1.15)}}
+@keyframes fxUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fxPop{0%{opacity:0;transform:scale(.92)}60%{transform:scale(1.02)}100%{opacity:1;transform:none}}
+@keyframes fxShake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes fxGrad{to{background-position:100% 50%}}
+@keyframes fxBob{50%{transform:translateY(-7px) rotate(3deg)}}
+@keyframes fxShine{to{transform:translateX(100%)}}
+main section:not(.hidden),#start{animation:fxUp .4s ease backwards}
+.hero,.g-kurz{background:linear-gradient(120deg,var(--accent),color-mix(in srgb,var(--accent) 45%,#6d5dfc),color-mix(in srgb,var(--accent) 80%,#06b6d4),var(--accent));background-size:300% 100%;animation:fxGrad 9s ease-in-out infinite alternate}
+.hero-icon{animation:fxBob 4.5s ease-in-out infinite}
+.pick,.tile,.g-card{animation:fxUp .45s cubic-bezier(.2,.8,.2,1) backwards;transition:transform .2s,box-shadow .2s,border-color .2s}
+:is(.pick,.tile,.g-card):nth-child(2){animation-delay:.06s}
+:is(.pick,.tile,.g-card):nth-child(3){animation-delay:.12s}
+:is(.pick,.tile,.g-card):nth-child(4){animation-delay:.18s}
+:is(.pick,.tile,.g-card):nth-child(n+5){animation-delay:.24s}
+.pick,.tile,.g-card,.g-top-card,.g-acc,.flashcard{background-color:color-mix(in srgb,var(--surface) 88%,transparent)}
+.tile .symbol,.pick-emoji{transition:transform .25s cubic-bezier(.3,1.7,.5,1)}
+@media(hover:hover){
+ .tile:hover,.g-card:hover{transform:translateY(-4px)}
+ :is(.tile:hover .symbol,.pick:hover:not(:disabled) .pick-emoji){transform:scale(1.14) rotate(-6deg)}
+ .choice:hover,.match-item:hover{transform:translateY(-2px);border-color:var(--accent)}
+}
+.btn,.choice,.match-item,.icon-btn,.resume{transition:transform .15s,box-shadow .2s,border-color .2s,background-color .2s}
+:is(.btn,.pick,.tile,.choice,.match-item,.icon-btn,.resume):active:not(:disabled){transform:scale(.96)}
+.btn{position:relative;overflow:hidden;box-shadow:0 6px 16px rgba(var(--accent-rgb),.22)}
+.btn.secondary,.btn.ghost{box-shadow:none}
+.icon-btn:hover{transform:rotate(30deg)}
+.flashcard{animation:fxPop .35s ease backwards;border-radius:26px;box-shadow:0 20px 45px rgba(var(--accent-rgb),.16)}
+#cardAnswer:not(.hidden){animation:fxPop .35s ease}
+.choice{animation:fxUp .3s ease backwards}.choice:nth-child(2){animation-delay:.05s}.choice:nth-child(3){animation-delay:.1s}.choice:nth-child(4){animation-delay:.15s}
+.feedback.good{animation:fxPop .4s ease}.feedback.bad{animation:fxShake .4s ease}
+.answer-input:focus{box-shadow:0 0 0 4px rgba(var(--accent-rgb),.2);border-color:var(--accent)}
+.progress-line{height:11px}
+.progress-line span{position:relative;overflow:hidden;background:var(--grad);border-radius:99px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.progress-line span::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:fxShine 1.8s infinite}
+.g-acc[open]>.g-acc-body{animation:fxUp .3s ease}
+.settings:not(.hidden){animation:fxPop .2s ease}
+.fx-confetti{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;z-index:50;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="fx-bg" aria-hidden="true"><i></i><i></i><i></i></div>
 <noscript><div style="padding:24px;font:16px/1.5 sans-serif;max-width:560px;margin:40px auto">Diese Lern-App braucht JavaScript. Bitte öffne die Datei in einem normalen Browser (Chrome, Safari, Firefox, Edge) und nicht in der Dateivorschau.</div></noscript>
 <script>window.addEventListener("error",function(e){var d=document.getElementById("errBanner");if(!d){d=document.createElement("div");d.id="errBanner";d.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99;background:#7a1f24;color:#fff;padding:10px 14px;font:13px/1.4 sans-serif";document.body.appendChild(d)}d.textContent="Fehler: "+(e.message||"unbekannt")+" – bitte neu laden oder in einem aktuellen Browser öffnen."});</script>
 <header class="topbar">
@@ -336,7 +384,7 @@ function qText(v){return direction==="en-de"?v.en:v.de}function aText(v){return 
 function updateRound(){let done=mode==="cards"?doneIds.size:answeredIds.size,pct=round.length?done/round.length*100:0;$("#roundProgress").textContent=`${done} / ${round.length} beantwortet`;$("#roundCounts").textContent=`Richtig ${correct} · Falsch ${wrong} · Offen ${mode==="cards"?round.length-doneIds.size:queue.length+(curOpen?1:0)}`;$("#roundBar").style.width=pct+"%";}
 function nextQuestion(){updateRound();$("#learningFeedback").innerHTML="";if(!queue.length){finishRound();return;}current=queue.shift();curOpen=true;updateRound();revealed=false;matchDone.clear();if(mode==="cards")renderCard();if(mode==="write")renderWrite();if(mode==="choice")renderChoice();if(mode==="match")renderMatch();}
 function renderCard(){let c=$("#learningContent");c.innerHTML=`<div class="flashcard" id="flipCard" role="button" tabindex="0" aria-label="Karte aufdecken"><div><div class="word">${esc(qText(current))}</div><div class="hint">Tippe zum Umdrehen · ${current.page?`Seite ${current.page}`:"Seitenzahl nicht angegeben"}</div><div id="cardAnswer" class="answer hidden">${esc(aText(current))}</div></div></div><div class="actions hidden" id="cardActions"><button class="btn secondary" id="wrongBtn">✕ Falsch</button><button class="btn" id="rightBtn">✓ Richtig</button></div>`;let flip=()=>{if(revealed)return;revealed=true;$("#cardAnswer").classList.remove("hidden");$("#cardActions").classList.remove("hidden");};$("#flipCard").onclick=flip;$("#flipCard").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}};$("#wrongBtn").onclick=()=>mark(false);$("#rightBtn").onclick=()=>mark(true);}
-function renderWrite(){let c=$("#learningContent");c.innerHTML=`<div class="flashcard" style="min-height:150px;cursor:default"><div class="word">${esc(qText(current))}</div></div><form id="writeForm"><label for="writeAnswer"><b>Deine Übersetzung</b></label><input id="writeAnswer" class="answer-input" autocomplete="off" autofocus placeholder="Antwort eingeben …"><button class="btn" type="submit">Überprüfen ↵</button></form>`;$("#writeForm").onsubmit=e=>{e.preventDefault();let val=$("#writeAnswer").value.trim();if(!val){$("#writeAnswer").focus();return;}let ok=answerOk(val,aText(current));mark(ok,`Deine Antwort: „${val||"—"}“`);};$("#writeAnswer").focus();}
+function renderWrite(){let c=$("#learningContent");c.innerHTML=`<div class="flashcard" style="min-height:150px;cursor:default"><div class="word">${esc(qText(current))}</div></div><form id="writeForm"><label for="writeAnswer"><b>Deine Übersetzung</b></label><input id="writeAnswer" class="answer-input" autocomplete="off" autofocus placeholder="Antwort eingeben …"><button class="btn" type="submit">Überprüfen ↵</button></form>`;$("#writeForm").onsubmit=e=>{e.preventDefault();if(!curOpen)return;let val=$("#writeAnswer").value.trim();if(!val){$("#writeAnswer").focus();return;}let ok=answerOk(val,aText(current));mark(ok,`Deine Antwort: „${val||"—"}“`);};$("#writeAnswer").focus();}
 function renderChoice(){let answers=[aText(current)];let candidates=shuffle(round.filter(v=>v.id!==current.id).map(aText).filter(x=>x!==aText(current)));for(let x of candidates){if(!answers.includes(x))answers.push(x);if(answers.length===4)break;}if(answers.length<4){let extra=shuffle(VOCAB.filter(v=>v.id!==current.id).map(aText).filter(x=>x&&!answers.includes(x)));for(let x of extra){answers.push(x);if(answers.length===4)break;}}answers=shuffle(answers);$("#learningContent").innerHTML=`<div class="flashcard" style="min-height:150px;cursor:default"><div class="word">${esc(qText(current))}</div></div><div class="choices">${answers.map(a=>`<button class="choice">${esc(a)}</button>`).join("")}</div>`;$$(".choice").forEach(b=>b.onclick=()=>{let ok=b.textContent===aText(current);$$(".choice").forEach(x=>x.disabled=true);mark(ok);b.style.borderColor=ok?"#21865a":"#d34e25";});}
 function mark(ok,extra=""){answered++;curOpen=false;if(current)answeredIds.add(current.id);if(ok){correct++;doneIds.add(current.id);}else{wrong++;queue.push(current);}
  if(mode==="cards"){record(current,ok);nextQuestion();return;}
@@ -463,6 +511,16 @@ $("#grammar").addEventListener("keydown",e=>{
 });
 
 setup();showPage("home");
+})();
+</script>
+<script>
+/* v3: Effekte (unabhängig von der App-Logik) */
+(function(){
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ function confetti(n){var c=["#0f9f77","#6d5dfc","#f59e0b","#ef4f8b","#06b6d4"];for(var i=0;i<n;i++){var p=document.createElement("i");p.className="fx-confetti";p.style.left=Math.random()*100+"vw";p.style.background=c[i%c.length];document.body.appendChild(p);if(!p.animate){p.remove();continue}p.animate([{transform:"translate(0,0) rotate(0)",opacity:1},{transform:"translate("+(Math.random()*160-80)+"px,105vh) rotate("+(Math.random()*900-450)+"deg)",opacity:.7}],{duration:1400+Math.random()*1400,delay:Math.random()*300,easing:"cubic-bezier(.3,.4,.6,1)",fill:"backwards"}).onfinish=(function(e){return function(){e.remove()}})(p)}}
+ function watch(id,sel,n){var el=document.getElementById(id);if(!el)return;new MutationObserver(function(m){for(var i=0;i<m.length;i++)for(var j=0;j<m[i].addedNodes.length;j++){var x=m[i].addedNodes[j];if(x.nodeType===1&&x.matches(sel)){confetti(n);return}}}).observe(el,{childList:true})}
+ watch("learningFeedback",".feedback.good",18);
+ watch("learningContent",".empty",120);
 })();
 </script>
 </body></html>
