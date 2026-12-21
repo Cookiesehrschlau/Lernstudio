@@ -1,0 +1,13 @@
+GITHUB PAGES – SCHRITT FÜR SCHRITT
+
+1. ZIP auf dem Handy/PC ENTPACKEN (nicht als ZIP hochladen!).
+2. github.com -> oben rechts "+" -> "New repository".
+   Name: Lernwebsite, "Public" auswählen, "Create repository".
+3. "uploading an existing file" anklicken.
+4. ALLE entpackten Dateien (index.html, vocab.json, grammar.json, .nojekyll, Icons ...)
+   direkt hineinziehen. Wichtig: index.html muss GANZ OBEN liegen, nicht in einem Unterordner.
+5. Unten "Commit changes".
+6. Settings -> Pages -> Source: "Deploy from a branch" -> Branch: main, Ordner: / (root) -> Save.
+7. 1-2 Minuten warten. Dann: https://DEIN-BENUTZERNAME.github.io/Lernwebsite/
+Update später: Datei im Repo anklicken -> Stift/Upload -> ersetzen -> Commit.
+Hängt es? Seite neu laden (Handy: Tab schließen, neu öffnen), evtl. Cache leeren.
