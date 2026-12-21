@@ -13,3 +13,5 @@ Lern-App für Schulfächer. Aktuell: **Englisch, Klasse 5 (Green Line 1)**. Weit
 
 ## Hinweis
 Der Lernfortschritt wird nur lokal im jeweiligen Browser gespeichert.
+
+67 ohio
