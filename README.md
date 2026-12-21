@@ -2,7 +2,7 @@
 
 Lern-App für Schulfächer. Aktuell: **Englisch, Klasse 5 (Green Line 1)**. Weitere Fächer und Klassen folgen.
 
-## 👉 [Hier klicken, um die Lernwebsite zu öffnen](https:/Cookiesehrschlau.github.io/Lernwebsite/)
+## 👉 [Hier klicken, um die Lernwebsite zu öffnen](https://Cookiesehrschlau.github.io/Lernwebsite/)
 
 ## Funktionen
 - Start mit Auswahl von Fach und Klasse
