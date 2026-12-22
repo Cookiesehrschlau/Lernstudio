@@ -284,14 +284,15 @@ const SUBJECTS=[
   {id:"en5",name:"Klasse 5",book:"Green Line 1",vocab:"vocab.json",grammar:"grammar.json",stateKey:"gl1-state"},
   {id:"en6",name:"Klasse 6",book:"Green Line 2",soon:true}]},
  {id:"de",name:"Deutsch",emoji:"📖",soon:true},
- {id:"ma",name:"Mathe",emoji:"🧮",soon:true},
+ {id:"ma",name:"Mathe",emoji:"🧮",classes:[
+  {id:"ma5",name:"Klasse 5",book:"Lambacher Schweizer 5",page:"mathe.html"}]},
  {id:"la",name:"Latein",emoji:"🏛️",soon:true},
  {id:"fr",name:"Französisch",emoji:"🥖",soon:true}];
 function chooseCourse(){
  return new Promise(resolve=>{
   const q=s=>document.querySelector(s);
   const e=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const finish=(sub,cl)=>{try{localStorage.setItem("lernstudio-last",cl.id);}catch(_){}q("#start").classList.add("hidden");q("#home").classList.remove("hidden");window.scrollTo(0,0);resolve({...cl,subject:sub});};
+  const finish=(sub,cl)=>{try{localStorage.setItem("lernstudio-last",cl.id);}catch(_){}if(cl.page){location.href=cl.page;return;}q("#start").classList.add("hidden");q("#home").classList.remove("hidden");window.scrollTo(0,0);resolve({...cl,subject:sub});};
   const find=id=>{for(const s of SUBJECTS)for(const c of (s.classes||[]))if(c.id===id)return [s,c];return null;};
   let last=null;try{last=find(localStorage.getItem("lernstudio-last"));}catch(_){}
   const box=q("#startStep"),resume=q("#resumeBtn");

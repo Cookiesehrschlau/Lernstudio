@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f9f77">
+<title>Mathe 5 · Lernstudio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--accent:#0f9f77;--bg:#f4f6fb;--surface:#fff;--surface2:#eef2f9;--text:#172033;--muted:#6d7890;--border:#e1e6f0;--shadow:0 12px 35px rgba(27,43,78,.08);--grad:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 50%,#6d5dfc))}
+body.dark{--bg:#101522;--surface:#192233;--surface2:#222e42;--text:#edf2fc;--muted:#a3afc4;--border:#303d53;--shadow:0 14px 36px rgba(0,0,0,.24)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(800px 400px at 100% 0,color-mix(in srgb,var(--accent) 18%,transparent),transparent 65%),radial-gradient(700px 500px at 0 100%,rgba(109,93,252,.12),transparent 65%),var(--bg);background-attachment:fixed;color:var(--text);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s,border-color .2s}button:active:not(:disabled){transform:scale(.96)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px clamp(14px,4vw,40px);background:color-mix(in srgb,var(--surface) 85%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;line-height:1.2}.brand img{width:38px;height:38px}.brand small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.ib{width:42px;height:42px;border-radius:13px;border:1px solid var(--border);background:var(--surface);font-size:19px}
+main{max-width:860px;margin:0 auto;padding:18px 14px 70px;overflow-wrap:anywhere}
+#view{animation:up .35s ease backwards}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+@keyframes pop{60%{transform:scale(1.04)}}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.hero{background:var(--grad);color:#fff;border-radius:24px;padding:22px;box-shadow:0 18px 40px color-mix(in srgb,var(--accent) 30%,transparent)}
+.hero h1{margin:4px 0;font-size:clamp(25px,6vw,36px);line-height:1.15;letter-spacing:-.03em}.hero p{margin:0;opacity:.92}.hero small{font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.btn{border:0;border-radius:14px;background:var(--grad);color:#fff;font-weight:800;padding:13px 18px}
+.btn.alt{background:var(--surface2);color:var(--text)}.btn.white{background:#fff;color:var(--accent);margin-top:14px}
+.back{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px 14px;font-weight:700;margin-bottom:12px}
+h2.ch{display:flex;gap:12px;align-items:center;font-size:19px;line-height:1.25;margin:30px 0 12px}
+.rom{flex:0 0 auto;min-width:42px;height:42px;border-radius:13px;background:var(--grad);color:#fff;display:grid;place-items:center;font-size:16px}
+.list{display:grid;gap:9px}
+.row{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:17px;padding:13px 14px;box-shadow:var(--shadow)}
+.num{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent);font-weight:800;display:grid;place-items:center}
+.row b{flex:1;font-size:15.5px;line-height:1.3}.row small{display:block;color:var(--muted);font-weight:500;font-size:12px}
+.stars{color:#f59e0b;font-size:14px;letter-spacing:1px;white-space:nowrap}
+.chgame{margin-top:10px;width:100%}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px;margin-top:13px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 9px;font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.kurz{background:var(--grad);color:#fff;border:0;font-size:clamp(18px,4.8vw,21px);font-weight:800;line-height:1.4}
+.card ul{margin:0;padding-left:20px;display:grid;gap:9px}
+.ex{border-left:4px solid var(--accent);background:var(--surface2);border-radius:12px;padding:11px 13px;margin-top:9px}.ex b{display:block}.ex span{display:block;margin-top:2px}
+.warn{border-color:#d97725;background:color-mix(in srgb,#d97725 10%,var(--surface))}
+.fig{overflow-x:auto;text-align:center}.fig svg{width:100%;max-width:380px;height:auto;stroke:currentColor;fill:none;stroke-width:2}.fig text{stroke:none;fill:currentColor;font:13px system-ui,sans-serif}
+.fig .a{stroke:var(--accent);stroke-width:3}.fig .f{fill:color-mix(in srgb,var(--accent) 18%,transparent)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}td,th{border:1px solid var(--border);padding:7px 9px;text-align:left}
+.nav{display:grid;grid-template-columns:auto 1fr auto;gap:9px;position:sticky;bottom:0;padding:14px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 40%)}
+.nav button:disabled{opacity:.35}
+.hud{display:flex;justify-content:space-between;gap:8px;font-weight:800;flex-wrap:wrap}
+.bar{height:11px;border-radius:99px;background:var(--surface2);overflow:hidden;margin:10px 0 16px}.bar i{display:block;height:100%;background:var(--grad);transition:width .4s}
+.q{font-size:clamp(21px,5.6vw,29px);font-weight:800;text-align:center;line-height:1.35;min-height:140px;display:grid;place-items:center;animation:up .3s ease}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
+.opt{background:var(--surface);border:2px solid var(--border);border-radius:17px;padding:17px 8px;font-weight:800;font-size:18px;min-height:66px;overflow-wrap:anywhere}
+.opt.ok{background:#16a34a;border-color:#16a34a;color:#fff;animation:pop .4s}.opt.no{background:#dc2626;border-color:#dc2626;color:#fff;animation:shake .4s}
+.big{font-size:54px;text-align:center}.center{text-align:center}.center .btn{margin:5px}
+.panel{position:fixed;right:14px;top:66px;width:min(320px,calc(100vw - 28px));z-index:20;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.panel[hidden]{display:none}.ph{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:12px}
+.sw{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}.sw button{height:36px;border-radius:10px;border:3px solid transparent}.sw .on{border-color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:30;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <a class="brand" href="#" style="text-decoration:none;color:inherit"><img src="icon.svg" alt=""><span>Lernstudio<small>Mathe · Klasse 5</small></span></a>
+ <button class="ib" id="gear" aria-label="Einstellungen">⚙</button>
+</header>
+<div class="panel" id="panel" hidden>
+ <div class="ph">Einstellungen<button class="ib" id="closeP" aria-label="Schließen">✕</button></div>
+ <div class="sw" id="sw"></div>
+ <div class="two"><button class="btn alt" id="light">☀ Hell</button><button class="btn alt" id="dark">☾ Dunkel</button></div>
+</div>
+<main><div id="view"></div></main>
+<noscript><p style="padding:20px">Bitte JavaScript einschalten.</p></noscript>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+/* ---------- Einstellungen (gemeinsam mit der restlichen App) ---------- */
+const COLORS=["#0f9f77","#3569d4","#8055c7","#21865a","#0d9b9b","#d34e55","#d97725","#d35b9a","#536171"];
+const design=load("lernstudio-design",{theme:"#0f9f77",dark:false});
+function applyDesign(){document.documentElement.style.setProperty("--accent",design.theme);document.body.classList.toggle("dark",!!design.dark);[...$("sw").children].forEach(b=>b.classList.toggle("on",b.dataset.c===design.theme));}
+function setDesign(c){Object.assign(design,c);store("lernstudio-design",design);applyDesign();}
+$("sw").innerHTML=COLORS.map(c=>`<button data-c="${c}" style="background:${c}" aria-label="Farbe ${c}"></button>`).join("");
+$("sw").onclick=e=>{if(e.target.dataset.c)setDesign({theme:e.target.dataset.c})};
+$("gear").onclick=()=>{$("panel").hidden=!$("panel").hidden};
+$("closeP").onclick=()=>{$("panel").hidden=true};
+$("light").onclick=()=>setDesign({dark:false});$("dark").onclick=()=>setDesign({dark:true});
+document.addEventListener("pointerdown",e=>{if(!$("panel").contains(e.target)&&!$("gear").contains(e.target))$("panel").hidden=true});
+applyDesign();
+
+/* ---------- Zufallsaufgaben ---------- */
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const P=a=>a[R(0,a.length-1)];
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const F=n=>(n<0?"−":"")+(Math.abs(n)>=10000?Math.abs(n).toLocaleString("de-DE"):String(Math.abs(n)).replace(".",","));
+const V=n=>n<0?`(${F(n)})`:`(+${F(n)})`;
+const Z=n=>n<0?`(${F(n)})`:F(n);
+/* Zahl-Aufgabe: typische Fehler als falsche Antworten, Rest wird aufgefüllt */
+function N(q,a,wrong=[],unit=""){const set=[a];for(const w of mix(wrong))if(set.length<4&&Number.isFinite(w)&&!set.includes(w))set.push(w);
+ const step=Math.abs(a)>=1000?Math.pow(10,String(Math.abs(a)).length-2):1;
+ for(let k=1;set.length<4;k++)for(const w of mix([a+k*step,a-k*step]))if(set.length<4&&!set.includes(w)&&(a<0||w>=0))set.push(w);
+ return {q,a:F(a)+unit,o:mix(set).map(x=>F(x)+unit)};}
+const T=(q,a,wrong)=>({q,a,o:mix([a,...mix(wrong.filter((w,i)=>w!==a&&wrong.indexOf(w)===i)).slice(0,3)])});
+const gcdList=n=>{const t=[];for(let i=1;i<=n;i++)if(n%i===0)t.push(i);return t};
+const roman=n=>["","X","XX","XXX","XL"][n/10|0]+["","I","II","III","IV","V","VI","VII","VIII","IX"][n%10];
+
+/* ---------- Kleine Zeichnungen ---------- */
+const svg=(h,c)=>`<div class="fig"><svg viewBox="0 0 320 ${h}">${c}</svg></div>`;
+const line=(a,b,c,d,k="")=>`<line class="${k}" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`;
+const txt=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle">${t}</text>`;
+const numline=(from,to,mark)=>{const n=to-from,x=i=>20+i*280/n;let c=line(8,40,312,40);for(let i=0;i<=n;i++)c+=line(x(i),34,x(i),46)+txt(x(i),66,F(from+i));for(const m of mark)c+=`<circle class="a f" cx="${x(m-from)}" cy="40" r="7"/>`;return svg(76,c)};
+const coord=(()=>{let c="";for(let i=0;i<=7;i++)c+=`<g opacity=".25">${line(30+i*36,10,30+i*36,154)}</g>`+txt(30+i*36,172,i);for(let j=0;j<=4;j++)c+=`<g opacity=".25">${line(30,154-j*36,282,154-j*36)}</g>`+(j?txt(18,159-j*36,j):"");c+=line(30,154,305,154)+line(30,154,30,4)+line(30,154,174,154,"a")+line(174,154,174,82,"a")+`<circle class="a f" cx="174" cy="82" r="5"/>`+txt(206,76,"P(4|2)")+txt(310,150,"x")+txt(44,12,"y");return svg(180,c)})();
+const figPar=svg(110,line(10,30,200,30)+line(10,80,200,80)+txt(215,35,"g")+txt(215,85,"h")+txt(105,60,"g ∥ h")+line(270,95,270,15,"a")+line(235,80,315,80)+`<path d="M270 62h18v18"/>`);
+const figDist=svg(120,line(10,100,310,100)+line(170,20,170,100,"a")+line(170,20,260,100)+line(170,20,70,100)+`<path d="M170 82h18v18"/>`+txt(170,13,"P")+txt(305,115,"g")+txt(155,65,"d"));
+const figCircle=svg(170,`<circle class="f" cx="120" cy="85" r="70"/>`+line(120,85,190,85,"a")+line(70,35,170,135)+line(20,15,320,15)+`<circle cx="120" cy="85" r="3"/>`+txt(108,82,"M")+txt(160,78,"r")+txt(95,75,"d")+txt(270,30,"Tangente"));
+const figAngle=svg(130,line(60,110,280,110)+line(60,110,210,20)+`<path class="a" d="M130 110A70 70 0 0 0 120 74"/>`+txt(47,118,"S")+txt(150,93,"α")+txt(250,125,"1. Schenkel")+txt(250,30,"2. Schenkel"));
+const figQuad=svg(170,`<path class="f" d="M10 20h80v50H10z"/>`+txt(50,86,"Rechteck")+`<path class="f" d="M135 15h55v55h-55z"/>`+txt(162,86,"Quadrat")+`<path class="f" d="M235 70l25-50h55l-25 50z"/>`+txt(272,86,"Parallelogramm")+`<path class="f" d="M50 98l40 30-40 30-40-30z"/>`+txt(50,170,"Raute")+`<path class="f" d="M125 150l20-45h35l30 45z"/>`+txt(167,170,"Trapez")+`<path class="f" d="M272 98l30 22-30 38-30-38z"/>`+txt(272,170,"Drachen"));
+const figRect=svg(150,`<path class="f a" d="M50 20h200v90H50z"/>`+[1,2,3,4].map(i=>line(50+i*40,20,50+i*40,110)).join("")+line(50,50,250,50)+line(50,80,250,80)+txt(150,130,"a = 5 cm")+txt(285,70,"b = 3 cm")+txt(150,148,"5 · 3 = 15 Kästchen → 15 cm²"));
+const figNet=svg(190,`<path class="f" d="M110 10h70v40h-70zM110 50h70v60h-70zM110 110h70v40h-70zM110 150h70v35h-70zM70 50h40v60H70zM180 50h40v60h-40z"/>`);
+
+/* ---------- Inhalt: Kapitel wie im Buch ----------
+   t Titel, s Buchseite, k kurz, p Punkte, b Beispiele, m Achtung, f Bild, g Aufgaben */
+const BOOK=[
+{r:"I",t:"Natürliche und ganze Zahlen",l:[
+{t:"Veranschaulichung von Zahlen",s:6,k:"Zahlen kann man auf dem Zahlenstrahl und Punkte im Koordinatensystem zeigen.",p:["Die <b>natürlichen Zahlen</b> sind 1, 2, 3, …","Auf dem <b>Zahlenstrahl</b> gilt: Je weiter rechts, desto größer.","Alle Abstände auf dem Strahl sind gleich groß.","Im Koordinatensystem heißt ein Punkt P(x|y): erst nach <b>rechts</b> (x), dann nach <b>oben</b> (y)."],f:coord,b:[["P(4|2) einzeichnen","Starte bei 0: 4 nach rechts, dann 2 nach oben."],["4 < 9","„4 ist kleiner als 9“. Die Spitze zeigt zur kleineren Zahl."]],m:"Die Reihenfolge ist wichtig: (4|2) ist nicht (2|4). Merke: erst gehen, dann klettern.",
+g:()=>{if(R(0,1)){const a=R(1,9);let b=R(1,9);if(a===b)b=a%9+1;return T(`Du gehst ${a} nach rechts und ${b} nach oben. Wo bist du?`,`(${a}|${b})`,[`(${b}|${a})`,`(${a+1}|${b})`,`(${a}|${b+1})`,`(${b}|${a+1})`])}const s=P([2,5,10,100]),i=R(2,8);return N(`Ein Zahlenstrahl geht in ${F(s)}er-Schritten: 0, ${F(s)}, ${F(2*s)}, … Welche Zahl steht am ${i}. Strich nach der 0?`,i*s,[(i+1)*s,(i-1)*s,i+s])}},
+{t:"Das Dezimalsystem",s:11,k:"Der Wert einer Ziffer hängt von ihrer Stelle ab. Jede Stelle nach links ist 10-mal so viel.",p:["Stellen: Einer, Zehner, Hunderter, Tausender, Zehntausender, …","1 Million = 6 Nullen, 1 Milliarde = 9 Nullen, 1 Billion = 12 Nullen.","<b>Zehnerpotenz:</b> 10³ = 10 · 10 · 10 = 1000. Die kleine Zahl zählt die Nullen.","Die <b>Quersumme</b> ist die Summe aller Ziffern."],b:[["30 904 167","dreißig Millionen neunhundertviertausendeinhundertsiebenundsechzig"],["Quersumme von 147","1 + 4 + 7 = 12"],["6 · 10⁴","= 6 · 10 000 = 60 000"]],m:"Englisch „one billion“ ist im Deutschen nur eine Milliarde.",
+g:()=>{const c=R(0,2);if(c===0){const n=R(100,99999),q=[...String(n)].reduce((s,d)=>s+ +d,0);return N(`Quersumme von ${F(n)}?`,q,[q+1,q-1,q+10])}if(c===1){const e=R(2,6),d=R(2,9);return N(`${d} · 10<sup>${e}</sup> = ?`,d*10**e,[d*10**(e-1),d*10**(e+1),d*10*e])}const z=R(1,9),h=R(1,9),t=R(1,9),e=R(1,9);return N(`${t} Tausender + ${h} Hunderter + ${z} Zehner + ${e} Einer = ?`,t*1000+h*100+z*10+e,[t*1000+z*100+h*10+e,h*1000+t*100+z*10+e,t*1000+h*100+e*10+z])}},
+{t:"Zahlenmengen, Teilbarkeit",s:17,k:"Teilbar heißt: Beim Teilen bleibt kein Rest.",p:["<b>Durch 2:</b> letzte Ziffer 0, 2, 4, 6, 8. <b>Durch 5:</b> letzte Ziffer 0 oder 5. <b>Durch 10:</b> letzte Ziffer 0.","<b>Durch 4:</b> Die letzten zwei Ziffern sind durch 4 teilbar.","<b>Durch 3 / 9:</b> Die Quersumme ist durch 3 / 9 teilbar.","<b>Primzahl:</b> nur durch 1 und sich selbst teilbar (2, 3, 5, 7, 11, 13, …).","T(12) = {1; 2; 3; 4; 6; 12} sind die Teiler, V(3) = {3; 6; 9; …} die Vielfachen."],b:[["Ist 576 durch 9 teilbar?","5 + 7 + 6 = 18, und 18 ist durch 9 teilbar. Also ja."],["5 ∈ T(20)","„5 gehört zu den Teilern von 20.“"]],m:"1 ist keine Primzahl. 2 ist die einzige gerade Primzahl.",
+g:()=>{const c=R(0,2);if(c===0){const d=P([3,4,5,9]),a=d*R(12,99),w=[];while(w.length<3){const x=R(40,800);if(x%d&&!w.includes(x))w.push(x)}return T(`Welche Zahl ist durch ${d} teilbar?`,F(a),w.map(F))}if(c===1){const p=P([11,13,17,19,23,29,31,37,41,43,47]);return T("Welche Zahl ist eine Primzahl?",F(p),mix([15,21,27,33,35,39,49,51,57]).slice(0,3).map(F))}const n=P([12,18,20,24,30,36,40,42]);return N(`Wie viele Teiler hat ${n}?`,gcdList(n).length,[gcdList(n).length-2,gcdList(n).length-1,gcdList(n).length+1])}},
+{t:"Runden",s:22,k:"Schau auf die Ziffer rechts neben der Rundungsstelle: 0–4 abrunden, 5–9 aufrunden.",p:["Rundungsstelle suchen (z. B. Hunderter).","Nur die <b>eine</b> Ziffer rechts davon entscheidet.","Alles rechts von der Rundungsstelle wird zu 0.","Das Zeichen ≈ heißt „ist ungefähr“."],b:[["35 761 auf Tausender","Rechts steht 7 → aufrunden: ≈ 36 000"],["35 261 auf Tausender","Rechts steht 2 → abrunden: ≈ 35 000"]],m:"Nicht zweimal hintereinander runden! 648 auf Hunderter ist 600, nicht 700.",
+g:()=>{const [name,s]=P([["Zehner",10],["Hunderter",100],["Tausender",1000]]),n=R(1000,99999),a=Math.round(n/s)*s;return N(`Runde ${F(n)} auf ${name}.`,a,[Math.floor(n/s)*s,Math.ceil(n/s)*s,a+s,Math.round(n/(s*10))*s*10])}},
+{t:"Negative Zahlen",s:25,k:"Zahlen unter null haben ein Minuszeichen. Auf der Zahlengeraden stehen sie links von der 0.",p:["Die <b>ganzen Zahlen</b> ℤ sind …, −2, −1, 0, 1, 2, …","Beispiele: Temperaturen unter 0 °C, Schulden, Orte unter dem Meeresspiegel.","<b>Gegenzahl:</b> gleicher Abstand zur 0, andere Seite (3 und −3).","Das Koordinatensystem hat damit 4 Felder (Quadranten)."],f:numline(-5,5,[-3,3]),b:[["Gegenzahl von −7","7"],["2 °C und es wird 5 Grad kälter","2 − 5 = −3 °C"]],m:"0 ist weder positiv noch negativ.",
+g:()=>{if(R(0,1)){const a=R(1,9),b=R(a+1,a+12);return N(`Es sind ${a} °C. Es wird ${b} Grad kälter. Wie viel °C sind es jetzt?`,a-b,[b-a,a+b,-(a+b)])}const n=P([-1,1])*R(2,90);return N(`Gegenzahl von ${F(n)}?`,-n,[n,0,-n+1])}},
+{t:"Anordnung und Betrag der ganzen Zahlen",s:29,k:"Weiter rechts ist größer. Der Betrag ist der Abstand zur 0.",p:["−3 ist <b>größer</b> als −8, denn −3 liegt weiter rechts.","Betrag: |−5| = 5 und |+5| = 5.","Der Betrag ist nie negativ."],f:numline(-8,2,[-8,-3]),b:[["−4 und −7 vergleichen","−4 > −7"],["|−12|","= 12"]],m:"Bei negativen Zahlen ist die mit dem größeren Betrag die kleinere Zahl.",
+g:()=>{if(R(0,1)){const n=R(2,90);return N(`|${F(-n)}| = ?`,n,[-n,0,n+1])}const s=new Set;while(s.size<4)s.add(R(-30,8));const a=[...s],big=R(0,1),x=big?Math.max(...a):Math.min(...a);return T(`Welche Zahl ist am ${big?"größten":"kleinsten"}?`,F(x),a.filter(v=>v!==x).map(F))}}]},
+{r:"II",t:"Addition und Subtraktion ganzer Zahlen",l:[
+{t:"Addieren und Subtrahieren natürlicher Zahlen",s:40,k:"Plus: auf dem Zahlenstrahl nach rechts. Minus: nach links.",p:["<b>Summand + Summand = Summe</b>","<b>Minuend − Subtrahend = Differenz</b>","Schriftlich: Einer unter Einer, von rechts rechnen, Übertrag nicht vergessen.","Gleichungen löst man mit der Umkehraufgabe."],b:[["x + 17 = 52","Umkehraufgabe: x = 52 − 17 = 35"],["126 − 88","= 38"]],m:"Addition und Subtraktion sind Umkehrungen voneinander: Damit kannst du jedes Ergebnis prüfen.",
+g:()=>{const a=R(120,900),b=R(45,a-20),c=R(0,2);if(c===0)return N(`${a} + ${b} = ?`,a+b,[a+b+10,a+b-10,a+b+100]);if(c===1)return N(`${a} − ${b} = ?`,a-b,[a-b+10,a-b-10,a+b]);return N(`x + ${b} = ${a}. Wie groß ist x?`,a-b,[a+b,a-b+10,b])}},
+{t:"Terme",s:45,k:"Ein Term ist ein Rechenausdruck. Klammern werden zuerst gerechnet.",p:["Ohne Klammern: bei Plus und Minus von <b>links nach rechts</b>.","Innere Klammern zuerst.","Die <b>letzte</b> Rechnung gibt dem Term seinen Namen (Summe oder Differenz).","<b>Überschlag:</b> Zahlen runden und im Kopf schätzen."],b:[["30 − (20 + 5)","= 30 − 25 = 5"],["30 − 20 + 5","= 10 + 5 = 15"]],m:"Die Klammer ändert das Ergebnis, lass sie nie einfach weg.",
+g:()=>{const a=R(40,90),b=R(10,30),c=R(2,9);return R(0,1)?N(`${a} − (${b} + ${c}) = ?`,a-b-c,[a-b+c,a+b-c,a+b+c]):N(`${a} − (${b} − ${c}) = ?`,a-b+c,[a-b-c,a+b-c,a+b+c])}},
+{t:"Addieren ganzer Zahlen",s:50,k:"Gleiche Vorzeichen: Beträge addieren. Verschiedene: Beträge subtrahieren.",p:["<b>Gleiche Vorzeichen:</b> Beträge addieren, das gemeinsame Vorzeichen davor.","<b>Verschiedene Vorzeichen:</b> kleineren Betrag vom größeren abziehen. Das Vorzeichen der Zahl mit dem größeren Betrag zählt.","Denk an Geld: Plus ist Guthaben, Minus ist Schulden."],b:[["(−17) + (−29)","= −46 (Schulden und Schulden)"],["(+67) + (−56)","= +11"]],m:"Minus plus Minus bleibt beim Addieren Minus: (−3) + (−4) = −7.",
+g:()=>{const a=P([-1,1])*R(3,60),b=P([-1,1])*R(3,60);return N(`${V(a)} + ${V(b)} = ?`,a+b,[-(a+b),a-b,b-a,Math.abs(a)+Math.abs(b)])}},
+{t:"Subtrahieren ganzer Zahlen",s:54,k:"Subtrahieren heißt: die Gegenzahl addieren.",p:["a − (+b) wird zu a + (−b).","a − (−b) wird zu a + (+b).","Danach rechnest du wie beim Addieren."],b:[["(+2) − (+6)","= (+2) + (−6) = −4"],["(−4) − (−6)","= (−4) + (+6) = +2"]],m:"„Minus eine negative Zahl“ macht das Ergebnis größer.",
+g:()=>{const a=P([-1,1])*R(3,60),b=P([-1,1])*R(3,60);return N(`${V(a)} − ${V(b)} = ?`,a-b,[a+b,b-a,-(a+b)])}},
+{t:"Rechengesetze",s:58,k:"Beim Addieren darf man tauschen und Klammern verschieben. So rechnet man geschickter.",p:["<b>Kommutativgesetz:</b> a + b = b + a","<b>Assoziativgesetz:</b> (a + b) + c = a + (b + c)","Suche Zahlen, die zusammen 10, 100 oder 1000 ergeben.","Nimm das Vorzeichen beim Tauschen immer mit."],b:[["338 + 489 + 162","= (338 + 162) + 489 = 500 + 489 = 989"]],m:"Beim Subtrahieren darf man nicht tauschen: 5 − 3 ist nicht 3 − 5.",
+g:()=>{const a=R(11,88),c=100*R(1,4)-a,b=R(120,780);return N(`Rechne geschickt: ${a} + ${b} + ${c} = ?`,a+b+c,[a+b+c+10,a+b+c-10,a+b+c+100])}}]},
+{r:"III",t:"Geometrische Figuren und Lagebeziehungen",l:[
+{t:"Parallele und Senkrechte",s:72,k:"Senkrecht: rechter Winkel. Parallel: überall gleich weit auseinander.",p:["<b>Strecke:</b> zwei Endpunkte. <b>Halbgerade:</b> ein Anfang, kein Ende. <b>Gerade:</b> kein Anfang, kein Ende.","g ⊥ h heißt: g ist senkrecht zu h (90°).","g ∥ h heißt: g und h sind parallel und schneiden sich nie.","Mit dem Geodreieck: Mittellinie auf die Gerade legen ergibt die Senkrechte."],f:figPar,b:[["Gleise","sind parallel"],["Ecke deines Heftes","zwei senkrechte Kanten"]],m:"Senkrecht heißt nicht „von oben nach unten“, sondern „im rechten Winkel zueinander“.",
+g:()=>P([()=>T("Was hat genau zwei Endpunkte?","Strecke",["Gerade","Halbgerade","Winkel"]),()=>T("Was hat einen Anfang, aber kein Ende?","Halbgerade",["Strecke","Gerade","Radius"]),()=>T("g ⊥ k und h ⊥ k. Wie liegen g und h?","parallel",["senkrecht","sie sind gleich lang","sie schneiden sich bei 45°"]),()=>T("g ∥ h und k ⊥ g. Wie liegt k zu h?","senkrecht",["parallel","im 45°-Winkel","gar nicht"]),()=>T("Welches Zeichen bedeutet „ist parallel zu“?","∥",["⊥","∈","≈"]),()=>T("Welches Zeichen bedeutet „ist senkrecht zu“?","⊥",["∥","=","∉"])])()},
+{t:"Abstand",s:78,k:"Der Abstand ist immer der kürzeste Weg, bei einer Geraden also der senkrechte.",p:["Abstand zweier Punkte: Länge der Strecke zwischen ihnen.","Abstand Punkt–Gerade: die <b>senkrechte</b> Strecke (Lot) vom Punkt zur Geraden.","Abstand zweier Parallelen: Länge einer senkrechten Strecke dazwischen."],f:figDist,b:[["P(3|5) und die x-Achse","Abstand 5"],["P(3|5) und die y-Achse","Abstand 3"]],m:"Schräg gemessen ist immer zu lang.",
+g:()=>{const x=R(1,9);let y=R(1,9);if(y===x)y=x%9+1;const ax=R(0,1);return N(`Wie weit ist P(${x}|${y}) von der ${ax?"x":"y"}-Achse entfernt?`,ax?y:x,[ax?x:y,x+y,Math.abs(x-y)])}},
+{t:"Kreis",s:81,k:"Alle Punkte eines Kreises sind gleich weit vom Mittelpunkt M entfernt.",p:["<b>Radius r:</b> vom Mittelpunkt zum Rand.","<b>Durchmesser d:</b> quer durch die Mitte, d = 2 · r.","<b>Sekante</b> schneidet den Kreis 2-mal, <b>Tangente</b> berührt ihn 1-mal, <b>Passante</b> gar nicht.","Die Tangente steht senkrecht auf dem Radius."],f:figCircle,b:[["r = 4 cm","d = 8 cm"]],m:"Am Zirkel stellst du den Radius ein, nicht den Durchmesser.",
+g:()=>{const r=R(2,30);return P([()=>N(`r = ${r} cm. Wie groß ist d?`,2*r,[r,r+2,4*r]," cm"),()=>N(`d = ${2*r} cm. Wie groß ist r?`,r,[2*r,4*r,r+2]," cm"),()=>T("Eine Gerade berührt den Kreis in genau einem Punkt. Das ist eine …","Tangente",["Sekante","Passante","Diagonale"])])()}},
+{t:"Winkel",s:84,k:"Ein Winkel entsteht durch zwei Schenkel mit gemeinsamem Scheitel. Gemessen wird in Grad.",p:["<b>spitz:</b> unter 90° · <b>recht:</b> 90° · <b>stumpf:</b> 90° bis 180°","<b>gestreckt:</b> 180° · <b>überstumpf:</b> 180° bis 360° · <b>voll:</b> 360°","Winkel werden gegen den Uhrzeigersinn gemessen.","Geodreieck: Nullpunkt auf den Scheitel, lange Seite auf einen Schenkel."],f:figAngle,b:[["135°","ein stumpfer Winkel"],["Uhr um 3:00","90° zwischen den Zeigern"]],m:"Das Geodreieck hat zwei Skalen. Prüfe: Passt deine Zahl zu spitz oder stumpf?",
+g:()=>{if(R(0,3)===0){const h=R(1,5);return N(`Wie groß ist der kleinere Winkel zwischen den Zeigern um ${h}:00 Uhr?`,30*h,[30*h+30,15*h,360-30*h],"°")}const [n,a,b]=P([["spitz",5,85],["recht",90,90],["stumpf",95,175],["gestreckt",180,180],["überstumpf",185,355]]);return T(`Ein Winkel von ${R(a,b)}° ist …`,n,["spitz","recht","stumpf","gestreckt","überstumpf"])}},
+{t:"Vierecke",s:91,k:"Vierecke unterscheidet man nach parallelen Seiten, gleichen Seiten und rechten Winkeln.",p:["<b>Trapez:</b> zwei parallele Seiten.","<b>Parallelogramm:</b> gegenüberliegende Seiten parallel (und gleich lang).","<b>Raute:</b> alle 4 Seiten gleich lang.","<b>Rechteck:</b> 4 rechte Winkel. <b>Quadrat:</b> 4 rechte Winkel und 4 gleiche Seiten.","<b>Drachen:</b> spiegelsymmetrisch zu einer Diagonale."],f:figQuad,b:[["Ein Quadrat ist auch …","ein Rechteck, eine Raute und ein Parallelogramm."]],m:"Jedes Quadrat ist ein Rechteck, aber nicht jedes Rechteck ein Quadrat.",
+g:()=>P([()=>T("4 gleich lange Seiten und 4 rechte Winkel:","Quadrat",["Rechteck","Raute","Trapez"]),()=>T("4 rechte Winkel, Nachbarseiten verschieden lang:","Rechteck",["Quadrat","Raute","Drachen"]),()=>T("4 gleich lange Seiten, aber keine rechten Winkel:","Raute",["Quadrat","Rechteck","Trapez"]),()=>T("Nur ein Paar gegenüberliegender Seiten ist parallel:","Trapez",["Parallelogramm","Raute","Quadrat"]),()=>T("Symmetrisch zu einer Diagonale, je zwei Nachbarseiten gleich lang:","Drachen",["Trapez","Rechteck","Parallelogramm ohne Symmetrie"]),()=>T("Was stimmt?","Jedes Quadrat ist ein Rechteck.",["Jedes Rechteck ist ein Quadrat.","Jedes Trapez ist eine Raute.","Jede Raute ist ein Quadrat."])])()}]},
+{r:"IV",t:"Multiplikation und Division ganzer Zahlen",l:[
+{t:"Multiplizieren und Dividieren",s:104,k:"Malnehmen ist wiederholtes Addieren. Teilen ist die Umkehrung davon.",p:["<b>Faktor · Faktor = Produkt</b>","<b>Dividend : Divisor = Quotient</b>","Probe: 56 : 8 = 7, denn 7 · 8 = 56.","a · 0 = 0 und a · 1 = a"],b:[["4 + 4 + 4","= 3 · 4 = 12"],["x · 6 = 42","x = 42 : 6 = 7"]],m:"Durch 0 kann man nicht teilen.",
+g:()=>{const a=R(3,12),b=R(3,12);return R(0,1)?N(`${a} · ${b} = ?`,a*b,[a*b+a,a*b-b,a+b]):N(`${a*b} : ${a} = ?`,b,[b+1,b-1,a])}},
+{t:"Schriftliches Multiplizieren und Dividieren",s:109,k:"Große Zahlen rechnet man Stelle für Stelle.",p:["<b>Mal:</b> Mit jeder Ziffer des zweiten Faktors einzeln rechnen, eingerückt untereinander schreiben, addieren.","<b>Geteilt:</b> Von links anfangen: teilen, malnehmen, abziehen, nächste Ziffer herunterholen.","Mach vorher einen Überschlag."],b:[["234 · 12","234 · 10 = 2340, 234 · 2 = 468, zusammen 2808"],["936 : 4","9 : 4 = 2 R 1 → 13 : 4 = 3 R 1 → 16 : 4 = 4. Ergebnis 234"]],m:"Eine 0 im Ergebnis nicht vergessen: 612 : 6 = 102, nicht 12.",
+g:()=>{if(R(0,1)){const a=R(103,480),b=R(11,29);return N(`${a} · ${b} = ?`,a*b,[a*b+a,a*b-a,a*b+10])}const d=R(3,9),q=R(101,160);return N(`${F(d*q)} : ${d} = ?`,q,[q+10,q-1,q-90])}},
+{t:"Punkt-vor-Strich-Regel, Anwendungen",s:113,k:"Erst Klammern, dann Mal und Geteilt, dann Plus und Minus.",p:["Punktrechnung (· und :) kommt vor Strichrechnung (+ und −).","Klammern gehen immer vor.","Textaufgaben: erst den Term aufschreiben, dann rechnen."],b:[["3 + 4 · 5","= 3 + 20 = 23"],["(3 + 4) · 5","= 35"]],m:"3 + 4 · 5 ist nicht 35!",
+g:()=>{const a=R(2,20),b=R(2,9),c=R(2,9);return R(0,1)?N(`${a} + ${b} · ${c} = ?`,a+b*c,[(a+b)*c,a+b+c,a*b+c]):N(`${b} · ${c} − ${b} + ${a} = ?`,b*c-b+a,[b*(c-b)+a,b*c-b-a,b*c])}},
+{t:"Rechengesetze und Rechenvorteile",s:118,k:"Tauschen, neu klammern und zerlegen macht Kopfrechnen leicht.",p:["<b>Kommutativgesetz:</b> a · b = b · a","<b>Assoziativgesetz:</b> (a · b) · c = a · (b · c)","<b>Distributivgesetz:</b> a · (b + c) = a · b + a · c","Gute Paare: 2 · 50, 4 · 25, 8 · 125."],b:[["4 · 17 · 25","= (4 · 25) · 17 = 1700"],["6 · 98","= 6 · 100 − 6 · 2 = 588"]],m:"Beim Teilen darf man nicht tauschen.",
+g:()=>{if(R(0,1)){const [a,b]=P([[4,25],[2,50],[5,20],[8,125]]),c=R(7,39);return N(`${a} · ${c} · ${b} = ?`,a*b*c,[a*b*c+a*b,a*b*c/10,(a+b)*c])}const a=R(3,9),b=P([98,99,101,102]);return N(`${a} · ${b} = ?`,a*b,[a*100,a*b+a,a*b-a])}},
+{t:"Potenzieren und Faktorisieren",s:123,k:"Eine Potenz ist eine Kurzschreibweise für mehrmals mit derselben Zahl malnehmen.",p:["2⁴ = 2 · 2 · 2 · 2 = 16. Die 2 ist die <b>Basis</b>, die 4 der <b>Exponent</b>.","Quadratzahlen: 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144.","<b>Faktorisieren:</b> eine Zahl als Produkt schreiben.","<b>Primfaktorzerlegung:</b> 60 = 2 · 2 · 3 · 5"],b:[["5²","= 25"],["36 zerlegen","2 · 2 · 3 · 3 = 2² · 3²"]],m:"2³ ist 8, nicht 6.",
+g:()=>{if(R(0,1)){const [a,e]=P([[2,3],[2,4],[2,5],[3,3],[3,4],[4,3],[5,3],[7,2],[9,2],[11,2],[12,2],[6,3]]);return N(`${a}<sup>${e}</sup> = ?`,a**e,[a*e,a**(e-1),a**e+a])}const [n,z]=P([[12,"2 · 2 · 3"],[18,"2 · 3 · 3"],[20,"2 · 2 · 5"],[30,"2 · 3 · 5"],[42,"2 · 3 · 7"],[45,"3 · 3 · 5"],[50,"2 · 5 · 5"],[28,"2 · 2 · 7"]]);return T(`Primfaktorzerlegung von ${n}?`,z,["2 · 2 · 3","2 · 3 · 3","2 · 2 · 5","2 · 3 · 5","2 · 3 · 7","3 · 3 · 5","2 · 5 · 5","2 · 2 · 7"])}},
+{t:"Baumdiagramm und Zählprinzip",s:128,k:"Anzahl der Möglichkeiten = die Auswahlmöglichkeiten jeder Stufe miteinander malnehmen.",p:["Ein <b>Baumdiagramm</b> zeigt alle Möglichkeiten als Äste.","Jeder Weg von oben nach unten ist eine Möglichkeit.","<b>Zählprinzip:</b> Stufen multiplizieren."],b:[["3 T-Shirts und 2 Hosen","3 · 2 = 6 Outfits"],["3 Kinder in eine Reihe stellen","3 · 2 · 1 = 6 Reihenfolgen"]],m:"Darf nichts doppelt vorkommen, wird die Auswahl in jeder Stufe um 1 kleiner.",
+g:()=>{if(R(0,2)===0){const n=R(3,5),f=[1,1,2,6,24,120][n];return N(`Auf wie viele Arten können sich ${n} Kinder in eine Reihe stellen?`,f,[n*n,2*n,f/2])}const a=R(2,6),b=R(2,5),c=R(2,4);return N(`${a} Vorspeisen, ${b} Hauptgerichte, ${c} Nachtische. Wie viele Menüs sind möglich?`,a*b*c,[a+b+c,a*b,a*b+c])}},
+{t:"Multiplizieren ganzer Zahlen",s:131,k:"Gleiche Vorzeichen: Ergebnis plus. Verschiedene Vorzeichen: Ergebnis minus.",p:["Erst die Beträge malnehmen, dann das Vorzeichen bestimmen.","plus · plus = plus · minus · minus = plus","plus · minus = minus · minus · plus = minus"],b:[["(−4) · (+6)","= −24"],["(−7) · (−3)","= +21"]],m:"Gerade Anzahl Minuszeichen → plus. Ungerade Anzahl → minus.",
+g:()=>{const a=P([-1,1])*R(2,12),b=P([-1,1])*R(2,12);return N(`${V(a)} · ${V(b)} = ?`,a*b,[-a*b,a+b,a*b+a])}},
+{t:"Dividieren ganzer Zahlen",s:135,k:"Beim Teilen gelten dieselben Vorzeichenregeln wie beim Malnehmen.",p:["Gleiche Vorzeichen → plus.","Verschiedene Vorzeichen → minus.","Probe mit Malnehmen."],b:[["(−48) : (+6)","= −8"],["(−36) : (−4)","= +9"]],m:"0 : 5 = 0, aber 5 : 0 geht nicht.",
+g:()=>{const b=P([-1,1])*R(2,12),q=P([-1,1])*R(2,12);return N(`${V(b*q)} : ${V(b)} = ?`,q,[-q,q+1,b])}},
+{t:"Verbindung der Grundrechenarten",s:139,k:"Reihenfolge: Klammer, Potenz, Punkt, Strich.",p:["1. Klammern (von innen nach außen)","2. Potenzen","3. Mal und Geteilt von links nach rechts","4. Plus und Minus von links nach rechts"],b:[["20 − 2 · (1 + 2)²","= 20 − 2 · 9 = 20 − 18 = 2"]],m:"Merkwort: <b>Kla-Po-Pu-Stri</b>.",
+g:()=>{const a=R(-9,-2),b=R(2,9),c=R(2,6);return R(0,1)?N(`${Z(a)} · ${b} + ${c*c} = ?`,a*b+c*c,[a*(b+c*c),-a*b+c*c,a*b-c*c]):N(`(${b} − ${b+c}) · ${b} + ${c}<sup>2</sup> = ?`,-c*b+c*c,[c*b+c*c,-c*b+2*c,-c*(b+c*c)])}}]},
+{r:"V",t:"Größen",l:[
+{t:"Messen",s:152,k:"Messen heißt vergleichen: Wie oft passt die Einheit hinein?",p:["Eine <b>Größe</b> besteht aus Maßzahl und Einheit: 5 m.","Länge in m, Masse in kg, Zeit in s, Geld in €.","Wähle eine passende Einheit: Bleistift in cm, Schulweg in km."],b:[["12 kg","12 ist die Maßzahl, kg die Einheit."]],m:"Eine Größe ohne Einheit sagt nichts.",
+g:()=>{const [q,a,w]=P([["Länge eines Bleistifts","cm",["km","kg","h"]],["Entfernung zwischen zwei Städten","km",["mm","g","s"]],["Masse eines Autos","t",["mg","km","min"]],["Dicke einer Münze","mm",["m","km","kg"]],["Masse einer Tafel Schokolade","g",["t","cm","h"]],["Dauer einer Schulstunde","min",["kg","km","€"]],["Höhe einer Tür","m",["km","g","s"]]]);return T(`Passende Einheit: ${q}?`,a,w)}},
+{t:"Länge",s:155,k:"1 km = 1000 m · 1 m = 10 dm · 1 dm = 10 cm · 1 cm = 10 mm",p:["In die <b>kleinere</b> Einheit: malnehmen.","In die <b>größere</b> Einheit: teilen.","Komma-Schreibweise: 3,50 m = 3 m 50 cm."],b:[["4 m in cm","4 · 100 = 400 cm"],["7000 m in km","7000 : 1000 = 7 km"]],m:"Bei km ist die Zahl 1000, sonst meist 10.",
+g:()=>unitTask([["km","m",1000],["m","cm",100],["m","dm",10],["dm","cm",10],["cm","mm",10]])},
+{t:"Rechnen mit Größen",s:158,k:"Erst in dieselbe Einheit umwandeln, dann rechnen.",p:["Addieren und subtrahieren nur mit gleicher Einheit.","Größe · Zahl = Größe: 3 · 4 m = 12 m","Größe : Größe = Zahl: 12 m : 4 m = 3"],b:[["2 m + 35 cm","= 200 cm + 35 cm = 235 cm"]],m:"Nie 2 m + 35 cm = 37 rechnen.",
+g:()=>{const [B,S,f]=P([["m","cm",100],["kg","g",1000],["€","ct",100],["km","m",1000]]),a=R(2,9),b=R(2,f/10-1)*5;return N(`${a} ${B} + ${b} ${S} = ? ${S}`,a*f+b,[a+b,a*f/10+b,a*f*10+b]," "+S)}},
+{t:"Rechnen mit Dreisatz",s:162,k:"Erst auf 1 herunterrechnen, dann auf die gesuchte Anzahl hoch.",p:["1. Was weißt du? (3 Hefte kosten 6 €)","2. Auf <b>eins</b>: 1 Heft kostet 2 €.","3. Auf das <b>Gesuchte</b>: 5 Hefte kosten 10 €."],b:[["4 Brötchen = 2,00 €. 7 Brötchen?","1 Brötchen = 50 ct → 7 Brötchen = 3,50 €"]],m:"Auf beiden Seiten immer dasselbe tun (beide durch 3, beide mal 5).",
+g:()=>{const n=R(2,6),e=R(2,9);let m=R(3,12);if(m===n)m++;return N(`${n} Hefte kosten ${n*e} €. Was kosten ${m} Hefte?`,m*e,[n*e+m,m*e+e,m*e-e]," €")}},
+{t:"Maßstab",s:165,k:"Maßstab 1 : 100 heißt: 1 cm auf dem Plan sind 100 cm in Wirklichkeit.",p:["Plan → Wirklichkeit: <b>malnehmen</b>.","Wirklichkeit → Plan: <b>teilen</b>.","Danach in eine passende Einheit umwandeln."],b:[["1 : 50 000, auf der Karte 4 cm","4 · 50 000 cm = 200 000 cm = 2 km"]],m:"Die Einheiten nicht vergessen umzurechnen.",
+g:()=>{const m=P([100,200,500,1000]),c=R(2,9);return N(`Maßstab 1 : ${F(m)}. Auf dem Plan sind es ${c} cm. Wie viele Meter sind das wirklich?`,c*m/100,[c*m,c*m/10,c+m/100]," m")}},
+{t:"Masse",s:169,k:"1 t = 1000 kg · 1 kg = 1000 g · 1 g = 1000 mg",p:["Von Einheit zu Einheit immer mal oder geteilt durch <b>1000</b>.","Im Alltag sagt man oft „Gewicht“.","1 Pfund = 500 g."],b:[["3 kg in g","3000 g"],["2500 g","= 2,5 kg"]],m:"Bei Masse ist der Sprung 1000, nicht 100.",
+g:()=>unitTask([["t","kg",1000],["kg","g",1000],["g","mg",1000]])},
+{t:"Zeit",s:173,k:"1 d = 24 h · 1 h = 60 min · 1 min = 60 s",p:["Zeit rechnet man nicht in Zehnerschritten.","<b>Zeitpunkt</b> (8:15 Uhr) und <b>Zeitdauer</b> (45 min) sind verschieden.","Dauer berechnen: erst bis zur vollen Stunde, dann weiter."],b:[["Von 9:40 bis 11:15","20 min + 1 h + 15 min = 1 h 35 min"]],m:"1,5 h sind 1 h 30 min, nicht 1 h 50 min.",
+g:()=>{if(R(0,1))return unitTask([["d","h",24],["h","min",60],["min","s",60]]);const s=R(7,15),m=P([35,40,45,50]),d=R(8,16)*5,end=s*60+m+d,t=x=>`${x/60|0}:${String(x%60).padStart(2,"0")} Uhr`;return T(`Start ${t(s*60+m)}, Dauer ${d} min. Wann ist Ende?`,t(end),[t(end+40),t(end-10),t(end+10),t(end+60)])}}]},
+{r:"VI",t:"Flächen",l:[
+{t:"Flächeninhalte vergleichen und messen",s:186,k:"Der Flächeninhalt sagt, wie viele Einheitsquadrate in eine Figur passen.",p:["Zerlegungsgleiche Figuren (aus denselben Teilen) haben denselben Flächeninhalt.","Man misst mit Quadraten, z. B. 1 cm × 1 cm = 1 cm².","Halbe Kästchen kann man zu ganzen zusammenlegen."],f:figRect,b:[["8 ganze und 4 halbe Kästchen","8 + 2 = 10 Kästchen"]],m:"Gleicher Flächeninhalt heißt nicht gleiche Form.",
+g:()=>{const g=R(3,20),h=R(1,6)*2;return N(`Eine Figur hat ${g} ganze und ${h} halbe Kästchen. Wie viele Kästchen sind das?`,g+h/2,[g+h,g+h/2+1,g])}},
+{t:"Flächeneinheiten",s:189,k:"Bei Flächen ist der Schritt zur Nachbareinheit immer 100.",p:["1 cm² = 100 mm² · 1 dm² = 100 cm² · 1 m² = 100 dm²","1 a = 100 m² · 1 ha = 100 a · 1 km² = 100 ha"],b:[["3 m² in dm²","300 dm²"],["500 mm²","= 5 cm²"]],m:"1 m² sind 10 000 cm², nicht 100.",
+g:()=>unitTask([["cm²","mm²",100],["dm²","cm²",100],["m²","dm²",100],["a","m²",100],["ha","a",100],["km²","ha",100]])},
+{t:"Flächeninhalt und Umfang des Rechtecks",s:194,k:"Fläche: A = a · b. Umfang: u = 2 · a + 2 · b.",p:["<b>Flächeninhalt:</b> wie viel Platz innen ist (cm²).","<b>Umfang:</b> wie lang der Rand ist (cm).","Quadrat: A = a · a, u = 4 · a"],f:figRect,b:[["a = 5 cm, b = 3 cm","A = 15 cm², u = 16 cm"]],m:"Umfang in cm, Fläche in cm².",
+g:()=>{const a=R(3,15),b=R(2,12);return R(0,1)?N(`Rechteck ${a} cm × ${b} cm. Flächeninhalt?`,a*b,[2*a+2*b,a+b,a*b+a]," cm²"):N(`Rechteck ${a} cm × ${b} cm. Umfang?`,2*(a+b),[a*b,a+b,2*a+b]," cm")}},
+{t:"Flächeninhalt verschiedener Figuren",s:199,k:"Schwierige Figuren zerlegt man in Rechtecke oder ergänzt sie zu einem.",p:["<b>Zerlegen:</b> in Teile schneiden und die Flächen addieren.","<b>Ergänzen:</b> großes Rechteck minus fehlendes Stück.","Ein rechtwinkliges Dreieck ist ein halbes Rechteck."],b:[["L-Form: 6 × 4 cm ohne eine Ecke 2 × 2 cm","24 − 4 = 20 cm²"],["Rechtwinkliges Dreieck mit 6 cm und 4 cm","6 · 4 : 2 = 12 cm²"]],m:"Beim Zerlegen darf kein Stück doppelt gezählt werden.",
+g:()=>{const a=R(5,12),b=R(4,10),c=R(2,a-2),d=R(2,b-2);if(R(0,1))return N(`Aus einem ${a}×${b}-cm-Rechteck wird eine Ecke ${c}×${d} cm ausgeschnitten. Restfläche?`,a*b-c*d,[a*b,a*b+c*d,a*b-c-d]," cm²");const x=2*R(2,7),y=R(3,10);return N(`Rechtwinkliges Dreieck mit den kurzen Seiten ${x} cm und ${y} cm. Fläche?`,x*y/2,[x*y,x+y,x*y/2+y]," cm²")}},
+{t:"Netz und Schrägbild",s:203,k:"Ein Netz ist ein aufgeklappter Körper. Ein Schrägbild zeigt ihn räumlich.",p:["Ein Quader hat <b>6 Flächen, 12 Kanten, 8 Ecken</b>.","Gegenüberliegende Flächen sind gleich groß.","Schrägbild: Kanten nach hinten im 45°-Winkel und halb so lang zeichnen.","Verdeckte Kanten gestrichelt."],f:figNet,b:[["Würfelnetz","besteht aus 6 gleichen Quadraten."]],m:"Nicht jede Anordnung aus 6 Quadraten lässt sich zum Würfel falten.",
+g:()=>{if(R(0,1)){const [w,a]=P([["Flächen",6],["Kanten",12],["Ecken",8]]);return N(`Wie viele ${w} hat ein Quader?`,a,[4,6,8,10,12])}const k=R(2,12)*2;return N(`Eine Kante geht ${k} cm nach hinten. Wie lang zeichnest du sie im Schrägbild?`,k/2,[k,2*k,k/2+1]," cm")}},
+{t:"Oberflächeninhalt des Quaders",s:207,k:"Oberfläche = alle 6 Flächen zusammen: O = 2 · (a·b + a·c + b·c)",p:["Je zwei Flächen sind gleich: unten/oben, vorne/hinten, links/rechts.","Würfel: O = 6 · a · a"],f:figNet,b:[["a = 4, b = 3, c = 2 cm","O = 2 · (12 + 8 + 6) = 52 cm²"],["Würfel mit a = 5 cm","O = 6 · 25 = 150 cm²"]],m:"Die 2 vor der Klammer nicht vergessen.",
+g:()=>{const a=R(2,9),b=R(2,7),c=R(2,6);if(R(0,2)===0)return N(`Würfel mit Kante ${a} cm. Oberfläche?`,6*a*a,[a*a*a,4*a*a,6*a]," cm²");const s=a*b+a*c+b*c;return N(`Quader ${a} × ${b} × ${c} cm. Oberfläche?`,2*s,[s,a*b*c,4*(a+b+c)]," cm²")}}]}];
+
+function unitTask(list){const [B,S,f]=P(list),n=R(2,12);return R(0,1)?N(`${n} ${B} = ? ${S}`,n*f,[n*f*10,n*f/10,n+f]," "+S):N(`${F(n*f)} ${S} = ? ${B}`,n,[n*10,n*100,n+1]," "+B)}
+
+/* ---------- Ansichten ---------- */
+const view=$("view");
+const best=load("lernstudio-mathe",{});
+const stars=k=>{const n=best[k]??-1,s=n>=10?3:n>=8?2:n>=5?1:0;return "★".repeat(s)+"☆".repeat(3-s)};
+const topics=()=>BOOK.flatMap((c,ci)=>c.l.map((t,ti)=>({c,ci,t,ti,key:`${c.r}.${ti+1}`})));
+function show(html){view.innerHTML=html;view.style.animation="none";view.offsetHeight;view.style.animation="";window.scrollTo(0,0);}
+
+function home(){
+ show(`<a href="index.html" class="back" style="display:inline-block;text-decoration:none;color:inherit">← Fach wechseln</a>
+ <div class="hero"><small>Lambacher Schweizer 5</small><h1>Mathe, ganz einfach erklärt</h1><p>6 Kapitel, ${topics().length} Themen und das Spiel Mathe-Blitz.</p><button class="btn white" data-go="spiel/alle">⚡ Mathe-Blitz (alles)</button></div>`+
+ BOOK.map(c=>`<h2 class="ch"><span class="rom">${c.r}</span>${c.t}</h2><div class="list">${c.l.map((t,i)=>`<button class="row" data-go="thema/${c.r}.${i+1}"><span class="num">${i+1}</span><b>${t.t}<small>Seite ${t.s}</small></b><span class="stars">${stars(c.r+"."+(i+1))}</span></button>`).join("")}</div><button class="btn alt chgame" data-go="spiel/${c.r}">⚡ Kapitel ${c.r} spielen <span class="stars">${stars(c.r)}</span></button>`).join(""));
+}
+function topic(key){
+ const all=topics(),i=all.findIndex(x=>x.key===key);if(i<0)return home();
+ const {c,t,ti}=all[i];
+ show(`<button class="back" data-go="">← Alle Kapitel</button>
+ <div class="hero"><small>Kapitel ${c.r} · ${c.t}</small><h1>${ti+1}. ${t.t}</h1><p>Buch Seite ${t.s}</p></div>
+ <div class="card kurz">${t.k}</div>
+ <div class="card"><h3>So geht's</h3><ul>${t.p.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+ ${t.f?`<div class="card">${t.f}</div>`:""}
+ <div class="card"><h3>Beispiele</h3>${t.b.map(([a,b])=>`<div class="ex"><b>${a}</b><span>${b}</span></div>`).join("")}</div>
+ <div class="card warn"><h3>⚠️ Achtung</h3>${t.m}</div>
+ <div class="nav"><button class="btn alt" data-go="thema/${all[i-1]?.key}" ${i?"":"disabled"} aria-label="Vorheriges Thema">←</button><button class="btn" data-go="spiel/${key}">⚡ Üben</button><button class="btn alt" data-go="thema/${all[i+1]?.key}" ${i<all.length-1?"":"disabled"} aria-label="Nächstes Thema">→</button></div>`);
+}
+
+/* ---------- Spiel: Mathe-Blitz ---------- */
+let game=null;
+function start(key){
+ const pool=topics().filter(x=>key==="alle"||x.key===key||x.c.r===key);if(!pool.length)return home();
+ const one=pool.length===1;
+ game={key,n:0,right:0,lives:3,streak:0,points:0,bag:[],pool,seen:new Set,back:one?`thema/${key}`:"",title:one?pool[0].t.t:key==="alle"?"Alle Kapitel":`Kapitel ${key}`};
+ ask();
+}
+function nextTask(){
+ let task;
+ for(let tries=0;tries<30;tries++){if(!game.bag.length)game.bag=mix(game.pool);task=game.bag[0].t.g();if(!game.seen.has(task.q+task.a))break;}
+ game.bag.shift();game.seen.add(task.q+task.a);return task;
+}
+function ask(){
+ const g=game,task=nextTask();
+ show(`<button class="back" data-go="${g.back}">✕ Beenden</button>
+ <div class="hud"><span>${g.title}</span><span>${"❤️".repeat(g.lives)}${"🤍".repeat(3-g.lives)}</span></div>
+ <div class="hud"><span>Frage ${g.n+1} / 10</span><span>⭐ ${g.points}${g.streak>1?` · 🔥 ${g.streak}`:""}</span></div>
+ <div class="bar"><i style="width:${g.n*10}%"></i></div>
+ <div class="card q"><div>${task.q}</div></div>
+ <div class="opts">${task.o.map(o=>`<button class="opt">${o}</button>`).join("")}</div><div id="after" class="center"></div>`);
+ const buttons=[...view.querySelectorAll(".opt")];
+ buttons.forEach((b,i)=>b.onclick=()=>{
+  const ok=task.o[i]===task.a;buttons.forEach((x,j)=>{x.disabled=true;if(task.o[j]===task.a)x.classList.add("ok")});
+  g.n++;if(ok){g.right++;g.streak++;g.points+=10+2*Math.min(g.streak-1,5)}else{b.classList.add("no");g.streak=0;g.lives--}
+  const over=g.n>=10||!g.lives;
+  $("after").innerHTML=`<p><b>${ok?P(["Richtig!","Stark!","Super!","Genau!"]):"Richtig wäre: "+task.a}</b></p><button class="btn" id="next">${over?"Ergebnis ansehen":"Weiter →"}</button>`;
+  $("next").onclick=over?end:ask;$("next").scrollIntoView({block:"nearest",behavior:"smooth"});
+ });
+}
+function end(){
+ const g=game;if(g.right>(best[g.key]??-1)){best[g.key]=g.right;store("lernstudio-mathe",best)}
+ show(`<div class="card center"><div class="big">${g.right>=8?"🏆":g.lives?"💪":"💔"}</div><h2>${g.right>=8?"Klasse gemacht!":g.lives?"Gut geübt!":"Keine Leben mehr"}</h2><p>${g.right} richtig · ${g.points} Punkte</p><p class="stars" style="font-size:30px">${stars(g.key)}</p><p><small>★ ab 5, ★★ ab 8, ★★★ bei 10 richtigen</small></p><button class="btn" id="again">Nochmal</button><button class="btn alt" data-go="${g.back}">Zurück</button></div>`);
+ $("again").onclick=()=>start(g.key);
+ if(g.right>=8)confetti();
+}
+function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;for(let i=0;i<110;i++){const p=document.createElement("i");p.className="confetti";p.style.left=Math.random()*100+"vw";p.style.background=P(COLORS);document.body.appendChild(p);if(!p.animate){p.remove();continue}p.animate([{transform:"translate(0,0)"},{transform:`translate(${R(-80,80)}px,105vh) rotate(${R(-500,500)}deg)`}],{duration:R(1500,2800),delay:R(0,300),fill:"backwards"}).onfinish=()=>p.remove();}}
+
+/* ---------- Navigation (Zurück-Taste funktioniert) ---------- */
+function route(){const [a,b]=location.hash.slice(1).split("/");if(a==="thema")topic(b);else if(a==="spiel")start(b);else home();}
+view.addEventListener("click",e=>{const el=e.target.closest("[data-go]");if(!el||el.disabled)return;const to=el.dataset.go;if(location.hash.slice(1)===to)route();else location.hash=to;});
+window.addEventListener("hashchange",route);
+route();
+</script>
+</body>
+</html>

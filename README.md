@@ -1,8 +1,12 @@
 # Lernstudio
 
-Lern-App für Schulfächer. Aktuell: **Englisch, Klasse 5 (Green Line 1)**. Weitere Fächer und Klassen folgen.
+Lern-App für Schulfächer. Aktuell: **Englisch und Mathe, Klasse 5**. Weitere Fächer und Klassen folgen.
 
 ## 👉 [Hier klicken, um die Lernstudio zu öffnen](https://cookiesehrschlau.github.io/Lernstudio/)
+
+## Fächer
+- Englisch, Klasse 5 (Green Line 1)
+- Mathe, Klasse 5 (Lambacher Schweizer 5): 6 Kapitel, 38 Themen, Spiel „Mathe-Blitz“
 
 ## Funktionen
 - Start mit Auswahl von Fach und Klasse
