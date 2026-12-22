@@ -6,7 +6,7 @@ Lern-App für Schulfächer. Aktuell: **Englisch und Mathe, Klasse 5**. Weitere F
 
 ## Fächer
 - Englisch, Klasse 5 (Green Line 1)
-- Mathe, Klasse 5 (Lambacher Schweizer 5): 6 Kapitel, 38 Themen, Spiel „Mathe-Blitz“
+- Mathe, Klasse 5 (Lambacher Schweizer 5): Kapitel I–III mit 16 Themen und 5 Spielen (IV–VI kommen bald)
 
 ## Funktionen
 - Start mit Auswahl von Fach und Klasse
