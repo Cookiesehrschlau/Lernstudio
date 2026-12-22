@@ -34,3 +34,14 @@ const panel=$("settingsPanel")||$("panel");
 if(panel){const b=document.createElement("button");b.type="button";b.className="btn secondary alt";b.style.cssText="width:100%;margin-top:12px";const label=()=>b.textContent=mute?"🔇 Töne aus":"🔊 Töne an";
  b.onclick=()=>{mute=!mute;try{localStorage.setItem("lernstudio-ton",mute?"aus":"an")}catch(e){}label();sound(true)};label();panel.appendChild(b)}
 })();
+
+/* Version unten in den Einstellungen. Bei jeder Änderung an der App hier hochzählen. */
+(function(){
+const VERSION="v1.0",STAND="22.12.2026, 21:40 Uhr";
+const panel=document.getElementById("settingsPanel")||document.getElementById("panel");
+if(!panel)return;
+const v=document.createElement("p");
+v.id="appVersion";v.style.cssText="margin:14px 0 0;text-align:center;font-size:11px;line-height:1.5;color:var(--muted)";
+v.innerHTML=`Lernstudio <b>${VERSION}</b><br>Stand: ${STAND}`;
+panel.appendChild(v);
+})();
