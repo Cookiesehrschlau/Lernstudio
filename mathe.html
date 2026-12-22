@@ -88,6 +88,8 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}td,th{border:1px soli
 </div>
 <main><div id="view"></div></main>
 <noscript><p style="padding:20px">Bitte JavaScript einschalten.</p></noscript>
+<script src="config.js"></script>
+<script src="profil.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -230,7 +232,7 @@ const view=$("view");
 const best=load("lernstudio-mathe",{});
 const stars=k=>{const n=best[k]??-1,s=n>=10?3:n>=8?2:n>=5?1:0;return "★".repeat(s)+"☆".repeat(3-s)};
 const topics=()=>BOOK.filter(c=>!c.soon).flatMap(c=>c.l.map((t,ti)=>({c,t,ti,key:`${c.r}.${ti+1}`})));
-const addXP=n=>store("lernstudio-mathe-xp",load("lernstudio-mathe-xp",0)+n);
+const addXP=n=>Profil.add(n);
 function show(html){clearInterval(window.tick);view.innerHTML=html;view.style.animation="none";view.offsetHeight;view.style.animation="";window.scrollTo(0,0);}
 
 /* ---------- Heft-Stand: bis hierhin ist im Unterricht alles dran gewesen ---------- */
@@ -266,7 +268,7 @@ function plan(list){
 }
 const today=()=>new Date().toLocaleDateString("sv-SE");
 function home(){
- const xp=load("lernstudio-mathe-xp",0),test=load("lernstudio-mathe-test",null),done=test&&test.date===today();
+ const xp=Profil.get().xp,test=load("lernstudio-mathe-test",null),done=test&&test.date===today();
  show(`<a href="index.html" class="back" style="display:inline-block;text-decoration:none;color:inherit">← Fach wechseln</a>
  <div class="hero"><small>Lambacher Schweizer 5</small><h1>Mathe, ganz einfach erklärt</h1><p>Dein Stand: <b>${name(stand.pos)}</b></p><button class="btn white" data-act="choose">Stand ändern</button></div>
  <div class="card"><h3>🏅 Level ${Math.floor(xp/200)+1}</h3><div class="bar" style="margin:0 0 6px"><i style="width:${xp%200/2}%"></i></div><small>${xp%200} / 200 XP bis zum nächsten Level</small></div>

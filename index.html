@@ -199,6 +199,7 @@ body:has(#settingsPanel:not(.hidden)) #settingsToggle{transform:rotate(60deg)}
 .settings:not(.hidden){animation:fxPop .2s ease}
 .fx-confetti{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;z-index:50;pointer-events:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.phase-box{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:18px;margin-bottom:22px;box-shadow:var(--shadow)}.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}.phases span{background:var(--surface2);border-radius:12px;padding:8px;text-align:center;font-size:12px}.phases b{display:block;font-size:20px}.phase-box .btn{width:100%}.phase-box .btn:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -273,6 +274,8 @@ body:has(#settingsPanel:not(.hidden)) #settingsToggle{transform:rotate(60deg)}
   <div class="panel"><div class="eyebrow">Coming soon</div><h2>Hier entsteht dein Lernassistent.</h2><p>Es ist bewusst keine KI-Simulation eingebaut. Für diesen Bereich ist aktuell keine Funktion aktiviert.</p></div>
 </section>
 </main>
+<script src="config.js"></script>
+<script src="profil.js"></script>
 <script>
 (async()=>{
 let VOCAB;
@@ -373,7 +376,14 @@ $$(".word-check").forEach(x=>x.onchange=()=>{x.checked?selected.add(x.dataset.id
 $("#selectionCount").textContent=`${selected.size} Vokabeln ausgewählt`;$("#totalCount").textContent=`${VOCAB.filter(v=>v.de).length} lernbare insgesamt`;$("#startNotice").textContent=selected.size?`${selected.size} ausgewählte Vokabeln · ${modeLabel(mode)}`:"Wähle mindestens eine Vokabel aus.";
 }
 function modeLabel(m){return ({cards:"Karteikarten",write:"Schreiben",choice:"Multiple Choice",match:"Zuordnen"})[m]}
-function updateHero(){const tot=VOCAB.filter(v=>v.de).length,l=Object.values(state.progress||{}).filter(p=>p.learned).length;$("#heroStats").textContent=l?`${l} von ${tot.toLocaleString("de-DE")} Vokabeln sicher gelernt. Weiter so!`:`${tot.toLocaleString("de-DE")} Vokabeln und ${GRAMMAR.length||37} Grammatikthemen warten auf dich.`;}
+function phaseCard(){
+ let box=$("#phaseBox");if(!box){box=document.createElement("div");box.id="phaseBox";box.className="phase-box";$("#home .hero").after(box);}
+ const heute=new Date().toLocaleDateString("sv-SE"),entries=Object.entries(state.progress||{}).filter(([id,p])=>p.phase&&byId.has(id));
+ const due=entries.filter(([,p])=>p.due<=heute).map(([id])=>id),counts=[1,2,3,4,5,6].map(n=>entries.filter(([,p])=>p.phase===n).length);
+ box.innerHTML=`<b>🧠 6 Phasen</b><div class="phases">${counts.map((c,i)=>`<span><b>${c}</b>Phase ${i+1}</span>`).join("")}</div><button class="btn" id="dueBtn" ${due.length?"":"disabled"}>${due.length?`Heute wiederholen (${Math.min(due.length,30)})`:entries.length?"Heute ist alles wiederholt ✓":"Übe Vokabeln, dann füllen sich die Phasen"}</button>`;
+ $("#dueBtn").onclick=()=>{const keep=selected;selected=new Set(due.slice(0,30));$("#startLearning").click();selected=keep;};
+}
+function updateHero(){if(byId)phaseCard();const tot=VOCAB.filter(v=>v.de).length,l=Object.values(state.progress||{}).filter(p=>p.learned).length;$("#heroStats").textContent=l?`${l} von ${tot.toLocaleString("de-DE")} Vokabeln sicher gelernt. Weiter so!`:`${tot.toLocaleString("de-DE")} Vokabeln und ${GRAMMAR.length||37} Grammatikthemen warten auf dich.`;}
 function setup(){applyTheme();$("#brandSub").textContent=`${course.subject.name} · ${course.name}`;$("#heroCourse").textContent=`${course.subject.name} · ${course.name} · ${course.book}`;$("#switchCourse").onclick=()=>location.reload();updateHero();$("#homeVocabMeta").textContent=`${VOCAB.filter(v=>v.de).length.toLocaleString("de-DE")} lernbare Einträge · Vokabeln auswählen →`;$("#unitFilter").innerHTML='<option value="">Alle Seiten</option>'+groups.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join("");renderTree();updateGrammarMeta();}
 $("#resetProgress").onclick=()=>{if(confirm("Wirklich alle Lernstatistiken und Vokabelfortschritte zurücksetzen?")){state.progress={};state.lastSessions=[];state.grammar={};save();updateGrammarMeta();alert("Lernfortschritt wurde zurückgesetzt.");}};
 $("#selectAll").onclick=()=>setGroup(VOCAB.filter(v=>v.de).map(v=>v.id),true);$("#clearAll").onclick=()=>setGroup(VOCAB.filter(v=>v.de).map(v=>v.id),false);$("#invertAll").onclick=()=>{VOCAB.filter(v=>v.de).forEach(v=>selected.has(v.id)?selected.delete(v.id):selected.add(v.id));save();renderTree()};
@@ -405,7 +415,10 @@ function renderChoice(){let answers=[aText(current)];let candidates=shuffle(roun
 function mark(ok,extra=""){answered++;curOpen=false;if(current)answeredIds.add(current.id);if(ok){correct++;doneIds.add(current.id);}else{wrong++;queue.push(current);}
  if(mode==="cards"){record(current,ok);nextQuestion();return;}
 let msg=ok?"Richtig!":`Noch nicht richtig. Lösung: ${aText(current)}`;$("#learningFeedback").innerHTML=`<div class="feedback ${ok?"good":"bad"}">${msg}${extra?`<br><small>${esc(extra)}</small>`:""}</div><button class="btn" id="nextBtn">${queue.length||answered<round.length?"Weiter →":"Ergebnis anzeigen"}</button>`;updateRound();$("#nextBtn").onclick=nextQuestion;record(current,ok);}
-function record(v,ok){let p=state.progress[v.id]||{right:0,wrong:0,last:null};p[ok?"right":"wrong"]++;p.last=new Date().toISOString();p.learned=!!(p.right>=2&&p.right>p.wrong);state.progress[v.id]=p;save();}
+function record(v,ok){let p=state.progress[v.id]||{right:0,wrong:0,last:null};p[ok?"right":"wrong"]++;p.last=new Date().toISOString();p.learned=!!(p.right>=2&&p.right>p.wrong);
+ const heute=new Date().toLocaleDateString("sv-SE");
+ if(!ok){p.phase=1;p.due=heute}else if(!p.due||p.due<=heute){p.phase=Math.min(6,(p.phase||0)+1);const d=new Date();d.setDate(d.getDate()+[1,3,7,14,30,90][p.phase-1]);p.due=d.toLocaleDateString("sv-SE")}
+ if(ok&&window.Profil)Profil.add(10);state.progress[v.id]=p;save();}
 function finishRound(){let session={date:new Date().toISOString(),total:round.length,right:correct,wrong};state.lastSessions=[...(state.lastSessions||[]),session].slice(-60);save();$("#learningContent").innerHTML=`<div class="empty"><div style="font-size:42px">🎉</div><h2>Lernrunde abgeschlossen!</h2><p>${correct} richtige und ${wrong} falsche Antworten.</p><p>Falsch beantwortete Vokabeln wurden in dieser Runde wiederholt.</p><button class="btn" id="againBtn">Noch einmal üben</button> <button class="btn secondary" id="backStats">Statistiken</button></div>`;$("#learningFeedback").innerHTML="";$("#roundBar").style.width="100%";$("#againBtn").onclick=()=>{queue=shuffle(round);correct=wrong=answered=0;doneIds=new Set();answeredIds=new Set();curOpen=false;nextQuestion()};$("#backStats").onclick=()=>showPage("stats");}
 function renderMatch(){matchBatch=current?[current,...queue.splice(0,9)]:queue.splice(0,10);current=null;matchLeft=shuffle(matchBatch);matchRight=shuffle(matchBatch);matchDone=new Set();matchLeftSelected=null;matchRightSelected=null;$("#learningContent").innerHTML=`<p class="notice">Wähle links ein englisches Wort und rechts die passende Übersetzung. ${matchBatch.length} Paare.</p><div class="match-grid"><div class="match-col" id="leftCol"></div><div class="match-col" id="rightCol"></div></div>`;renderMatchButtons();}
 function renderMatchButtons(){if(!$("#leftCol"))return;$("#leftCol").innerHTML=matchLeft.map(v=>`<button class="match-item ${matchDone.has(v.id)?"done":""} ${matchLeftSelected===v.id?"selected":""}" data-left="${v.id}">${esc(direction==="en-de"?v.en:v.de)}</button>`).join("");$("#rightCol").innerHTML=matchRight.map(v=>`<button class="match-item ${matchDone.has(v.id)?"done":""} ${matchRightSelected===v.id?"selected":""}" data-right="${v.id}">${esc(direction==="en-de"?v.de:v.en)}</button>`).join("");$$("[data-left]").forEach(b=>b.onclick=()=>{matchLeftSelected=b.dataset.left;renderMatchButtons();tryMatch()});$$("[data-right]").forEach(b=>b.onclick=()=>{matchRightSelected=b.dataset.right;renderMatchButtons();tryMatch()});}
