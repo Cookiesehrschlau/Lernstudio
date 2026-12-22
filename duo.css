@@ -1,0 +1,40 @@
+/* Spiel-Look: dicke Knöpfe, Lernpfad, Tagesziel */
+body{font-family:ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",system-ui,-apple-system,sans-serif}
+:root{--edge:color-mix(in srgb,var(--accent) 65%,#000);--line:color-mix(in srgb,var(--border) 80%,#8894ab)}
+.btn,.opt,.back,.ib,.icon-btn,.pf-btn,.pf-go,.choice,.match-item,.games button,.tile,.pick,.resume,.tiles button{border:2px solid var(--line)!important;box-shadow:0 4px 0 var(--line)!important;border-radius:18px!important;font-weight:800;transition:transform .08s,box-shadow .08s,background-color .2s}
+:is(.btn,.opt,.back,.ib,.icon-btn,.pf-btn,.pf-go,.choice,.match-item,.games button,.tile,.pick,.resume,.tiles button):active:not(:disabled){transform:translateY(4px)!important;box-shadow:0 0 0 var(--line)!important}
+.btn:not(.secondary,.ghost,.alt,.white,.light),.pf-go,.games button:first-child,.resume-play{background:var(--accent)!important;color:#fff!important;border-color:var(--edge)!important;box-shadow:0 4px 0 var(--edge)!important;text-transform:uppercase;letter-spacing:.04em}
+.btn:disabled{filter:grayscale(1)}
+.hero,.g-kurz,.card.kurz{background:var(--accent)!important;animation:none!important;box-shadow:0 6px 0 var(--edge)!important;border-radius:22px}
+.card,.panel:not(.panel[hidden]),.phase-box,.flashcard,.g-card,.g-acc,.stat{border-width:2px}
+.opt.ok,.choice.correct{background:#58b92b!important;border-color:#3f8a1c!important;color:#fff!important;box-shadow:0 4px 0 #3f8a1c!important}
+.opt.no,.choice.wrong{background:#ea4b4b!important;border-color:#b82f2f!important;color:#fff!important;box-shadow:0 4px 0 #b82f2f!important}
+.bar,.progress-line{height:16px!important;border-radius:99px}.bar i,.progress-line span{border-radius:99px;background:var(--accent)!important;box-shadow:inset 0 4px 0 rgba(255,255,255,.3)}
+.feedback,#after:not(:empty){border-radius:20px;padding:14px;animation:duoUp .28s cubic-bezier(.2,1.4,.4,1)}
+.feedback.good,#after:not(:empty){background:#d7f7c4;color:#2f6d10}.feedback.bad,#view:has(.opt.no) #after:not(:empty){background:#ffdfe0;color:#a32222}
+#after:not(:empty){margin-top:16px}
+@keyframes duoUp{from{opacity:0;transform:translateY(40px)}}
+@keyframes duoBounce{50%{transform:translate(-50%,-7px)}}
+@keyframes duoHop{50%{transform:translateY(-8px)}}
+@keyframes duoXp{to{opacity:0;transform:translateY(-70px) scale(1.3)}}
+.xp-pop{position:fixed;right:20px;top:78px;z-index:80;font-size:24px;font-weight:900;color:#f59e0b;pointer-events:none;animation:duoXp 1.2s ease-out forwards}
+/* Maskottchen + Tagesziel */
+.goal{display:flex;gap:14px;align-items:center;background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:14px;margin:18px 0}
+.goal .fox{font-size:52px;line-height:1;animation:duoHop 2.4s ease-in-out infinite}.goal>div{flex:1;min-width:0}.goal p{margin:0 0 8px;font-weight:800}.goal small{font-weight:700;color:var(--muted)}
+.goal .g-bar{height:16px;border-radius:99px;background:var(--surface2);overflow:hidden}.goal .g-bar i{display:block;height:100%;background:#f7b500;border-radius:99px;box-shadow:inset 0 4px 0 rgba(255,255,255,.35);transition:width .6s}
+/* Lernpfad in Mathe */
+h2.ch{background:var(--accent);color:#fff;border-radius:18px;padding:13px 15px;box-shadow:0 5px 0 var(--edge)}h2.ch .rom{background:rgba(255,255,255,.22);box-shadow:none}
+h2.ch.soon{background:#8b95a7;box-shadow:0 5px 0 #69738a;opacity:1}
+.list:has(div.row,[data-go^="thema/"]){display:flex;flex-direction:column;align-items:center;gap:20px;padding:22px 0 8px}
+.list:has(div.row,[data-go^="thema/"]) .row{position:relative;flex-direction:column;gap:7px;width:170px;padding:0;text-align:center;background:none;border:0;box-shadow:none;opacity:1}
+.list:has(div.row,[data-go^="thema/"]) .row:nth-child(4n+2){left:64px}
+.list:has(div.row,[data-go^="thema/"]) .row:nth-child(4n){left:-64px}
+.list:has(div.row,[data-go^="thema/"]) .num{width:76px;height:70px;font-size:28px;font-weight:900;background:var(--accent);color:#fff;box-shadow:0 8px 0 var(--edge);margin-bottom:6px}
+.list:has(div.row,[data-go^="thema/"]) :is(.later,div.row) .num{background:var(--surface2);color:#8b95a7;box-shadow:0 8px 0 var(--line)}
+.list:has(div.row,[data-go^="thema/"]) b{font-size:13.5px;flex:none}
+.list [data-go^="thema/"]:active .num{transform:translateY(8px);box-shadow:none}
+.list [data-go^="thema/"].neu{border:0}
+.list [data-go^="thema/"].neu .num{outline:6px solid color-mix(in srgb,var(--accent) 30%,transparent);outline-offset:4px}
+.list [data-go^="thema/"].neu::before{content:"START";position:absolute;left:50%;top:-24px;z-index:2;transform:translateX(-50%);background:var(--surface);color:var(--accent);border:2px solid var(--line);border-radius:12px;padding:3px 11px;font-weight:900;font-size:13px;animation:duoBounce 1.3s ease-in-out infinite}
+.chgame{margin-bottom:8px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}

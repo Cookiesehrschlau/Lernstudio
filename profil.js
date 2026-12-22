@@ -6,7 +6,7 @@ const day=(d=new Date())=>d.toLocaleDateString("sv-SE");
 const yesterday=()=>{const y=new Date();y.setDate(y.getDate()-1);return day(y)};
 function read(){let p;try{p=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  if(!p){p={xp:0,streak:0,last:""};try{p.xp=+JSON.parse(localStorage.getItem("lernstudio-mathe-xp"))||0}catch(e){}}
- return {xp:+p.xp||0,streak:+p.streak||0,last:p.last||""}}
+ return {xp:+p.xp||0,streak:+p.streak||0,last:p.last||"",todayXp:+p.todayXp||0}}
 let me=read(),memory=false;
 const sync=()=>{if(!memory)me=read()};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(me))}catch(e){memory=true}}
@@ -14,7 +14,7 @@ const streak=()=>me.last===day()||me.last===yesterday()?me.streak:0;
 
 let btn;
 function badge(){if(btn)btn.textContent=`🏆 🔥${streak()}`}
-function add(n){if(!(n>0))return;sync();if(me.last!==day()){me.streak=me.last===yesterday()?me.streak+1:1;me.last=day()}me.xp+=n;save();badge()}
+function add(n){if(!(n>0))return;sync();if(me.last!==day()){me.streak=me.last===yesterday()?me.streak+1:1;me.last=day();me.todayXp=0}me.xp+=n;me.todayXp+=n;save();badge();document.dispatchEvent(new CustomEvent("xp",{detail:n}))}
 
 const css=document.createElement("style");
 css.textContent=`.pf-btn{height:42px;border-radius:13px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:800;padding:0 11px;white-space:nowrap;cursor:pointer}
@@ -29,5 +29,5 @@ const gear=document.getElementById("settingsToggle")||document.getElementById("g
 if(gear){btn=document.createElement("button");btn.type="button";btn.className="pf-btn";btn.title="Rangliste";btn.onclick=soon;
  const wrap=document.createElement("div");wrap.style.cssText="display:flex;gap:8px;margin-left:auto";gear.before(wrap);wrap.append(btn,gear);badge();
  addEventListener("pageshow",()=>{sync();badge()});}
-window.Profil={add,get:()=>{sync();return {...me,streak:streak()}}};
+window.Profil={add,get:()=>{sync();return {...me,streak:streak(),today:me.last===day()?me.todayXp:0}}};
 })();
