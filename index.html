@@ -183,7 +183,10 @@ main section:not(.hidden),#start{animation:fxUp .4s ease backwards}
 :is(.btn,.pick,.tile,.choice,.match-item,.icon-btn,.resume):active:not(:disabled){transform:scale(.96)}
 .btn{position:relative;overflow:hidden;box-shadow:0 6px 16px rgba(var(--accent-rgb),.22)}
 .btn.secondary,.btn.ghost{box-shadow:none}
-.icon-btn:hover{transform:rotate(30deg)}
+#settingsToggle{transition:transform .25s}
+body:has(#settingsPanel:not(.hidden)) #settingsToggle{transform:rotate(60deg)}
+.settings-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.settings-head h3{margin:0}
+.settings{max-height:calc(100dvh - 84px);overflow-y:auto}
 .flashcard{animation:fxPop .35s ease backwards;border-radius:26px;box-shadow:0 20px 45px rgba(var(--accent-rgb),.16)}
 #cardAnswer:not(.hidden){animation:fxPop .35s ease}
 .choice{animation:fxUp .3s ease backwards}.choice:nth-child(2){animation-delay:.05s}.choice:nth-child(3){animation-delay:.1s}.choice:nth-child(4){animation-delay:.15s}
@@ -207,7 +210,7 @@ main section:not(.hidden),#start{animation:fxUp .4s ease backwards}
   <div class="top-actions"><button class="icon-btn" id="settingsToggle" aria-label="Einstellungen öffnen" title="Einstellungen">⚙</button></div>
 </header>
 <aside class="settings hidden" id="settingsPanel" aria-label="Einstellungen">
-  <h3>Einstellungen</h3>
+  <div class="settings-head"><h3>Einstellungen</h3><button class="icon-btn" id="closeSettings" aria-label="Einstellungen schließen">✕</button></div>
   <label>Hauptfarbe</label><div class="swatches" id="swatches"></div>
   <label>Darstellung</label><div class="setting-row"><button class="btn secondary" id="lightMode">☀ Hell</button><button class="btn secondary" id="darkMode">☾ Dunkel</button></div>
   <label>Zurücksetzen</label><div class="setting-row"><button class="btn secondary" id="resetProgress">Lernfortschritt</button><button class="btn secondary" id="resetSettings">Einstellungen</button></div>
@@ -305,21 +308,34 @@ function chooseCourse(){
   showSubjects();
  });
 }
-document.getElementById("settingsToggle").onclick=()=>{const panel=document.getElementById("settingsPanel");panel.classList.toggle("hidden");document.getElementById("settingsToggle").setAttribute("aria-expanded",String(!panel.classList.contains("hidden")));};
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.getElementById("settingsPanel").classList.add("hidden");document.getElementById("settingsToggle").setAttribute("aria-expanded","false");}});
-document.addEventListener("click",e=>{const panel=document.getElementById("settingsPanel"),toggle=document.getElementById("settingsToggle");if(!panel.classList.contains("hidden")&&!panel.contains(e.target)&&!toggle.contains(e.target)){panel.classList.add("hidden");toggle.setAttribute("aria-expanded","false");}});
+const THEMES = [{n:"Smaragd",c:"#0f9f77"},{n:"Blau",c:"#3569d4"},{n:"Lila",c:"#8055c7"},{n:"Grün",c:"#21865a"},{n:"Türkis",c:"#0d9b9b"},{n:"Rot",c:"#d34e55"},{n:"Orange",c:"#d97725"},{n:"Rosa",c:"#d35b9a"},{n:"Dunkelgrau",c:"#536171"}];
+/* Einstellungen: gelten überall, auch auf dem Startbildschirm */
+const DESIGN=(()=>{const std={theme:"#0f9f77",dark:false};try{const d=JSON.parse(localStorage.getItem("lernstudio-design")||localStorage.getItem("gl1-state")||"{}");return {theme:/^#[0-9a-f]{6}$/i.test(d.theme)?d.theme:std.theme,dark:!!d.dark}}catch(e){return std}})();
+function applyDesign(){const n=parseInt(DESIGN.theme.slice(1),16),root=document.documentElement.style;root.setProperty("--accent",DESIGN.theme);root.setProperty("--accent-rgb",`${n>>16},${n>>8&255},${n&255}`);document.body.classList.toggle("dark",DESIGN.dark);document.querySelectorAll(".swatch").forEach(x=>x.classList.toggle("active",x.dataset.color===DESIGN.theme));}
+function setDesign(change){Object.assign(DESIGN,change);try{localStorage.setItem("lernstudio-design",JSON.stringify(DESIGN))}catch(e){}applyDesign();}
+{const el=id=>document.getElementById(id),panel=el("settingsPanel"),toggle=el("settingsToggle");
+const show=open=>{panel.classList.toggle("hidden",!open);toggle.setAttribute("aria-expanded",String(open));};
+toggle.onclick=()=>show(panel.classList.contains("hidden"));
+el("closeSettings").onclick=()=>show(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")show(false);});
+document.addEventListener("pointerdown",e=>{if(!panel.contains(e.target)&&!toggle.contains(e.target))show(false);});
+el("swatches").innerHTML=THEMES.map(t=>`<button class="swatch" title="${t.n}" aria-label="${t.n}" data-color="${t.c}" style="background:${t.c}"></button>`).join("");
+el("swatches").onclick=e=>{const b=e.target.closest(".swatch");if(b)setDesign({theme:b.dataset.color});};
+el("lightMode").onclick=()=>setDesign({dark:false});el("darkMode").onclick=()=>setDesign({dark:true});
+el("resetSettings").onclick=()=>{if(confirm("Design und Einstellungen auf Standard zurücksetzen?"))setDesign({theme:"#0f9f77",dark:false});};
+el("resetProgress").onclick=()=>{if(!confirm("Wirklich alle Lernstatistiken und Vokabelfortschritte zurücksetzen?"))return;try{const st=JSON.parse(localStorage.getItem("gl1-state")||"null");if(st){st.progress={};st.lastSessions=[];st.grammar={};localStorage.setItem("gl1-state",JSON.stringify(st));}}catch(e){}alert("Lernfortschritt wurde zurückgesetzt.");};
+applyDesign();}
 const course=await chooseCourse();
 try{const r=await fetch(course.vocab);if(!r.ok)throw new Error(r.status);VOCAB=await r.json();}
 catch(e){document.querySelector("main").insertAdjacentHTML("afterbegin","<div class=\"panel\"><h2>Vokabeln konnten nicht geladen werden</h2><p>Bitte lade die Seite neu.</p></div>");console.error(e);return;}
 try{const gr=await fetch(course.grammar);if(!gr.ok)throw new Error(gr.status);const gd=await gr.json();GRAMMAR=gd.filter(x=>/^G\d+$/.test(x.id));TERMS=(gd.find(x=>x.id==="TERMS")||{rows:[]}).rows;}catch(e){grammarError=true;console.error(e);}
 
-const THEMES = [{n:"Smaragd",c:"#0f9f77"},{n:"Blau",c:"#3569d4"},{n:"Lila",c:"#8055c7"},{n:"Grün",c:"#21865a"},{n:"Türkis",c:"#0d9b9b"},{n:"Rot",c:"#d34e55"},{n:"Orange",c:"#d97725"},{n:"Rosa",c:"#d35b9a"},{n:"Dunkelgrau",c:"#536171"}];
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const defaultState={theme:"#0f9f77",dark:false,progress:{},selection:[],lastSessions:[],grammar:{}};
 let state=loadState(), selected=new Set(state.selection||[]), mode="cards", round=[], queue=[], current=null, direction="en-de", correct=0, wrong=0, answered=0, answeredIds=new Set(), curOpen=false, revealed=false, matchLeft=null, matchRight=null, matchDone=new Set(), matchBatch=[];
 function loadState(){try{return {...defaultState,...JSON.parse(localStorage.getItem(course.stateKey)||"{}")}}catch(e){return JSON.parse(JSON.stringify(defaultState))}}
 function save(){state.selection=[...selected];try{localStorage.setItem(course.stateKey,JSON.stringify(state));}catch(e){console.warn("Speichern nicht möglich",e);}}
-function applyTheme(){document.documentElement.style.setProperty("--accent",state.theme);let c=state.theme;let n=parseInt(c.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;document.documentElement.style.setProperty("--accent-rgb",`${r},${g},${b}`);document.body.classList.toggle("dark",!!state.dark);$$(".swatch").forEach(x=>x.classList.toggle("active",x.dataset.color===state.theme));}
+function applyTheme(){applyDesign();}
 function showPage(id){
  ["home","vocab","learning","stats","grammar","assistant"].forEach(x=>$("#"+x).classList.toggle("hidden",x!==id));
  $("#settingsPanel").classList.add("hidden");
@@ -356,10 +372,8 @@ $("#selectionCount").textContent=`${selected.size} Vokabeln ausgewählt`;$("#tot
 }
 function modeLabel(m){return ({cards:"Karteikarten",write:"Schreiben",choice:"Multiple Choice",match:"Zuordnen"})[m]}
 function updateHero(){const tot=VOCAB.filter(v=>v.de).length,l=Object.values(state.progress||{}).filter(p=>p.learned).length;$("#heroStats").textContent=l?`${l} von ${tot.toLocaleString("de-DE")} Vokabeln sicher gelernt. Weiter so!`:`${tot.toLocaleString("de-DE")} Vokabeln und ${GRAMMAR.length||37} Grammatikthemen warten auf dich.`;}
-function setup(){applyTheme();$("#brandSub").textContent=`${course.subject.name} · ${course.name}`;$("#heroCourse").textContent=`${course.subject.name} · ${course.name} · ${course.book}`;$("#switchCourse").onclick=()=>location.reload();updateHero();$("#homeVocabMeta").textContent=`${VOCAB.filter(v=>v.de).length.toLocaleString("de-DE")} lernbare Einträge · Vokabeln auswählen →`;$("#unitFilter").innerHTML='<option value="">Alle Seiten</option>'+groups.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join("");renderTree();$("#swatches").innerHTML=THEMES.map(t=>`<button class="swatch" title="${t.n}" aria-label="${t.n}" data-color="${t.c}" style="background:${t.c}"></button>`).join("");$$(".swatch").forEach(b=>b.onclick=()=>{state.theme=b.dataset.color;save();applyTheme()});updateGrammarMeta();}
-$("#lightMode").onclick=()=>{state.dark=false;save();applyTheme()};$("#darkMode").onclick=()=>{state.dark=true;save();applyTheme()};
+function setup(){applyTheme();$("#brandSub").textContent=`${course.subject.name} · ${course.name}`;$("#heroCourse").textContent=`${course.subject.name} · ${course.name} · ${course.book}`;$("#switchCourse").onclick=()=>location.reload();updateHero();$("#homeVocabMeta").textContent=`${VOCAB.filter(v=>v.de).length.toLocaleString("de-DE")} lernbare Einträge · Vokabeln auswählen →`;$("#unitFilter").innerHTML='<option value="">Alle Seiten</option>'+groups.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join("");renderTree();updateGrammarMeta();}
 $("#resetProgress").onclick=()=>{if(confirm("Wirklich alle Lernstatistiken und Vokabelfortschritte zurücksetzen?")){state.progress={};state.lastSessions=[];state.grammar={};save();updateGrammarMeta();alert("Lernfortschritt wurde zurückgesetzt.");}};
-$("#resetSettings").onclick=()=>{if(confirm("Design und Einstellungen auf Standard zurücksetzen?")){state.theme=defaultState.theme;state.dark=false;save();applyTheme();}};
 $("#selectAll").onclick=()=>setGroup(VOCAB.filter(v=>v.de).map(v=>v.id),true);$("#clearAll").onclick=()=>setGroup(VOCAB.filter(v=>v.de).map(v=>v.id),false);$("#invertAll").onclick=()=>{VOCAB.filter(v=>v.de).forEach(v=>selected.has(v.id)?selected.delete(v.id):selected.add(v.id));save();renderTree()};
 $("#unitFilter").onchange=renderTree;
 // Navigation und Lernmodus über Event-Delegation: bleibt auch nach dynamischen Updates zuverlässig.
