@@ -285,18 +285,19 @@ const SUBJECTS=[
   {id:"en6",name:"Klasse 6",book:"Green Line 2",soon:true}]},
  {id:"de",name:"Deutsch",emoji:"📖",soon:true},
  {id:"ma",name:"Mathe",emoji:"🧮",classes:[
-  {id:"ma5",name:"Klasse 5",book:"Lambacher Schweizer 5",page:"mathe.html"}]},
+  {id:"ma5",name:"Klasse 5",book:"Lambacher Schweizer 5",page:"mathe.html"},
+  {id:"ma6",name:"Klasse 6",book:"Lambacher Schweizer 6",soon:true}]},
  {id:"la",name:"Latein",emoji:"🏛️",soon:true},
  {id:"fr",name:"Französisch",emoji:"🥖",soon:true}];
 function chooseCourse(){
  return new Promise(resolve=>{
   const q=s=>document.querySelector(s);
   const e=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const finish=(sub,cl)=>{try{localStorage.setItem("lernstudio-last",cl.id);}catch(_){}if(cl.page){location.href=cl.page;return;}q("#start").classList.add("hidden");q("#home").classList.remove("hidden");window.scrollTo(0,0);resolve({...cl,subject:sub});};
+  const finish=(sub,cl)=>{if(cl.page){location.href=cl.page;return;}try{localStorage.setItem("lernstudio-last",cl.id);}catch(_){}q("#start").classList.add("hidden");q("#home").classList.remove("hidden");window.scrollTo(0,0);resolve({...cl,subject:sub});};
   const find=id=>{for(const s of SUBJECTS)for(const c of (s.classes||[]))if(c.id===id)return [s,c];return null;};
   let last=null;try{last=find(localStorage.getItem("lernstudio-last"));}catch(_){}
   const box=q("#startStep"),resume=q("#resumeBtn");
-  if(last&&!last[1].soon){resume.classList.remove("hidden");resume.innerHTML=`<span class="resume-play">▶</span><span><b>Weiter mit ${e(last[0].name)} · ${e(last[1].name)}</b><small>${e(last[1].book)}</small></span>`;resume.onclick=()=>finish(last[0],last[1]);}
+  if(last&&!last[1].soon&&!last[1].page){resume.classList.remove("hidden");resume.innerHTML=`<span class="resume-play">▶</span><span><b>Weiter mit ${e(last[0].name)} · ${e(last[1].name)}</b><small>${e(last[1].book)}</small></span>`;resume.onclick=()=>finish(last[0],last[1]);}
   const showClasses=s=>{
    box.innerHTML=`<button type="button" class="back" id="stepBack">← Fach ändern</button><h2 class="step-title"><span class="step-n">2</span>${e(s.name)}: Klasse wählen</h2><div class="pick-grid">${s.classes.map(c=>`<button type="button" class="pick" data-c="${c.id}" ${c.soon?"disabled":""}><span class="pick-emoji">${c.soon?"🔒":"🎒"}</span><b>${e(c.name)}</b><small>${e(c.book)}</small>${c.soon?'<span class="soon">Bald</span>':""}</button>`).join("")}</div>`;
    q("#stepBack").onclick=showSubjects;

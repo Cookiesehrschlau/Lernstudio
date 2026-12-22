@@ -57,6 +57,10 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}td,th{border:1px soli
 .panel[hidden]{display:none}.ph{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:12px}
 .sw{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}.sw button{height:36px;border-radius:10px;border:3px solid transparent}.sw .on{border-color:var(--text)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row.later{opacity:.6}.row.neu{border:2px solid var(--accent)}
+.badge{background:var(--grad);color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;margin-left:6px}
+.pickbtn{width:100%;text-align:left;margin-top:9px}.pickbtn small{display:block;font-weight:500;opacity:.8}
+.btn:disabled{opacity:.4}
 .confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:30;pointer-events:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -217,10 +221,43 @@ const stars=k=>{const n=best[k]??-1,s=n>=10?3:n>=8?2:n>=5?1:0;return "★".repea
 const topics=()=>BOOK.flatMap((c,ci)=>c.l.map((t,ti)=>({c,ci,t,ti,key:`${c.r}.${ti+1}`})));
 function show(html){view.innerHTML=html;view.style.animation="none";view.offsetHeight;view.style.animation="";window.scrollTo(0,0);}
 
+/* ---------- Heft-Stand: bis hierhin ist im Unterricht alles dran gewesen ---------- */
+const ALL=topics();
+let stand=load("lernstudio-mathe-stand",null);
+if(stand&&!(Number.isInteger(stand.pos)&&stand.pos>=0&&stand.pos<ALL.length&&Number.isInteger(stand.from)))stand=null;
+let entered=false;
+const name=i=>`${ALL[i].c.r}.${ALL[i].ti+1} ${ALL[i].t.t}`;
+function setStand(pos,from){stand={pos,from};store("lernstudio-mathe-stand",stand);enter();}
+function enter(){entered=true;if(location.hash)location.hash="";else route();}
+function choose(){
+ show(`${stand?'<button class="back" data-act="gate">← Zurück</button>':""}
+ <div class="hero"><small>Mathe · Klasse 5</small><h1>Wo bist du gerade?</h1><p>Tippe auf das letzte Thema, das du ins Heft geschrieben hast.</p></div>`+
+ BOOK.map(c=>`<h2 class="ch"><span class="rom">${c.r}</span>${c.t}</h2><div class="list">${c.l.map((t,i)=>{const n=ALL.findIndex(x=>x.key===`${c.r}.${i+1}`);return `<button class="row${stand&&n===stand.pos?" neu":""}" data-stand="${n}"><span class="num">${i+1}</span><b>${t.t}<small>Seite ${t.s}</small></b></button>`}).join("")}</div>`).join(""));
+}
+function gate(){
+ if(!stand)return choose();
+ const p=stand.pos,left=ALL.length-1-p;
+ show(`<div class="hero"><small>Schön, dass du da bist</small><h1>Neuer Hefteintrag?</h1><p>Zuletzt warst du bei <b>${name(p)}</b>.</p></div>
+ <div class="card"><button class="btn alt pickbtn" data-add="0">Nein, noch nichts Neues</button>
+ ${left>=1?`<button class="btn pickbtn" data-add="1">Ja, 1 neues Thema<small>${name(p+1)}</small></button>`:""}
+ ${left>=2?`<button class="btn pickbtn" data-add="2">Ja, 2 neue Themen<small>bis ${name(p+2)}</small></button>`:""}
+ <button class="btn alt pickbtn" data-act="choose">Mehr oder woanders<small>Thema selbst auswählen</small></button></div>`);
+}
+/* 10 Fragen: 6 aus den neuen Themen, 4 aus den älteren. Ungemachtes kommt nicht vor. */
+function plan(list){
+ const fresh=list.filter(x=>ALL.findIndex(y=>y.key===x.key)>=stand.from),old=list.filter(x=>!fresh.includes(x));
+ const take=(src,n)=>{let bag=[],out=[];while(out.length<n){if(!bag.length)bag=mix(src);out.push(bag.pop())}return out};
+ if(!fresh.length)return take(old,10);
+ if(!old.length)return take(fresh,10);
+ return mix([...take(fresh,6),...take(old,4)]);
+}
+const today=()=>new Date().toLocaleDateString("sv-SE");
 function home(){
+ const test=load("lernstudio-mathe-test",null),done=test&&test.date===today();
  show(`<a href="index.html" class="back" style="display:inline-block;text-decoration:none;color:inherit">← Fach wechseln</a>
- <div class="hero"><small>Lambacher Schweizer 5</small><h1>Mathe, ganz einfach erklärt</h1><p>6 Kapitel, ${topics().length} Themen und das Spiel Mathe-Blitz.</p><button class="btn white" data-go="spiel/alle">⚡ Mathe-Blitz (alles)</button></div>`+
- BOOK.map(c=>`<h2 class="ch"><span class="rom">${c.r}</span>${c.t}</h2><div class="list">${c.l.map((t,i)=>`<button class="row" data-go="thema/${c.r}.${i+1}"><span class="num">${i+1}</span><b>${t.t}<small>Seite ${t.s}</small></b><span class="stars">${stars(c.r+"."+(i+1))}</span></button>`).join("")}</div><button class="btn alt chgame" data-go="spiel/${c.r}">⚡ Kapitel ${c.r} spielen <span class="stars">${stars(c.r)}</span></button>`).join(""));
+ <div class="hero"><small>Lambacher Schweizer 5</small><h1>Mathe, ganz einfach erklärt</h1><p>Dein Stand: <b>${name(stand.pos)}</b></p><button class="btn white" data-act="choose">Stand ändern</button></div>
+ <div class="card"><h3>📅 Täglicher Test</h3><p style="margin:0 0 10px">${done?`Heute erledigt ✓ ${test.right} von 10 richtig · ${test.days} ${test.days===1?"Tag":"Tage"} in Folge`:"10 Fragen zu deinem Stand, vor allem zu den neuen Themen."}</p><button class="btn pickbtn" data-go="spiel/test" style="text-align:center">${done?"Nochmal üben":"Test starten"}</button><button class="btn alt pickbtn" data-go="spiel/alle" style="text-align:center">⚡ Mathe-Blitz</button></div>`+
+ BOOK.map(c=>{const open=ALL.some((x,n)=>x.c===c&&n<=stand.pos);return `<h2 class="ch"><span class="rom">${c.r}</span>${c.t}</h2><div class="list">${c.l.map((t,i)=>{const key=`${c.r}.${i+1}`,n=ALL.findIndex(x=>x.key===key),neu=n>=stand.from&&n<=stand.pos;return `<button class="row${neu?" neu":n>stand.pos?" later":""}" data-go="thema/${key}"><span class="num">${i+1}</span><b>${t.t}${neu?'<span class="badge">Neu</span>':""}<small>Seite ${t.s}${n>stand.pos?" · noch nicht dran":""}</small></b><span class="stars">${stars(key)}</span></button>`}).join("")}</div><button class="btn alt chgame" data-go="spiel/${c.r}" ${open?"":"disabled"}>⚡ Kapitel ${c.r} spielen <span class="stars">${stars(c.r)}</span></button>`}).join(""));
 }
 function topic(key){
  const all=topics(),i=all.findIndex(x=>x.key===key);if(i<0)return home();
@@ -238,20 +275,24 @@ function topic(key){
 /* ---------- Spiel: Mathe-Blitz ---------- */
 let game=null;
 function start(key){
- const pool=topics().filter(x=>key==="alle"||x.key===key||x.c.r===key);if(!pool.length)return home();
- const one=pool.length===1;
- game={key,n:0,right:0,lives:3,streak:0,points:0,bag:[],pool,seen:new Set,back:one?`thema/${key}`:"",title:one?pool[0].t.t:key==="alle"?"Alle Kapitel":`Kapitel ${key}`};
+ const single=ALL.filter(x=>x.key===key);
+ const list=single.length?single:ALL.filter((x,n)=>n<=stand.pos&&(key==="alle"||key==="test"||x.c.r===key));
+ if(!list.length)return home();
+ game={key,n:0,right:0,lives:3,streak:0,points:0,seen:new Set,test:key==="test",
+  plan:single.length?Array(10).fill(single[0]):plan(list),
+  back:single.length?`thema/${key}`:"",
+  title:single.length?single[0].t.t:key==="test"?"📅 Täglicher Test":key==="alle"?"Mathe-Blitz":`Kapitel ${key}`};
  ask();
 }
 function nextTask(){
  let task;
- for(let tries=0;tries<30;tries++){if(!game.bag.length)game.bag=mix(game.pool);task=game.bag[0].t.g();if(!game.seen.has(task.q+task.a))break;}
- game.bag.shift();game.seen.add(task.q+task.a);return task;
+ for(let tries=0;tries<30;tries++){task=game.plan[game.n].t.g();if(!game.seen.has(task.q+task.a))break;}
+ game.seen.add(task.q+task.a);return task;
 }
 function ask(){
  const g=game,task=nextTask();
  show(`<button class="back" data-go="${g.back}">✕ Beenden</button>
- <div class="hud"><span>${g.title}</span><span>${"❤️".repeat(g.lives)}${"🤍".repeat(3-g.lives)}</span></div>
+ <div class="hud"><span>${g.title}</span><span>${g.test?"":"❤️".repeat(g.lives)+"🤍".repeat(3-g.lives)}</span></div>
  <div class="hud"><span>Frage ${g.n+1} / 10</span><span>⭐ ${g.points}${g.streak>1?` · 🔥 ${g.streak}`:""}</span></div>
  <div class="bar"><i style="width:${g.n*10}%"></i></div>
  <div class="card q"><div>${task.q}</div></div>
@@ -259,14 +300,17 @@ function ask(){
  const buttons=[...view.querySelectorAll(".opt")];
  buttons.forEach((b,i)=>b.onclick=()=>{
   const ok=task.o[i]===task.a;buttons.forEach((x,j)=>{x.disabled=true;if(task.o[j]===task.a)x.classList.add("ok")});
-  g.n++;if(ok){g.right++;g.streak++;g.points+=10+2*Math.min(g.streak-1,5)}else{b.classList.add("no");g.streak=0;g.lives--}
+  g.n++;if(ok){g.right++;g.streak++;g.points+=10+2*Math.min(g.streak-1,5)}else{b.classList.add("no");g.streak=0;if(!g.test)g.lives--}
   const over=g.n>=10||!g.lives;
   $("after").innerHTML=`<p><b>${ok?P(["Richtig!","Stark!","Super!","Genau!"]):"Richtig wäre: "+task.a}</b></p><button class="btn" id="next">${over?"Ergebnis ansehen":"Weiter →"}</button>`;
   $("next").onclick=over?end:ask;$("next").scrollIntoView({block:"nearest",behavior:"smooth"});
  });
 }
 function end(){
- const g=game;if(g.right>(best[g.key]??-1)){best[g.key]=g.right;store("lernstudio-mathe",best)}
+ const g=game;if(g.test){const old=load("lernstudio-mathe-test",null),y=new Date();y.setDate(y.getDate()-1);
+  const days=old&&old.date===today()?old.days:old&&old.date===y.toLocaleDateString("sv-SE")?old.days+1:1;
+  store("lernstudio-mathe-test",{date:today(),right:Math.max(g.right,old&&old.date===today()?old.right:0),days});}
+ if(g.right>(best[g.key]??-1)){best[g.key]=g.right;store("lernstudio-mathe",best)}
  show(`<div class="card center"><div class="big">${g.right>=8?"🏆":g.lives?"💪":"💔"}</div><h2>${g.right>=8?"Klasse gemacht!":g.lives?"Gut geübt!":"Keine Leben mehr"}</h2><p>${g.right} richtig · ${g.points} Punkte</p><p class="stars" style="font-size:30px">${stars(g.key)}</p><p><small>★ ab 5, ★★ ab 8, ★★★ bei 10 richtigen</small></p><button class="btn" id="again">Nochmal</button><button class="btn alt" data-go="${g.back}">Zurück</button></div>`);
  $("again").onclick=()=>start(g.key);
  if(g.right>=8)confetti();
@@ -274,8 +318,15 @@ function end(){
 function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;for(let i=0;i<110;i++){const p=document.createElement("i");p.className="confetti";p.style.left=Math.random()*100+"vw";p.style.background=P(COLORS);document.body.appendChild(p);if(!p.animate){p.remove();continue}p.animate([{transform:"translate(0,0)"},{transform:`translate(${R(-80,80)}px,105vh) rotate(${R(-500,500)}deg)`}],{duration:R(1500,2800),delay:R(0,300),fill:"backwards"}).onfinish=()=>p.remove();}}
 
 /* ---------- Navigation (Zurück-Taste funktioniert) ---------- */
-function route(){const [a,b]=location.hash.slice(1).split("/");if(a==="thema")topic(b);else if(a==="spiel")start(b);else home();}
-view.addEventListener("click",e=>{const el=e.target.closest("[data-go]");if(!el||el.disabled)return;const to=el.dataset.go;if(location.hash.slice(1)===to)route();else location.hash=to;});
+function route(){if(!entered)return gate();const [a,b]=location.hash.slice(1).split("/");if(a==="thema")topic(b);else if(a==="spiel")start(b);else home();}
+view.addEventListener("click",e=>{
+ const x=e.target.closest("[data-add],[data-stand],[data-act]");
+ if(x){const d=x.dataset;
+  if(d.act==="choose"){entered=false;return choose();}
+  if(d.act==="gate")return gate();
+  if(d.add!==undefined){const k=+d.add;return k?setStand(stand.pos+k,stand.pos+1):enter();}
+  const n=+d.stand;return setStand(n,stand&&n>stand.pos?stand.pos+1:n);}
+const el=e.target.closest("[data-go]");if(!el||el.disabled)return;const to=el.dataset.go;if(location.hash.slice(1)===to)route();else location.hash=to;});
 window.addEventListener("hashchange",route);
 route();
 </script>
