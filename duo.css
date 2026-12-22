@@ -38,3 +38,4 @@ h2.ch.soon{background:#8b95a7;box-shadow:0 5px 0 #69738a;opacity:1}
 .list [data-go^="thema/"].neu::before{content:"START";position:absolute;left:50%;top:-24px;z-index:2;transform:translateX(-50%);background:var(--surface);color:var(--accent);border:2px solid var(--line);border-radius:12px;padding:3px 11px;font-weight:900;font-size:13px;animation:duoBounce 1.3s ease-in-out infinite}
 .chgame{margin-bottom:8px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.app-version{margin:12px 0 0;text-align:center;font-size:11px;color:var(--muted)}

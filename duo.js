@@ -32,7 +32,8 @@ if(fb)new MutationObserver(()=>{const f=fb.querySelector(".feedback");if(f)sound
 /* Schalter in den Einstellungen */
 const panel=$("settingsPanel")||$("panel");
 if(panel){const b=document.createElement("button");b.type="button";b.className="btn secondary alt";b.style.cssText="width:100%;margin-top:12px";const label=()=>b.textContent=mute?"🔇 Töne aus":"🔊 Töne an";
- b.onclick=()=>{mute=!mute;try{localStorage.setItem("lernstudio-ton",mute?"aus":"an")}catch(e){}label();sound(true)};label();panel.appendChild(b)}
+ b.onclick=()=>{mute=!mute;try{localStorage.setItem("lernstudio-ton",mute?"aus":"an")}catch(e){}label();sound(true)};label();panel.appendChild(b)
+ const v=window.LERNSTUDIO_VERSION;if(v){const p=document.createElement("p");p.className="app-version";p.textContent=`Version v${v.v} · geändert am ${v.datum}`;panel.appendChild(p)}}
 })();
 
 /* Version unten in den Einstellungen. Bei jeder Änderung an der App hier hochzählen. */
