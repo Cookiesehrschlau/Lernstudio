@@ -9,7 +9,7 @@ Lern-App für Schulfächer. Aktuell: **Englisch und Mathe, Klasse 5**. Weitere F
 - Mathe, Klasse 5 (Lambacher Schweizer 5): Kapitel I–III mit 16 Themen und 5 Spielen (IV–VI kommen bald)
 
 ## Funktionen
-- Spitzname, XP, Tages-Serie, Ligen und Rangliste (online: siehe [RANGLISTE.md](RANGLISTE.md))
+- XP und Tages-Serie (Rangliste und Ligen kommen bald)
 - Vokabeln wiederholen in 6 Phasen
 - Start mit Auswahl von Fach und Klasse
 - Vokabeltrainer: seitenweise auswählen (Buchseiten 198–241), Karteikarten, Schreiben, Multiple Choice, Zuordnen
