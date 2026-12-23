@@ -34,7 +34,7 @@ function ask(msg){
   const local=()=>setTimeout(()=>{if(id===seq)done(Engine.handle(msg))},60);
   if(noWorker)return local();
   try{
-   if(!worker){worker=new Worker("chess-engine.js?v=1.5");worker.onmessage=e=>{if(waiting&&e.data.id===waiting.id){const w=waiting;waiting=null;w.done(e.data)}};
+   if(!worker){worker=new Worker("chess-engine.js?v=1.6");worker.onmessage=e=>{if(waiting&&e.data.id===waiting.id){const w=waiting;waiting=null;w.done(e.data)}};
     worker.onerror=()=>{noWorker=true;worker=null;const w=waiting;waiting=null;if(w)w.local()}}
    waiting={id,done,local};worker.postMessage(msg);
   }catch(e){noWorker=true;local()}
@@ -104,15 +104,16 @@ function menu(){
  if(tab==="two")body=`<div class="card2"><label>Weiß<input data-in="w" maxlength="20" value="${esc(prefs.w)}" placeholder="Spieler 1"></label><label>Schwarz<input data-in="b" maxlength="20" value="${esc(prefs.b)}" placeholder="Spieler 2"></label></div>
    <h3 class="step">Wie sitzt ihr?</h3><div class="layouts">${LAYOUTS.map(([k,i,n,d])=>`<button data-layout="${k}" class="${prefs.layout===k?"on":""}"><span>${i}</span><div><b>${n}</b><small>${d}</small></div></button>`).join("")}</div>
    <button class="btn" data-two>Partie starten</button>`;
- if(tab==="ana")body=`<div class="card2"><p>Schau dir deine Partie mit Bewertungsbalken, Zug-Noten und Genauigkeit an.</p>
+ if(tab==="ana")body=`<div class="card2" data-chesscom></div><div class="card2"><p>Schau dir deine Partie mit Bewertungsbalken, Zug-Noten und Genauigkeit an.</p>
    <button class="btn" data-ana="last" ${get("lernstudio-schach-letzte",null)?"":"disabled"}>Letzte Partie analysieren</button><button class="btn secondary" data-ana="free">Freies Analysebrett</button></div>
    <div class="card2"><h3>Partie einfügen</h3><label>Weiß<input data-pn="w" maxlength="20" placeholder="Name"></label><label>Schwarz<input data-pn="b" maxlength="20" placeholder="Name"></label><textarea rows="4" placeholder="PGN oder Züge, z. B. 1. e4 e5 2. Nf3 Nc6"></textarea><p class="t-msg"></p><button class="btn" data-ana="pgn">Analysieren</button></div>`;
  view.innerHTML=`<div class="card2 rating"><span>♟️</span><div><b>Deine Elo: ${stats.elo}</b><small>${stats.wins} Siege · ${stats.draws} Remis · ${stats.losses} Niederlagen</small></div></div>
   <button class="btn secondary" data-look>🎨 Brett und Figuren</button>
   ${saved&&!saved.result?'<button class="btn" data-resume>▶ Laufende Partie fortsetzen</button>':""}
   <div class="seg">${[["bot","🤖 Gegen Bot"],["two","👥 Zu zweit"],["ana","🔍 Analyse"]].map(([k,n])=>`<button data-tab="${k}" class="${tab===k?"on":""}">${n}</button>`).join("")}</div>${body}`;
+ if(tab==="ana")ChessCom.mount($("[data-chesscom]"),openAnalysis);
  view.oninput=e=>{if(e.target.dataset.in){prefs[e.target.dataset.in]=e.target.value;keepPrefs()}};
- view.onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ view.onclick=e=>{const b=e.target.closest("button");if(!b||b.closest("[data-chesscom]"))return;const d=b.dataset;
   if(d.tab){prefs.tab=d.tab;keepPrefs();menu()}
   else if(d.color){prefs.color=d.color;keepPrefs();menu()}
   else if(d.layout){prefs.layout=d.layout;keepPrefs();menu()}
@@ -284,7 +285,7 @@ function openAnalysis(data){
  leave();if(!data)return menu();
  const a={white:data.white,black:data.black,moves:[...data.moves]},me=G={analysis:true};
  const evals=new Map,classes=new Map,key=i=>a.moves.slice(0,i).join(" "),cookie=cookieSide(a),st={sel:null};
- let pos=0,flip=cookie<0,running=false;
+ let pos=0,flip=data.flip??cookie<0,running=false;
  document.body.classList.add("playing");
  view.innerHTML=`<div class="g-top"><button class="back" data-menu>← Menü</button><select data-power aria-label="Rechenzeit"><option value="schnell">⚡ Schnell</option><option value="normal">⚖️ Normal</option><option value="tief">🔬 Gründlich</option></select><button class="back" data-flip aria-label="Brett drehen">⇅</button><button class="back" data-look aria-label="Brett und Figuren einstellen">⚙️</button></div>
   <div class="who" data-side="top"></div><div class="ana"><div class="evalbar"><i></i><b></b></div><div class="boardbox"><div></div></div></div><div class="who" data-side="bottom"></div>

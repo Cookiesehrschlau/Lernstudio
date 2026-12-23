@@ -9,6 +9,7 @@ Lern-App für Schulfächer. Aktuell: **Englisch und Mathe, Klasse 5**. Weitere F
 - Mathe, Klasse 5 (Lambacher Schweizer 5): Kapitel I–III mit 16 Themen und 5 Spielen (IV–VI kommen bald)
 
 ## Funktionen
+- Partien eines Chess.com-Spielers laden (öffentliche Schnittstelle) und analysieren
 - Lernpfad mit Lektionen nach Buchseiten, Herzen, Kronen, Juwelen, Tagesaufgaben, Truhe und Shop
 - Tagesabfrage für Englisch und Mathe
 - Schach: Bots mit Elo, zu zweit an einem Gerät, Analyse mit Bewertungsbalken und Zug-Noten

@@ -61,23 +61,28 @@ body.playing .botnav,body.playing .hudbar,body.playing header{display:none}body.
 .progress .bar{background:var(--surface2);overflow:hidden;height:10px!important;margin:6px 0 2px}.progress .bar i{display:block;height:100%;background:var(--accent)}
 .summary table{width:100%;border-collapse:collapse;font-size:14px}.summary td,.summary th{padding:4px;text-align:center;overflow-wrap:anywhere}.summary td:first-child{text-align:left}.summary .acc td{font-size:19px;font-weight:900}
 .ask{text-align:center;font-weight:800;font-size:17px}.ask .back{width:100%}
+.cc-form{display:flex;gap:8px}.cc-form input{flex:1;min-width:0}.cc-form .btn{width:auto;margin:0}
+.cc-list{display:grid;gap:8px;max-height:52dvh;overflow:auto}.cc-game{display:flex;gap:10px;align-items:center;text-align:left;background:var(--surface);border:2px solid var(--border);border-radius:15px;padding:9px}
+.cc-game div{min-width:0;overflow-wrap:anywhere;line-height:1.3}.cc-game small{display:block;color:var(--muted)}
+.cc-res{flex:none;width:82px;text-align:center;border-radius:9px;padding:4px 0;font-size:12px;font-weight:900;color:#fff}.cc-res.win{background:#5a9e2f}.cc-res.draw{background:#8b8987}.cc-res.loss{background:#ca3431}.cc-more{width:100%;margin-top:8px}
 </style>
-<link rel="stylesheet" href="duo.css?v=1.5">
-<link rel="stylesheet" href="trainer.css?v=1.5">
-<link rel="stylesheet" href="spiel.css?v=1.5">
-<link rel="stylesheet" href="figuren.css?v=1.5">
+<link rel="stylesheet" href="duo.css?v=1.6">
+<link rel="stylesheet" href="trainer.css?v=1.6">
+<link rel="stylesheet" href="spiel.css?v=1.6">
+<link rel="stylesheet" href="figuren.css?v=1.6">
 </head>
 <body>
 <header><a href="index.html" aria-label="Zur App"><img src="icon.svg" alt=""></a><b>Schach<small>Lernstudio</small></b></header>
 <main><div id="view"></div><p class="app-version"></p></main>
 <noscript><p style="padding:20px">Bitte JavaScript einschalten.</p></noscript>
-<script src="spiel.js?v=1.5"></script>
-<script src="profil.js?v=1.5"></script>
-<script src="version.js?v=1.5b"></script>
-<script src="duo.js?v=1.5"></script>
-<script src="figuren.js?v=1.5"></script>
-<script src="chess-core.js?v=1.5"></script>
-<script src="chess-engine.js?v=1.5"></script>
-<script src="schach.js?v=1.5c"></script>
+<script src="spiel.js?v=1.6"></script>
+<script src="profil.js?v=1.6"></script>
+<script src="version.js?v=1.6"></script>
+<script src="duo.js?v=1.6"></script>
+<script src="figuren.js?v=1.6"></script>
+<script src="chesscom.js?v=1.6"></script>
+<script src="chess-core.js?v=1.6"></script>
+<script src="chess-engine.js?v=1.6"></script>
+<script src="schach.js?v=1.6"></script>
 </body>
 </html>
