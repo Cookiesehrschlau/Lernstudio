@@ -137,8 +137,15 @@ const LAYOUTS=[["neben","↔️","Nebeneinander","Das Brett bleibt stehen, Weiß
 let G=null,timer=0;
 function leave(){clearTimeout(timer);stopEngine();G=null;view.onclick=view.oninput=view.onchange=null;document.body.classList.remove("playing")}
 function newGame(cfg){const old=get("lernstudio-schach-partie",null);
- if(old&&!old.result&&old.moves.length>1&&!confirm("Die laufende Partie wird verworfen. Neue Partie starten?"))return;
- openGame({...cfg,moves:[],result:null,why:"",rated:cfg.mode==="bot"})}
+ const start=()=>openGame({...cfg,moves:[],result:null,why:"",rated:cfg.mode==="bot"});
+ if(old&&!old.result&&old.moves.length>1)ask2("Die laufende Partie wird verworfen. Neue Partie starten?","Neue Partie starten",start);else start()}
+/* Rückfrage im Stil der App statt des Browser-Fensters */
+function ask2(text,yes,done){
+ const o=document.createElement("div");o.className="look-over";
+ o.innerHTML=`<div class="look-box ask" role="dialog" aria-modal="true"><p>${text}</p><button type="button" class="btn" data-yes>${yes}</button><button type="button" class="btn secondary" data-no>Abbrechen</button></div>`;
+ o.onclick=e=>{e.stopPropagation();const b=e.target.closest("button");if(e.target===o||b)o.remove();if(b&&b.hasAttribute("data-yes"))done()};
+ document.body.appendChild(o);
+}
 function openGame(data){
  leave();if(!data)return menu();
  const g=G=Object.assign({},data),chess=new Chess(),history=[];
