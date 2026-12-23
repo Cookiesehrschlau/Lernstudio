@@ -35,7 +35,7 @@ function ask(msg){
   const local=()=>setTimeout(()=>{if(id===seq)done(Engine.handle(msg))},60);
   if(noWorker)return local();
   try{
-   if(!worker){worker=new Worker("chess-engine.js?v=2.0");worker.onmessage=e=>{if(waiting&&e.data.id===waiting.id){const w=waiting;waiting=null;w.done(e.data)}};
+   if(!worker){worker=new Worker("chess-engine.js?v=2.1");worker.onmessage=e=>{if(waiting&&e.data.id===waiting.id){const w=waiting;waiting=null;w.done(e.data)}};
     worker.onerror=()=>{noWorker=true;worker=null;const w=waiting;waiting=null;if(w)w.local()}}
    waiting={id,done,local};worker.postMessage(msg);
   }catch(e){noWorker=true;local()}
@@ -142,9 +142,10 @@ function newGame(cfg){const old=get("lernstudio-schach-partie",null);
  const start=()=>openGame({...cfg,moves:[],result:null,why:"",rated:cfg.mode==="bot"});
  if(old&&!old.result&&old.moves.length>1)ask2("Die laufende Partie wird verworfen. Neue Partie starten?","Neue Partie starten",start);else start()}
 /* Rückfrage im Stil der App statt des Browser-Fensters */
-function ask2(text,yes,done){
+/* Rückfragen im App-Stil statt der grauen Browser-Fenster. Ohne „yes“ ist es nur ein Hinweis. */
+function ask2(text,yes,done,{icon="♟️",title="",no="Abbrechen",red=false}={}){
  const o=document.createElement("div");o.className="look-over";
- o.innerHTML=`<div class="look-box ask" role="dialog" aria-modal="true"><p>${text}</p><button type="button" class="btn" data-yes>${yes}</button><button type="button" class="back" data-no>Abbrechen</button></div>`;
+ o.innerHTML=`<div class="look-box ask" role="dialog" aria-modal="true"><div class="ask-icon">${icon}</div>${title?`<h3>${title}</h3>`:""}<p>${text}</p>${yes?`<button type="button" class="btn${red?" red":""}" data-yes>${yes}</button>`:""}<button type="button" class="${yes?"back":"btn"}" data-no>${no}</button></div>`;
  o.onclick=e=>{e.stopPropagation();const b=e.target.closest("button");if(e.target===o||b)o.remove();if(b&&b.hasAttribute("data-yes"))done()};
  document.body.appendChild(o);
 }
@@ -261,12 +262,12 @@ function openGame(data){
   }
   else if(b.hasAttribute("data-draw")){
    if(bot){const material=[...chess.b].reduce((s,p,i)=>i&0x88?s:s+Math.sign(p)*[0,1,3,3,5,9,0][Math.abs(p)],0);
-    if(history.length>=40&&Math.abs(material)<=1)finish("½-½","Remis vereinbart");else alert(bot.n+" möchte weiterspielen.")}
-   else if(confirm("Sind beide mit Remis einverstanden?"))finish("½-½","Remis vereinbart");
+    if(history.length>=40&&Math.abs(material)<=1)finish("½-½","Remis vereinbart");else ask2(esc(bot.n)+" möchte weiterspielen.",null,null,{icon:bot.i,title:"Kein Remis",no:"Weiterspielen"})}
+   else ask2("Sind beide mit einem Unentschieden einverstanden?","Remis annehmen",()=>{if(G===g&&!g.result)finish("½-½","Remis vereinbart")},{icon:"🤝",title:"Remis?",no:"Weiterspielen"});
   }
   else if(b.hasAttribute("data-resign")){
    const loser=bot?g.human:chess.turn;
-   if(confirm(`${loser>0?g.white:g.black} gibt wirklich auf?`))finish(loser>0?"0-1":"1-0","Aufgabe");
+   ask2(`${esc(loser>0?g.white:g.black)}, willst du wirklich aufgeben?`,"Aufgeben",()=>{if(G===g&&!g.result)finish(loser>0?"0-1":"1-0","Aufgabe")},{icon:"🏳️",title:"Schon aufgeben?",no:"Weiterspielen",red:true});
   }
   else if(b.hasAttribute("data-review"))openAnalysis({white:g.white,black:g.black,moves:[...g.moves]});
   else if(b.hasAttribute("data-again"))newGame(bot?{mode:"bot",bot:g.bot,human:g.human,white:g.white,black:g.black}:{mode:"two",white:g.black,black:g.white});
