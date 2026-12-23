@@ -9,6 +9,7 @@ Lern-App für Schulfächer. Aktuell: **Englisch und Mathe, Klasse 5**. Weitere F
 - Mathe, Klasse 5 (Lambacher Schweizer 5): Kapitel I–III mit 16 Themen und 5 Spielen (IV–VI kommen bald)
 
 ## Funktionen
+- Schach-Analyse mit Stockfish 10 (GPL-3, `stockfish-LIZENZ.txt`, Quelle: https://github.com/nmrugg/stockfish.js, Version v10.0.0), Premoves
 - Partien eines Chess.com-Spielers laden (öffentliche Schnittstelle) und analysieren
 - Lernpfad mit Lektionen nach Buchseiten, Herzen, Kronen, Juwelen, Tagesaufgaben, Truhe und Shop
 - Tagesabfrage für Englisch und Mathe

@@ -11,11 +11,16 @@ function read(){const s=Object.assign(blank(),js(KEY)||mem||{});
  if(s.hearts<MAX){const n=Math.floor((Date.now()-s.heartAt)/REGEN);if(n>0){s.hearts=Math.min(MAX,s.hearts+n);s.heartAt+=n*REGEN}}
  return s}
 function write(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){mem=s}paint()}
+/* Wer „Cookie“ heißt, hat unendlich Juwelen. Gespeichert bleibt der echte Stand. */
+const name=()=>{try{const n=localStorage.getItem("lernstudio-name");if(n!==null)return n}catch(e){}return (js("lernstudio-schach-prefs")||{}).name||""};
+const cookie=()=>name().trim().toLowerCase()==="cookie";
+const view=()=>{const s=read();if(cookie())s.gems=Infinity;return s};
 const change=f=>{const s=read(),r=f(s);write(s);return r};
 function toast(text){const d=document.createElement("div");d.className="toast";d.textContent=text;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
-const W={MAX,day,get:read,change,toast,
+const W={MAX,day,get:view,change,toast,name,cookie,
+ setName(n){try{localStorage.setItem("lernstudio-name",n)}catch(e){}paint()},
  addGems(n){if(n>0){change(s=>{s.gems+=n});toast(`+${n} 💎`)}},
- spend(n){return change(s=>{if(s.gems<n)return false;s.gems-=n;return true})},
+ spend(n){if(cookie())return true;return change(s=>{if(s.gems<n)return false;s.gems-=n;return true})},
  hearts:()=>read().hearts,
  loseHeart(){return change(s=>{if(s.hearts===MAX)s.heartAt=Date.now();s.hearts=Math.max(0,s.hearts-1);return s.hearts})},
  gainHeart(n=1){change(s=>{s.hearts=Math.min(MAX,s.hearts+n)})},
@@ -36,8 +41,8 @@ const items=[["index.html","🏠","Start"],["pfad.html","🗺️","Pfad"],["pfad
 const bar=document.createElement("nav");bar.className="botnav";
 const hud=document.createElement("a");hud.className="hudbar";hud.href="pfad.html#shop";
 function paint(){
- const s=read(),streak=window.Profil?Profil.get().streak:0;
- hud.innerHTML=`<span>🔥 ${streak}</span><span>💎 ${s.gems}</span><span>❤️ ${s.hearts}</span><span>${s.freeze?"🧊 "+s.freeze:""}</span>`;
+ const s=view(),streak=window.Profil?Profil.get().streak:0;
+ hud.innerHTML=`<span>🔥 ${streak}</span><span>💎 ${s.gems===Infinity?"∞":s.gems}</span><span>❤️ ${s.hearts}</span><span>${s.freeze?"🧊 "+s.freeze:""}</span>`;
  const open=W.quests().filter(q=>q.done&&!q.claimed).length+(s.chest!==day()?1:0),cur=here+location.hash;
  bar.innerHTML=items.map(([h,i,n])=>{const on=h===cur||(h===here&&!items.some(x=>x[0]===cur));return `<a href="${h}" class="${on?"on":""}"><span>${i}${n==="Shop"&&open?'<i class="dot"></i>':""}</span>${n}</a>`}).join("");
 }

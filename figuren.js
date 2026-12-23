@@ -12,7 +12,7 @@ const SHAPE=["",
  '<path d="M20.800 3h3.400v3.300h3.300v3.400h-3.300V15h-3.400V9.700h-3.300V6.300h3.300z"/><path d="M13 34.500c-8-8-7.500-18 1-19 4 0 7 2 8.500 5.500 1.500-3.500 4.500-5.500 8.500-5.500 8.500 1 9 11 1 19z"/>'];
 const STYLES=[["klassisch","Klassisch"],["glanz","Glanz"],["flach","Flach"],["scheiben","Steine"],["zeichen","Zeichen"]];
 const BOARDS=[["brett-gruen","Grün","#ebecd0","#739552"],["brett-holz","Holz","#f0d9b5","#b58863"],["brett-blau","Ozean","#dee3e6","#5d89a8"],["brett-lila","Galaxie","#e8e0f4","#7d62ad"],["grau","Stein","#e4e4e4","#8b8f94"],["rosa","Bonbon","#fbe4ee","#d47a9c"],["eigen","Eigene","",""]];
-const look={figuren:"klassisch",brett:"",hell:"#f0e6d2",dunkel:"#8a6d4b",koord:true,punkte:true};
+const look={figuren:"klassisch",brett:"",hell:"#f0e6d2",dunkel:"#8a6d4b",koord:true,punkte:true,premove:true};
 try{Object.assign(look,JSON.parse(localStorage.getItem("lernstudio-brett"))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem("lernstudio-brett",JSON.stringify(look))}catch(e){}};
 const locked=k=>["brett-holz","brett-blau","brett-lila"].includes(k)&&!(window.Wallet&&Wallet.get().owned.includes(k));
@@ -41,6 +41,7 @@ function settings(changed){
   ${k==="eigen"?`<div class="look-colors"><label>Helle Felder<input type="color" data-color="hell" value="${look.hell}"></label><label>Dunkle Felder<input type="color" data-color="dunkel" value="${look.dunkel}"></label></div>`:""}
   <label class="look-check"><input type="checkbox" data-opt="koord" ${look.koord?"checked":""}> Buchstaben und Zahlen am Rand</label>
   <label class="look-check"><input type="checkbox" data-opt="punkte" ${look.punkte?"checked":""}> Mögliche Züge anzeigen</label>
+  <label class="look-check"><input type="checkbox" data-opt="premove" ${look.premove?"checked":""}> Premoves (im Voraus ziehen)</label>
   <small>🔒 Bretter gibt es im Shop für Juwelen.</small>
   <button type="button" class="btn" data-close>Fertig</button></div>`;
   o.firstElementChild.scrollTop=y};
@@ -51,5 +52,5 @@ function settings(changed){
  o.oninput=e=>e.stopPropagation();
  render();document.body.appendChild(o);
 }
-window.Figuren={piece,apply,settings};
+window.Figuren={premoves:()=>look.premove,piece,apply,settings};
 })();
