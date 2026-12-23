@@ -108,6 +108,7 @@ function renderShop(){
    Wallet.change(w=>{if(board){if(!w.owned.includes(k))w.owned.push(k);w.brett=k;try{const l=JSON.parse(localStorage.getItem("lernstudio-brett"))||{};l.brett="";localStorage.setItem("lernstudio-brett",JSON.stringify(l))}catch(e){}}else if(k==="freeze")w.freeze++;else w.hearts=Wallet.MAX})}
   const y=scrollY;renderShop();scrollTo(0,y)};
 }
+document.addEventListener("lernname",()=>{if(location.hash==="#shop")renderShop()});
 function route(){view.onclick=view.onchange=null;const h=location.hash.slice(1);h==="abfrage"?renderAbfrage():h==="shop"?renderShop():renderPath();scrollTo(0,0)}
 function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 fetch("vocab.json").then(r=>r.json()).then(data=>{VOCAB=data.filter(v=>v.de&&v.en);PAGES=[...new Set(VOCAB.map(v=>v.unitId))];

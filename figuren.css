@@ -22,3 +22,11 @@
 .look-row i{display:block;height:30px;border-radius:8px;margin-bottom:3px}
 .look-colors{display:flex;gap:10px;margin-bottom:10px}.look-colors label{flex:1;font-size:13px}.look-colors input{height:44px;padding:3px}
 .look-check{display:flex;gap:9px;align-items:center;font-size:14px}.look-check input{width:20px;height:20px}
+.einst{z-index:75}.einst .look-box{display:block}
+.einst-in{display:block;width:100%;padding:11px;margin:5px 0 12px;border-radius:14px;border:2px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-weight:700}
+.einst-colors{display:flex;flex-wrap:wrap;gap:9px;margin:6px 0 12px}.einst-colors button{width:36px;height:36px;border-radius:50%;border:3px solid var(--surface);outline:2px solid var(--border);cursor:pointer}.einst-colors button.on{outline:3px solid var(--text)}
+.einst .btn{width:100%}.einst small{display:block;margin-top:8px;color:var(--muted)}
+.einst-knopf{margin-left:auto;flex:none;width:44px;height:44px;border-radius:14px;border:2px solid var(--border);background:var(--surface);font-size:21px;cursor:pointer}
+/* Fenster für Brett und Figuren liegt über den Einstellungen */
+.look-over:not(.einst){z-index:90}
+.topbar,header{position:sticky;top:0;z-index:5}

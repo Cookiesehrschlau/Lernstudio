@@ -1,0 +1,66 @@
+"use strict";
+/* Name beim ersten Öffnen und ein Einstellungsfenster, das auf jeder Seite gleich ist */
+(function(){
+const $=id=>document.getElementById(id);
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const js=k=>{try{return JSON.parse(get(k))||null}catch(e){return null}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const COLORS=["#0f9f77","#2563eb","#7c3aed","#db2777","#ea580c","#d97706","#0891b2","#475569"];
+const design=Object.assign({theme:"#0f9f77",dark:false},js("lernstudio-design")||js("gl1-state")&&{theme:js("gl1-state").theme,dark:js("gl1-state").dark});
+if(!/^#[0-9a-f]{6}$/i.test(design.theme))design.theme="#0f9f77";
+const name=()=>(get("lernstudio-name")??(js("lernstudio-schach-prefs")||{}).name??"").trim();
+function setName(n){
+ n=n.trim().slice(0,20);if(!n)return;
+ window.Wallet?Wallet.setName(n):put("lernstudio-name",n);
+ document.dispatchEvent(new CustomEvent("lernname",{detail:n}));
+}
+function setDesign(change){
+ Object.assign(design,change);put("lernstudio-design",JSON.stringify({theme:design.theme,dark:!!design.dark}));
+ const n=parseInt(design.theme.slice(1),16),root=document.documentElement.style;
+ root.setProperty("--accent",design.theme);root.setProperty("--accent-rgb",`${n>>16},${n>>8&255},${n&255}`);
+ document.body.classList.toggle("dark",!!design.dark);
+ document.dispatchEvent(new CustomEvent("lerndesign",{detail:{theme:design.theme,dark:!!design.dark}}));
+}
+function overlay(){const o=document.createElement("div");o.className="look-over einst";document.body.appendChild(o);return o}
+/* Fenster beim ersten Besuch */
+function welcome(){
+ const o=overlay();
+ o.innerHTML=`<form class="look-box"><h3>👋 Willkommen!</h3><p>Wie heißt du?</p><input class="einst-in" maxlength="20" placeholder="Dein Name" autocomplete="off"><button class="btn">Los geht's</button><small>Der Name bleibt auf deinem Gerät. Du kannst ihn in den Einstellungen ändern.</small></form>`;
+ const input=o.querySelector("input");
+ o.firstElementChild.onsubmit=e=>{e.preventDefault();if(!input.value.trim())return input.focus();setName(input.value);o.remove()};
+ input.focus();
+}
+function open(changed){
+ const o=overlay();
+ const render=()=>{
+  const sound=get("lernstudio-ton")!=="aus",reset=$("resetProgress");
+  o.innerHTML=`<div class="look-box" role="dialog" aria-modal="true" aria-label="Einstellungen"><h3>⚙️ Einstellungen</h3>
+  <b>Dein Name</b><input class="einst-in" maxlength="20" value="${esc(name())}" placeholder="Dein Name" autocomplete="off">
+  <b>Hauptfarbe</b><div class="einst-colors">${COLORS.map(c=>`<button type="button" data-color="${c}" style="background:${c}" aria-label="Farbe ${c}" class="${design.theme===c?"on":""}"></button>`).join("")}</div>
+  <b>Darstellung</b><div class="look-row"><button type="button" data-dark="0" class="${design.dark?"":"on"}">☀️ Hell</button><button type="button" data-dark="1" class="${design.dark?"on":""}">🌙 Dunkel</button></div>
+  <b>Töne</b><div class="look-row"><button type="button" data-sound="an" class="${sound?"on":""}">🔊 An</button><button type="button" data-sound="aus" class="${sound?"":"on"}">🔇 Aus</button></div>
+  <b>Schach</b><div class="look-row"><button type="button" data-board>🎨 Brett, Figuren und Premoves</button></div>
+  ${reset?'<b>Zurücksetzen</b><div class="look-row"><button type="button" data-reset>Lernfortschritt Englisch</button></div>':""}
+  <button type="button" class="btn" data-close>Fertig</button></div>`;
+ };
+ const close=()=>{o.remove();changed&&changed()};
+ o.onchange=e=>{if(e.target.matches(".einst-in"))setName(e.target.value)};
+ o.onkeydown=e=>{if(e.key==="Enter"&&e.target.matches(".einst-in"))e.target.blur()};
+ o.onclick=e=>{e.stopPropagation();if(e.target===o)return close();const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(b.hasAttribute("data-close")){const i=o.querySelector(".einst-in");if(i.value.trim()!==name())setName(i.value);return close()}
+  if(b.hasAttribute("data-board"))return Figuren.settings(changed);
+  if(b.hasAttribute("data-reset"))return $("resetProgress").click();
+  if(d.color)setDesign({theme:d.color});else if(d.dark!==undefined)setDesign({dark:d.dark==="1"});else if(d.sound)put("lernstudio-ton",d.sound);
+  render();changed&&changed()};
+ render();
+}
+window.Einstellungen={open,name};
+/* vorhandene Zahnräder öffnen dieses Fenster; wo keins ist, kommt eins oben rechts dazu */
+addEventListener("click",e=>{if(e.target.closest("#settingsToggle,#gear,.einst-knopf")){e.preventDefault();e.stopPropagation();open()}},true);
+if(!$("settingsToggle")&&!$("gear")){
+ const b=document.createElement("button");b.type="button";b.className="einst-knopf";b.textContent="⚙️";b.setAttribute("aria-label","Einstellungen");
+ (document.querySelector("header")||document.body).appendChild(b);
+}
+if(!name())welcome();
+})();

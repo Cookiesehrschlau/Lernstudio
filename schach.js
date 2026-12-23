@@ -35,7 +35,7 @@ function ask(msg){
   const local=()=>setTimeout(()=>{if(id===seq)done(Engine.handle(msg))},60);
   if(noWorker)return local();
   try{
-   if(!worker){worker=new Worker("chess-engine.js?v=1.7");worker.onmessage=e=>{if(waiting&&e.data.id===waiting.id){const w=waiting;waiting=null;w.done(e.data)}};
+   if(!worker){worker=new Worker("chess-engine.js?v=1.8");worker.onmessage=e=>{if(waiting&&e.data.id===waiting.id){const w=waiting;waiting=null;w.done(e.data)}};
     worker.onerror=()=>{noWorker=true;worker=null;const w=waiting;waiting=null;if(w)w.local()}}
    waiting={id,done,local};worker.postMessage(msg);
   }catch(e){noWorker=true;local()}
@@ -157,7 +157,7 @@ function openGame(data){
  let flip=bot?g.human<0:false,busy=false;
  if(!bot&&prefs.layout==="drehen")flip=chess.turn<0;
  document.body.classList.add("playing");
- view.innerHTML=`<div class="g-top"><button class="back" data-menu>← Menü</button>${bot?"":`<select data-layout aria-label="Sitzordnung">${LAYOUTS.map(([k,i,n])=>`<option value="${k}">${i} ${n}</option>`).join("")}</select>`}<button class="back" data-flip aria-label="Brett drehen">⇅</button><button class="back" data-look aria-label="Brett und Figuren einstellen">⚙️</button></div>
+ view.innerHTML=`<div class="g-top"><button class="back" data-menu>← Menü</button>${bot?"":`<select data-layout aria-label="Sitzordnung">${LAYOUTS.map(([k,i,n])=>`<option value="${k}">${i} ${n}</option>`).join("")}</select>`}<button class="back" data-flip aria-label="Brett drehen">⇅</button><button class="back" data-look aria-label="Einstellungen">⚙️</button></div>
   <div class="who" data-side="top"></div><div class="boardbox"><div></div></div><div class="who" data-side="bottom"></div>
   <p class="movelist"></p><div class="t-row">${bot?'<button class="back" data-undo>↶ Zurücknehmen</button>':'<button class="back" data-undo>↶ Zug zurück</button>'}<button class="back" data-draw>½ Remis</button><button class="back" data-resign>🏳 Aufgeben</button></div><div class="result"></div>`;
  const box=$(".boardbox"),boardEl=box.firstElementChild;
@@ -249,7 +249,7 @@ function openGame(data){
  view.onclick=e=>{const b=e.target.closest("button");if(!b||boardEl.contains(b))return;
   if(b.hasAttribute("data-menu"))menu();
   else if(b.hasAttribute("data-flip")){flip=!flip;paint();spin(boardEl)}
-  else if(b.hasAttribute("data-look"))Figuren.settings(paint);
+  else if(b.hasAttribute("data-look"))Einstellungen.open(paint);
   else if(b.hasAttribute("data-undo")){
    clearTimeout(timer);clearTimeout(preTimer);clearPre();stopEngine();busy=false;
    const back=()=>{chess.unmake();history.pop();g.moves.pop()};
@@ -304,7 +304,7 @@ function openAnalysis(data){
  const evals=new Map,classes=new Map,key=i=>a.moves.slice(0,i).join(" "),cookie=cookieSide(a),st={sel:null};
  let pos=0,flip=data.flip??cookie<0,running=false,round=0;
  document.body.classList.add("playing");
- view.innerHTML=`<div class="g-top"><button class="back" data-menu>← Menü</button><select data-power aria-label="Rechenzeit"><option value="schnell">⚡ Schnell</option><option value="normal">⚖️ Normal</option><option value="tief">🔬 Gründlich</option></select><button class="back" data-flip aria-label="Brett drehen">⇅</button><button class="back" data-look aria-label="Brett und Figuren einstellen">⚙️</button></div>
+ view.innerHTML=`<div class="g-top"><button class="back" data-menu>← Menü</button><select data-power aria-label="Rechenzeit"><option value="schnell">⚡ Schnell</option><option value="normal">⚖️ Normal</option><option value="tief">🔬 Gründlich</option></select><button class="back" data-flip aria-label="Brett drehen">⇅</button><button class="back" data-look aria-label="Einstellungen">⚙️</button></div>
   <div class="who" data-side="top"></div><div class="ana"><div class="evalbar"><i></i><b></b></div><div class="boardbox"><div></div></div></div><div class="who" data-side="bottom"></div>
   <p class="verdict"></p><div class="nav"><button class="back" data-go="start">⏮</button><button class="back" data-go="-1">◀</button><button class="back" data-go="1">▶</button><button class="back" data-go="end">⏭</button></div>
   <p class="movelist"></p><div class="progress"></div><div class="summary"></div><p class="hint"><span class="engine-note">Stockfish wird geladen …</span> Die Noten können von chess.com abweichen. Du kannst auf dem Brett auch andere Züge ausprobieren. <a href="stockfish-LIZENZ.txt">Lizenz</a></p>`;
@@ -365,11 +365,12 @@ function openAnalysis(data){
  view.onclick=e=>{const b=e.target.closest("button");if(!b||boardEl.contains(b))return;const d=b.dataset;
   if(b.hasAttribute("data-menu"))menu();
   else if(b.hasAttribute("data-flip")){flip=!flip;paint();spin(boardEl)}
-  else if(b.hasAttribute("data-look"))Figuren.settings(paint);
+  else if(b.hasAttribute("data-look"))Einstellungen.open(paint);
   else if(d.go)setPos(d.go==="start"?0:d.go==="end"?a.moves.length:pos+ +d.go);
   else if(d.ply)setPos(+d.ply);
  };
  setPos(0);
 }
 addEventListener("keydown",e=>{if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;view.querySelector(`[data-go="${e.key==="ArrowLeft"?-1:1}"]`)?.click()});
+document.addEventListener("lernname",e=>{prefs.name=e.detail;keepPrefs();if(!document.body.classList.contains("playing"))menu()});
 menu();
