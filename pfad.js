@@ -92,14 +92,12 @@ const SHOP=[["herzen","❤️","Herzen auffüllen","Alle 5 Herzen sofort zurück
 function renderShop(){
  const s=Wallet.get(),chest=s.chest===Wallet.day();
  view.innerHTML=`<h2>💎 ${s.gems===Infinity?"∞":s.gems} Juwelen</h2>
- <div class="card2"><label><b>Dein Name</b><input class="type-in" data-name maxlength="20" value="${String(Wallet.name()).replace(/[&<>"]/g,"")}" placeholder="Name"></label></div>
  <div class="card2"><h3>🎁 Tägliche Truhe</h3><button class="btn" data-chest ${chest?"disabled":""}>${chest?"Morgen wieder da":"Truhe öffnen"}</button></div>
  <div class="card2"><h3>🎯 Tagesaufgaben</h3>${Wallet.quests().map(q=>`<div class="quest"><div><a href="${q.link}">${q.t}</a><div class="bar"><i style="width:${q.v/q.z*100}%"></i></div><small>${q.v} / ${q.z}</small></div><button data-claim="${q.id}" ${q.done&&!q.claimed?"":"disabled"}>${q.claimed?"✓":q.g+" 💎"}</button></div>`).join("")}</div>
  <div class="card2"><h3>🛒 Shop</h3>${SHOP.map(([k,i,n,d,c])=>{const board=k.startsWith("brett"),own=s.owned.includes(k);
   const label=board?(s.brett===k?"Aktiv":own?"Nutzen":c+" 💎"):c+" 💎";
   const off=board?s.brett===k||(!own&&s.gems<c):s.gems<c||(k==="herzen"&&s.hearts>=5)||(k==="freeze"&&s.freeze>=2);
   return `<div class="shop"><span>${i}</span><div>${n}${k==="freeze"&&s.freeze?` (${s.freeze})`:""}<small>${d}</small></div><button data-buy="${k}" ${off?"disabled":""}>${label}</button></div>`}).join("")}</div>`;
- view.onchange=e=>{if(e.target.matches("[data-name]")){Wallet.setName(e.target.value);renderShop()}};
  view.onclick=e=>{const b=e.target.closest("button");if(!b)return;
   if(b.hasAttribute("data-chest"))Wallet.openChest();
   else if(b.dataset.claim)Wallet.claim(b.dataset.claim);
@@ -108,7 +106,6 @@ function renderShop(){
    Wallet.change(w=>{if(board){if(!w.owned.includes(k))w.owned.push(k);w.brett=k;try{const l=JSON.parse(localStorage.getItem("lernstudio-brett"))||{};l.brett="";localStorage.setItem("lernstudio-brett",JSON.stringify(l))}catch(e){}}else if(k==="freeze")w.freeze++;else w.hearts=Wallet.MAX})}
   const y=scrollY;renderShop();scrollTo(0,y)};
 }
-document.addEventListener("lernname",()=>{if(location.hash==="#shop")renderShop()});
 function route(){view.onclick=view.onchange=null;const h=location.hash.slice(1);h==="abfrage"?renderAbfrage():h==="shop"?renderShop():renderPath();scrollTo(0,0)}
 function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 fetch("vocab.json").then(r=>r.json()).then(data=>{VOCAB=data.filter(v=>v.de&&v.en);PAGES=[...new Set(VOCAB.map(v=>v.unitId))];
