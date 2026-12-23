@@ -34,7 +34,7 @@ function ask(msg){
   const local=()=>setTimeout(()=>{if(id===seq)done(Engine.handle(msg))},60);
   if(noWorker)return local();
   try{
-   if(!worker){worker=new Worker("chess-engine.js");worker.onmessage=e=>{if(waiting&&e.data.id===waiting.id){const w=waiting;waiting=null;w.done(e.data)}};
+   if(!worker){worker=new Worker("chess-engine.js?v=1.5");worker.onmessage=e=>{if(waiting&&e.data.id===waiting.id){const w=waiting;waiting=null;w.done(e.data)}};
     worker.onerror=()=>{noWorker=true;worker=null;const w=waiting;waiting=null;if(w)w.local()}}
    waiting={id,done,local};worker.postMessage(msg);
   }catch(e){noWorker=true;local()}
@@ -46,17 +46,18 @@ function click(cap){try{if(localStorage.getItem("lernstudio-ton")==="aus")return
 /* ---------- Brett ---------- */
 const GLYPH=["","♟","♞","♝","♜","♛","♚"],NAMES=["","Bauer","Springer","Läufer","Turm","Dame","König"];
 function makeBoard(el,onSquare){
- el.className="board "+Wallet.get().brett;
+ el.className="board";Figuren.apply(el);
  el.innerHTML='<button type="button"></button>'.repeat(64);
  const cells=[...el.children];
  el.onclick=e=>{const c=e.target.closest("[data-s]");if(c)onSquare(+c.dataset.s)};
  return function draw(chess,o={}){
+  Figuren.apply(el);
   cells.forEach((cell,i)=>{
    let r=7-(i>>3),f=i&7;if(o.flip){r=7-r;f=7-f}
    const s=r*16+f,p=chess.b[s],m=o.last,t=Math.abs(p);
    cell.dataset.s=s;
    cell.className=[(r+f)%2?"l":"d",m&&(m.from===s||m.to===s)?"last":"",o.selected===s?"sel":"",o.targets&&o.targets.has(s)?(p?"mv-take":"mv-free"):"",o.best&&(o.best.from===s||o.best.to===s)?"best":"",t===6&&(p>0?1:-1)===chess.turn&&chess.inCheck()?"check":""].join(" ").trim();
-   const html=(p?`<span class="pc ${p>0?"w":"b"}${o.turnBlack&&p<0?" rot":""}">${GLYPH[t]}\uFE0E</span>`:"")
+   const html=(p?Figuren.piece(p,o.turnBlack&&p<0?" rot":""):"")
     +((i&7)===0?`<em class="rank">${r+1}</em>`:"")+((i>>3)===7?`<em class="file">${"abcdefgh"[f]}</em>`:"")
     +(o.badge&&o.badge.s===s?`<i class="badge c-${o.badge.c}">${CLASS[o.badge.c][0]}</i>`:"");
    if(cell._h!==html){cell.innerHTML=html;cell._h=html}
@@ -66,9 +67,17 @@ function makeBoard(el,onSquare){
 }
 function promotion(box,white,rotated,pick){
  const d=document.createElement("div");d.className="promo";
- d.innerHTML=`<div class="${rotated?"rot":""}">${[5,4,3,2].map(t=>`<button type="button" data-p="${t}" aria-label="${NAMES[t]}"><span class="pc ${white?"w":"b"}">${GLYPH[t]}\uFE0E</span></button>`).join("")}</div>`;
+ d.innerHTML=`<div class="${rotated?"rot":""}">${[5,4,3,2].map(t=>`<button type="button" data-p="${t}" aria-label="${NAMES[t]}">${Figuren.piece(white?t:-t)}</button>`).join("")}</div>`;
  d.onclick=e=>{e.stopPropagation();const b=e.target.closest("[data-p]");d.remove();if(b)pick(+b.dataset.p)};
  box.appendChild(d);
+}
+/* Brett ist schon neu gezeichnet: von 180° zurückdrehen, die Figuren bleiben dabei aufrecht */
+function spin(el){
+ if(!el.animate)return;
+ const opt={duration:650,easing:"cubic-bezier(.45,.05,.25,1)"};
+ el.classList.add("turning");
+ el.animate([{transform:"rotate(180deg) scale(1)"},{transform:"rotate(90deg) scale(.78)",offset:.5},{transform:"rotate(0deg) scale(1)"}],opt).onfinish=()=>el.classList.remove("turning");
+ for(const x of el.querySelectorAll(".pc svg,.pc.glyph,em"))x.animate([{rotate:"-180deg"},{rotate:"0deg"}],opt);
 }
 /* Antippen: Figur wählen, dann Ziel. Liefert den Zug an done(). */
 function picker(box,chess,state,redraw,done){
@@ -99,6 +108,7 @@ function menu(){
    <button class="btn" data-ana="last" ${get("lernstudio-schach-letzte",null)?"":"disabled"}>Letzte Partie analysieren</button><button class="btn secondary" data-ana="free">Freies Analysebrett</button></div>
    <div class="card2"><h3>Partie einfügen</h3><label>Weiß<input data-pn="w" maxlength="20" placeholder="Name"></label><label>Schwarz<input data-pn="b" maxlength="20" placeholder="Name"></label><textarea rows="4" placeholder="PGN oder Züge, z. B. 1. e4 e5 2. Nf3 Nc6"></textarea><p class="t-msg"></p><button class="btn" data-ana="pgn">Analysieren</button></div>`;
  view.innerHTML=`<div class="card2 rating"><span>♟️</span><div><b>Deine Elo: ${stats.elo}</b><small>${stats.wins} Siege · ${stats.draws} Remis · ${stats.losses} Niederlagen</small></div></div>
+  <button class="btn secondary" data-look>🎨 Brett und Figuren</button>
   ${saved&&!saved.result?'<button class="btn" data-resume>▶ Laufende Partie fortsetzen</button>':""}
   <div class="seg">${[["bot","🤖 Gegen Bot"],["two","👥 Zu zweit"],["ana","🔍 Analyse"]].map(([k,n])=>`<button data-tab="${k}" class="${tab===k?"on":""}">${n}</button>`).join("")}</div>${body}`;
  view.oninput=e=>{if(e.target.dataset.in){prefs[e.target.dataset.in]=e.target.value;keepPrefs()}};
@@ -110,6 +120,7 @@ function menu(){
    const bot=BOTS[+d.bot],human=prefs.color==="r"?(Math.random()<.5?1:-1):prefs.color==="w"?1:-1,me=prefs.name.trim()||"Du";
    newGame({mode:"bot",bot:+d.bot,human,white:human>0?me:bot.n,black:human<0?me:bot.n});
   }
+  else if(b.hasAttribute("data-look"))Figuren.settings();
   else if(b.hasAttribute("data-two"))newGame({mode:"two",white:prefs.w.trim()||"Weiß",black:prefs.b.trim()||"Schwarz"});
   else if(b.hasAttribute("data-resume"))openGame(saved);
   else if(d.ana==="last")openAnalysis(get("lernstudio-schach-letzte",null));
@@ -137,7 +148,7 @@ function openGame(data){
  let flip=bot?g.human<0:false,busy=false;
  if(!bot&&prefs.layout==="drehen")flip=chess.turn<0;
  document.body.classList.add("playing");
- view.innerHTML=`<div class="g-top"><button class="back" data-menu>← Menü</button>${bot?"":`<select data-layout aria-label="Sitzordnung">${LAYOUTS.map(([k,i,n])=>`<option value="${k}">${i} ${n}</option>`).join("")}</select>`}<button class="back" data-flip aria-label="Brett drehen">⇅</button></div>
+ view.innerHTML=`<div class="g-top"><button class="back" data-menu>← Menü</button>${bot?"":`<select data-layout aria-label="Sitzordnung">${LAYOUTS.map(([k,i,n])=>`<option value="${k}">${i} ${n}</option>`).join("")}</select>`}<button class="back" data-flip aria-label="Brett drehen">⇅</button><button class="back" data-look aria-label="Brett und Figuren einstellen">⚙️</button></div>
   <div class="who" data-side="top"></div><div class="boardbox"><div></div></div><div class="who" data-side="bottom"></div>
   <p class="movelist"></p><div class="t-row">${bot?'<button class="back" data-undo>↶ Zurücknehmen</button>':'<button class="back" data-undo>↶ Zug zurück</button>'}<button class="back" data-draw>½ Remis</button><button class="back" data-resign>🏳 Aufgeben</button></div><div class="result"></div>`;
  const box=$(".boardbox"),boardEl=box.firstElementChild;
@@ -184,7 +195,7 @@ function openGame(data){
   if(end){paint();return finish(end.result,end.why)}
   paint();
   if(bot)botTurn();
-  else if(prefs.layout==="drehen"){busy=true;timer=setTimeout(()=>{flip=chess.turn<0;busy=false;paint()},450)}
+  else if(prefs.layout==="drehen"){busy=true;timer=setTimeout(()=>{flip=chess.turn<0;paint();spin(boardEl);timer=setTimeout(()=>busy=false,650)},450)}
  }
  function botTurn(){
   if(g.result||chess.turn===g.human)return;
@@ -196,7 +207,8 @@ function openGame(data){
  view.onchange=e=>{if(e.target.matches("[data-layout]")){prefs.layout=e.target.value;keepPrefs();clearTimeout(timer);busy=false;flip=prefs.layout==="drehen"&&chess.turn<0;paint()}};
  view.onclick=e=>{const b=e.target.closest("button");if(!b||boardEl.contains(b))return;
   if(b.hasAttribute("data-menu"))menu();
-  else if(b.hasAttribute("data-flip")){flip=!flip;paint()}
+  else if(b.hasAttribute("data-flip")){flip=!flip;paint();spin(boardEl)}
+  else if(b.hasAttribute("data-look"))Figuren.settings(paint);
   else if(b.hasAttribute("data-undo")){
    clearTimeout(timer);stopEngine();busy=false;
    const back=()=>{chess.unmake();history.pop();g.moves.pop()};
@@ -267,7 +279,7 @@ function openAnalysis(data){
  const evals=new Map,classes=new Map,key=i=>a.moves.slice(0,i).join(" "),cookie=cookieSide(a),st={sel:null};
  let pos=0,flip=cookie<0,running=false;
  document.body.classList.add("playing");
- view.innerHTML=`<div class="g-top"><button class="back" data-menu>← Menü</button><select data-power aria-label="Rechenzeit"><option value="schnell">⚡ Schnell</option><option value="normal">⚖️ Normal</option><option value="tief">🔬 Gründlich</option></select><button class="back" data-flip aria-label="Brett drehen">⇅</button></div>
+ view.innerHTML=`<div class="g-top"><button class="back" data-menu>← Menü</button><select data-power aria-label="Rechenzeit"><option value="schnell">⚡ Schnell</option><option value="normal">⚖️ Normal</option><option value="tief">🔬 Gründlich</option></select><button class="back" data-flip aria-label="Brett drehen">⇅</button><button class="back" data-look aria-label="Brett und Figuren einstellen">⚙️</button></div>
   <div class="who" data-side="top"></div><div class="ana"><div class="evalbar"><i></i><b></b></div><div class="boardbox"><div></div></div></div><div class="who" data-side="bottom"></div>
   <p class="verdict"></p><div class="nav"><button class="back" data-go="start">⏮</button><button class="back" data-go="-1">◀</button><button class="back" data-go="1">▶</button><button class="back" data-go="end">⏭</button></div>
   <p class="movelist"></p><div class="progress"></div><div class="summary"></div><p class="hint">Eigene Engine: Die Noten können von anderen Analyseprogrammen abweichen. Du kannst auf dem Brett auch andere Züge ausprobieren.</p>`;
@@ -326,7 +338,8 @@ function openAnalysis(data){
  view.onchange=e=>{if(e.target.matches("[data-power]")){prefs.power=e.target.value;keepPrefs();stopEngine();running=false;evals.clear();classes.clear();paint();run()}};
  view.onclick=e=>{const b=e.target.closest("button");if(!b||boardEl.contains(b))return;const d=b.dataset;
   if(b.hasAttribute("data-menu"))menu();
-  else if(b.hasAttribute("data-flip")){flip=!flip;paint()}
+  else if(b.hasAttribute("data-flip")){flip=!flip;paint();spin(boardEl)}
+  else if(b.hasAttribute("data-look"))Figuren.settings(paint);
   else if(d.go)setPos(d.go==="start"?0:d.go==="end"?a.moves.length:pos+ +d.go);
   else if(d.ply)setPos(+d.ply);
  };

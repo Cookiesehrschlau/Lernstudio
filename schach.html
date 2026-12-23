@@ -42,8 +42,8 @@ body.playing .botnav,body.playing .hudbar,body.playing header{display:none}body.
 .board>.mv-take::after{content:"";position:absolute;inset:4%;border-radius:50%;border:1cqw solid rgba(0,0,0,.28)}
 .pc{display:block;font-family:"Segoe UI Symbol","Noto Sans Symbols2","DejaVu Sans",sans-serif;line-height:1;pointer-events:none}
 .board .pc{font-size:9.6cqw}
-.pc.w{color:#fff;text-shadow:-1px 0 #222,1px 0 #222,0 -1px #222,0 1px #222,0 2px 3px rgba(0,0,0,.4)}
-.pc.b{color:#1d1d1f;text-shadow:-1px 0 #ddd,1px 0 #ddd,0 -1px #ddd,0 1px #ddd}
+.pc.glyph.w{color:#fff;text-shadow:-1px 0 #222,1px 0 #222,0 -1px #222,0 1px #222,0 2px 3px rgba(0,0,0,.4)}
+.pc.glyph.b{color:#1d1d1f;text-shadow:-1px 0 #ddd,1px 0 #ddd,0 -1px #ddd,0 1px #ddd}
 .board em{position:absolute;font-style:normal;font-size:2.6cqw;font-weight:900;color:rgba(0,0,0,.5);line-height:1;pointer-events:none}.board .rank{left:2px;top:2px}.board .file{right:2px;bottom:2px}
 .promo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,16,30,.6);z-index:5;border-radius:8px}
 .promo div{display:flex;gap:8px}.promo button{background:#dfe3ea;border:0;border-radius:14px;width:66px;height:66px;display:grid;place-items:center}.promo .pc{font-size:44px}
@@ -61,20 +61,22 @@ body.playing .botnav,body.playing .hudbar,body.playing header{display:none}body.
 .progress .bar{background:var(--surface2);overflow:hidden;height:10px!important;margin:6px 0 2px}.progress .bar i{display:block;height:100%;background:var(--accent)}
 .summary table{width:100%;border-collapse:collapse;font-size:14px}.summary td,.summary th{padding:4px;text-align:center;overflow-wrap:anywhere}.summary td:first-child{text-align:left}.summary .acc td{font-size:19px;font-weight:900}
 </style>
-<link rel="stylesheet" href="duo.css">
-<link rel="stylesheet" href="trainer.css">
-<link rel="stylesheet" href="spiel.css">
+<link rel="stylesheet" href="duo.css?v=1.5">
+<link rel="stylesheet" href="trainer.css?v=1.5">
+<link rel="stylesheet" href="spiel.css?v=1.5">
+<link rel="stylesheet" href="figuren.css?v=1.5">
 </head>
 <body>
 <header><a href="index.html" aria-label="Zur App"><img src="icon.svg" alt=""></a><b>Schach<small>Lernstudio</small></b></header>
 <main><div id="view"></div><p class="app-version"></p></main>
 <noscript><p style="padding:20px">Bitte JavaScript einschalten.</p></noscript>
-<script src="spiel.js"></script>
-<script src="profil.js"></script>
-<script src="version.js"></script>
-<script src="duo.js"></script>
-<script src="chess-core.js"></script>
-<script src="chess-engine.js"></script>
-<script src="schach.js"></script>
+<script src="spiel.js?v=1.5"></script>
+<script src="profil.js?v=1.5"></script>
+<script src="version.js?v=1.5"></script>
+<script src="duo.js?v=1.5"></script>
+<script src="figuren.js?v=1.5"></script>
+<script src="chess-core.js?v=1.5"></script>
+<script src="chess-engine.js?v=1.5"></script>
+<script src="schach.js?v=1.5"></script>
 </body>
 </html>

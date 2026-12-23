@@ -103,7 +103,7 @@ function renderShop(){
   else if(b.dataset.claim)Wallet.claim(b.dataset.claim);
   else if(b.dataset.buy){const [k,,,,c]=SHOP.find(x=>x[0]===b.dataset.buy),board=k.startsWith("brett");
    if(!(board&&Wallet.get().owned.includes(k))&&!Wallet.spend(c))return;
-   Wallet.change(w=>{if(board){if(!w.owned.includes(k))w.owned.push(k);w.brett=k}else if(k==="freeze")w.freeze++;else w.hearts=Wallet.MAX})}
+   Wallet.change(w=>{if(board){if(!w.owned.includes(k))w.owned.push(k);w.brett=k;try{const l=JSON.parse(localStorage.getItem("lernstudio-brett"))||{};l.brett="";localStorage.setItem("lernstudio-brett",JSON.stringify(l))}catch(e){}}else if(k==="freeze")w.freeze++;else w.hearts=Wallet.MAX})}
   const y=scrollY;renderShop();scrollTo(0,y)};
 }
 function route(){view.onclick=null;const h=location.hash.slice(1);h==="abfrage"?renderAbfrage():h==="shop"?renderShop():renderPath();scrollTo(0,0)}
