@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f9f77">
+<title>Trainingsraum · Lernstudio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--accent:#0f9f77;--bg:#f4f6fb;--surface:#fff;--surface2:#eef2f9;--text:#172033;--muted:#6d7890;--border:#e1e6f0}
+body.dark{--bg:#101522;--surface:#192233;--surface2:#222e42;--text:#edf2fc;--muted:#a3afc4;--border:#303d53}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);line-height:1.5}
+button,input,select{font:inherit;color:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--surface);border-bottom:2px solid var(--border)}
+header img{width:38px;height:38px}header b{line-height:1.2}header small{display:block;font-size:11px;color:var(--muted)}
+main{max-width:620px;margin:0 auto;padding:16px 14px 40px}
+.back,.btn{padding:11px 16px}.btn{width:100%;background:var(--accent);color:#fff}
+</style>
+<link rel="stylesheet" href="duo.css">
+<link rel="stylesheet" href="trainer.css">
+</head>
+<body>
+<header><img src="icon.svg" alt=""><b>Trainingsraum<small>Englisch · Klasse 5</small></b></header>
+<main><div id="view"><p>Lädt …</p></div><p class="app-version"></p></main>
+<script src="profil.js"></script>
+<script src="version.js"></script>
+<script src="duo.js"></script>
+<script src="trainer.js"></script>
+<script src="grammatik-uebungen.js"></script>
+<script>
+"use strict";
+const view=document.getElementById("view"),{mix}=Trainer;
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const design=load("lernstudio-design",load("gl1-state",{}));
+if(/^#[0-9a-f]{6}$/i.test(design.theme))document.documentElement.style.setProperty("--accent",design.theme);
+document.body.classList.toggle("dark",!!design.dark);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let VOCAB=[],PAGES=[];
+const set=Object.assign({fach:"vok",von:"S198",bis:"S201",art:"mix",anzahl:10,gram:[0],schwer:false},load("lernstudio-training",{}));
+const keep=()=>{try{localStorage.setItem("lernstudio-training",JSON.stringify(set))}catch(e){}};
+const progress=()=>load("gl1-state",{}).progress||{};
+const hard=()=>{const p=progress();return VOCAB.filter(v=>p[v.id]&&p[v.id].wrong>0&&!p[v.id].learned)};
+/* wie im Vokabeltrainer: richtig/falsch zählen und 6 Phasen weiterschieben */
+function record(t,ok){
+ if(!t.id)return;const state=load("gl1-state",{});state.progress=state.progress||{};
+ const p=state.progress[t.id]||{right:0,wrong:0,last:null},heute=new Date().toLocaleDateString("sv-SE");
+ p[ok?"right":"wrong"]++;p.last=new Date().toISOString();p.learned=!!(p.right>=2&&p.right>p.wrong);
+ if(!ok){p.phase=1;p.due=heute}else if(!p.due||p.due<=heute){p.phase=Math.min(6,(p.phase||0)+1);const d=new Date();d.setDate(d.getDate()+[1,3,7,14,30,90][p.phase-1]);p.due=d.toLocaleDateString("sv-SE")}
+ state.progress[t.id]=p;try{localStorage.setItem("gl1-state",JSON.stringify(state))}catch(e){}
+}
+const variants=en=>{const list=[en,...en.split("/")];for(const x of [...list])if(/^to /i.test(x.trim()))list.push(x.trim().slice(3));return list};
+function others(value,key,pool){const s=new Set;for(const v of mix(pool)){if(v[key]!==value)s.add(v[key]);if(s.size===3)break}return [...s]}
+function vocabTasks(){
+ let pool;
+ if(set.schwer)pool=hard();
+ else{const [a,b]=[PAGES.indexOf(set.von),PAGES.indexOf(set.bis)].sort((x,y)=>x-y);pool=VOCAB.filter(v=>{const i=PAGES.indexOf(v.unitId);return i>=a&&i<=b})}
+ if(set.art==="puzzle"){const p=pool.filter(v=>/^[A-Za-z' -]{3,14}$/.test(v.en));if(p.length)pool=p}
+ return mix(pool).slice(0,set.anzahl).map(v=>{
+  const t={id:v.id,q:v.de,a:v.en,alt:variants(v.en),say:v.en,o:mix([v.en,...others(v.en,"en",VOCAB)]),hoa:v.de,ho:mix([v.de,...others(v.de,"de",VOCAB)])};
+  return t;
+ });
+}
+function grammarTasks(){
+ const all=set.gram.flatMap(i=>GRAMMATIK[i]?GRAMMATIK[i].l:[]);
+ return mix(all).slice(0,set.anzahl).map(([q,a,w1,w2,hint])=>({q,a,o:mix([a,w1,w2]),hint}));
+}
+const ARTEN={vok:[["mix","🎲","Gemischt"],["wahl","👆","Auswählen"],["tippen","⌨️","Schreiben"],["puzzle","🧩","Buchstaben-Salat"],["hoeren","🔊","Hören"],["wf","⚖️","Stimmt das?"]],gram:[["mix","🎲","Gemischt"],["wahl","👆","Lücke füllen"],["tippen","⌨️","Selbst schreiben"],["wf","⚖️","Stimmt das?"]]};
+function menu(msg=""){
+ const vok=set.fach==="vok",arten=ARTEN[set.fach];if(!arten.some(a=>a[0]===set.art))set.art="mix";
+ const nr=id=>id.slice(1),sel=(key)=>`<select data-sel="${key}">${PAGES.map(p=>`<option value="${p}"${set[key]===p?" selected":""}>Seite ${nr(p)}</option>`).join("")}</select>`,h=hard().length;
+ view.innerHTML=`<a class="back" href="index.html">← Zur App</a>
+ <div class="seg"><button data-fach="vok" class="${vok?"on":""}">📚 Vokabeln</button><button data-fach="gram" class="${vok?"":"on"}">🧠 Grammatik</button></div>
+ <h3 class="step">1. Was willst du üben?</h3>
+ ${vok?`<div class="range"><label>von ${sel("von")}</label><label>bis ${sel("bis")}</label></div><button class="chip ${set.schwer?"on":""}" data-schwer ${h?"":"disabled"}>😓 Nur meine schwierigen Wörter (${h})</button>`
+ :`<div class="chipset">${GRAMMATIK.map((g,i)=>`<button class="chip ${set.gram.includes(i)?"on":""}" data-gram="${i}">${g.n}</button>`).join("")}</div>`}
+ <h3 class="step">2. Wie willst du üben?</h3>
+ <div class="arten">${arten.map(([k,i,n])=>`<button class="${set.art===k?"on":""}" data-art="${k}"><span>${i}</span>${n}</button>`).join("")}</div>
+ <h3 class="step">3. Wie viele Aufgaben?</h3>
+ <div class="seg">${[5,10,20].map(n=>`<button data-n="${n}" class="${set.anzahl===n?"on":""}">${n}</button>`).join("")}</div>
+ <p class="t-msg">${esc(msg)}</p><button class="btn start" data-start>Los geht's</button>`;
+ view.onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.fach){set.fach=d.fach}else if(d.art){set.art=d.art}else if(d.n){set.anzahl=+d.n}
+  else if(d.gram){const i=+d.gram;set.gram=set.gram.includes(i)?set.gram.filter(x=>x!==i):[...set.gram,i]}
+  else if(b.hasAttribute("data-schwer")){set.schwer=!set.schwer}
+  else if(b.hasAttribute("data-start"))return start();else return;
+  keep();const y=scrollY;menu();scrollTo(0,y)};
+ view.onchange=e=>{const k=e.target.dataset.sel;if(k){set[k]=e.target.value;set.schwer=false;keep();menu()}};
+}
+function start(){
+ const vok=set.fach==="vok",tasks=vok?vocabTasks():grammarTasks();
+ if(!tasks.length){set.schwer=false;return menu("Wähle zuerst mindestens ein Thema aus.")}
+ view.onchange=null;
+ Trainer.run({host:view,title:vok?(set.schwer?"Schwierige Wörter":`Vokabeln Seite ${set.von.slice(1)}–${set.bis.slice(1)}`):"Grammatik",tasks,mode:set.art,extra:vok?["puzzle","hoeren"]:[],onAnswer:record,onExit:()=>{view.onclick=null;menu()},onAgain:start});
+}
+fetch("vocab.json").then(r=>r.json()).then(data=>{VOCAB=data.filter(v=>v.de&&v.en);PAGES=[...new Set(VOCAB.map(v=>v.unitId))];
+ if(!PAGES.includes(set.von))set.von=PAGES[0];if(!PAGES.includes(set.bis))set.bis=PAGES[Math.min(3,PAGES.length-1)];set.schwer=set.schwer&&!!hard().length;menu()})
+ .catch(()=>{view.innerHTML='<p>Die Vokabeln konnten nicht geladen werden. Bitte lade die Seite neu.</p><a class="back" href="index.html">← Zur App</a>'});
+</script>
+</body>
+</html>

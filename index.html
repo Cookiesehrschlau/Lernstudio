@@ -200,6 +200,7 @@ body:has(#settingsPanel:not(.hidden)) #settingsToggle{transform:rotate(60deg)}
 .fx-confetti{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;z-index:50;pointer-events:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .phase-box{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:18px;margin-bottom:22px;box-shadow:var(--shadow)}.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}.phases span{background:var(--surface2);border-radius:12px;padding:8px;text-align:center;font-size:12px}.phases b{display:block;font-size:20px}.phase-box .btn{width:100%}.phase-box .btn:disabled{opacity:.5}
+a.tile.train{grid-column:1/-1;text-decoration:none;color:inherit;display:block}
 </style>
 <link rel="stylesheet" href="duo.css">
 </head>
@@ -227,6 +228,7 @@ body:has(#settingsPanel:not(.hidden)) #settingsToggle{transform:rotate(60deg)}
 <section id="home" class="hidden">
   <div class="hero"><div><div class="eyebrow" id="heroCourse">Dein Lernbereich</div><h1>Hallo! Bereit zum Lernen?</h1><p id="heroStats">Trainiere Vokabeln, wiederhole schwierige Wörter und behalte deinen Fortschritt im Blick.</p></div><button type="button" class="btn light" id="switchCourse">Fach wechseln</button></div>
   <div class="grid">
+    <a class="tile train" href="uebung.html"><span class="symbol">🏋️</span><h2>Trainingsraum</h2><p>Schreiben, Hören, Buchstaben-Salat und Grammatik-Übungen.</p><span class="meta">Neu · Jetzt trainieren →</span></a>
     <button type="button" class="tile" data-page="vocab"><span class="symbol">📚</span><h2>Vokabeltrainer</h2><p>Wähle Buchseiten aus und übe in vier Lernmodi.</p><span class="meta" id="homeVocabMeta">Vokabeln auswählen →</span></button>
     <button type="button" class="tile" data-page="grammar"><span class="symbol">🧠</span><h2>Grammatik</h2><p>G1–G37 mit Erklärung, Beispielen und einer kleinen Übung mit Lösungen.</p><span class="meta" id="homeGrammarMeta">Themen ansehen →</span></button>
     <button type="button" class="tile" data-page="assistant"><span class="symbol">✨</span><h2>KI-Lernassistent</h2><p>Ein eigener Bereich für spätere Lernhilfe.</p><span class="meta">Coming soon</span></button>

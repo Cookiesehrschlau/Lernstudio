@@ -29,6 +29,7 @@ document.addEventListener("click",e=>{
 });
 const fb=$("learningFeedback");
 if(fb)new MutationObserver(()=>{const f=fb.querySelector(".feedback");if(f)sound(f.classList.contains("good"))}).observe(fb,{childList:true});
+window.DuoSound=sound;
 /* Schalter in den Einstellungen */
 const panel=$("settingsPanel")||$("panel");
 if(panel){const b=document.createElement("button");b.type="button";b.className="btn secondary alt";b.style.cssText="width:100%;margin-top:12px";const label=()=>b.textContent=mute?"🔇 Töne aus":"🔊 Töne an";
