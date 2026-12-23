@@ -35,7 +35,7 @@ function ask(msg){
   const local=()=>setTimeout(()=>{if(id===seq)done(Engine.handle(msg))},60);
   if(noWorker)return local();
   try{
-   if(!worker){worker=new Worker("chess-engine.js?v=1.9");worker.onmessage=e=>{if(waiting&&e.data.id===waiting.id){const w=waiting;waiting=null;w.done(e.data)}};
+   if(!worker){worker=new Worker("chess-engine.js?v=2.0");worker.onmessage=e=>{if(waiting&&e.data.id===waiting.id){const w=waiting;waiting=null;w.done(e.data)}};
     worker.onerror=()=>{noWorker=true;worker=null;const w=waiting;waiting=null;if(w)w.local()}}
    waiting={id,done,local};worker.postMessage(msg);
   }catch(e){noWorker=true;local()}
@@ -231,6 +231,8 @@ function openGame(data){
  }
  function play(m){
   history.push({m,san:chess.san(m)});chess.make(m);g.moves.push(chess.uci(m));st.sel=null;click(!!m.cap);
+  /* nur angetippt, noch kein Ziel: die Auswahl wird zur normalen Auswahl, sonst bleibt das Brett hängen */
+  if(preSel!==null){if(chess.b[preSel]*chess.turn>0)st.sel=preSel;preSel=null}
   const end=chess.status();save();
   if(end){paint();return finish(end.result,end.why)}
   paint();
