@@ -142,7 +142,7 @@ function newGame(cfg){const old=get("lernstudio-schach-partie",null);
 /* Rückfrage im Stil der App statt des Browser-Fensters */
 function ask2(text,yes,done){
  const o=document.createElement("div");o.className="look-over";
- o.innerHTML=`<div class="look-box ask" role="dialog" aria-modal="true"><p>${text}</p><button type="button" class="btn" data-yes>${yes}</button><button type="button" class="btn secondary" data-no>Abbrechen</button></div>`;
+ o.innerHTML=`<div class="look-box ask" role="dialog" aria-modal="true"><p>${text}</p><button type="button" class="btn" data-yes>${yes}</button><button type="button" class="back" data-no>Abbrechen</button></div>`;
  o.onclick=e=>{e.stopPropagation();const b=e.target.closest("button");if(e.target===o||b)o.remove();if(b&&b.hasAttribute("data-yes"))done()};
  document.body.appendChild(o);
 }
