@@ -55,7 +55,7 @@ function makeBoard(el,onSquare){
    let r=7-(i>>3),f=i&7;if(o.flip){r=7-r;f=7-f}
    const s=r*16+f,p=chess.b[s],m=o.last,t=Math.abs(p);
    cell.dataset.s=s;
-   cell.className=[(r+f)%2?"l":"d",m&&(m.from===s||m.to===s)?"last":"",o.selected===s?"sel":"",o.targets&&o.targets.has(s)?(p?"take":"dot"):"",o.best&&(o.best.from===s||o.best.to===s)?"best":"",t===6&&(p>0?1:-1)===chess.turn&&chess.inCheck()?"check":""].join(" ").trim();
+   cell.className=[(r+f)%2?"l":"d",m&&(m.from===s||m.to===s)?"last":"",o.selected===s?"sel":"",o.targets&&o.targets.has(s)?(p?"mv-take":"mv-free"):"",o.best&&(o.best.from===s||o.best.to===s)?"best":"",t===6&&(p>0?1:-1)===chess.turn&&chess.inCheck()?"check":""].join(" ").trim();
    const html=(p?`<span class="pc ${p>0?"w":"b"}${o.turnBlack&&p<0?" rot":""}">${GLYPH[t]}\uFE0E</span>`:"")
     +((i&7)===0?`<em class="rank">${r+1}</em>`:"")+((i>>3)===7?`<em class="file">${"abcdefgh"[f]}</em>`:"")
     +(o.badge&&o.badge.s===s?`<i class="badge c-${o.badge.c}">${CLASS[o.badge.c][0]}</i>`:"");
