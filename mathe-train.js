@@ -20,18 +20,38 @@ function menu(msg=""){
   if(d.th)cfg.themen=cfg.themen.includes(d.th)?cfg.themen.filter(k=>k!==d.th):[...cfg.themen,d.th];
   else if(d.pick)cfg.themen=d.pick==="alle"?keys:d.pick==="neu"?keys.slice(Math.min(stand.from,keys.length-1)):weak;
   else if(d.art)cfg.art=d.art;else if(d.n)cfg.anzahl=+d.n;
-  else if(b.hasAttribute("data-start"))return start();else return;
+  else if(b.hasAttribute("data-start"))return train();else return;
   keep();const y=scrollY;if(cfg.themen.length)menu();else{cfg.themen=[keys[keys.length-1]];menu("Mindestens ein Thema bleibt ausgewählt.")}scrollTo(0,y)};
 }
-function start(){
+function train(){
  const list=done().filter(x=>cfg.themen.includes(x.key));if(!list.length)return menu();
  const seen=new Set,tasks=[];let bag=[];
  for(let i=0;i<cfg.anzahl;i++){if(!bag.length)bag=mix(list);const x=bag.pop();let t;for(let n=0;n<25;n++){t=x.t.g();if(!seen.has(t.q+t.a))break}seen.add(t.q+t.a);tasks.push({...t,tag:x.key})}
  Trainer.run({host:view,title:list.length===1?list[0].t.t:`${list.length} Themen`,tasks,mode:cfg.art,html:true,numbers:true,
   onAnswer:(t,ok)=>{const m=misses();m[t.tag]=Math.max(0,(m[t.tag]||0)+(ok?-1:2));store("lernstudio-mathe-fehler",m)},
-  onExit:()=>{view.onclick=null;location.hash="";route()},onAgain:start});
+  onEnd:()=>{Wallet.event("training");Wallet.gainHeart()},onExit:()=>{view.onclick=null;location.hash="";route()},onAgain:train});
 }
 GAMES.train=()=>menu();
+
+/* Themen im Lernpfad = Lektion mit Herzen; täglicher Test = gemischte Abfrage mit Juwelen */
+function lesson(key){
+ const single=done().filter(x=>x.key===key),test=key==="test",list=single.length?single:done(),m=misses();
+ const weak=list.filter(x=>m[x.key]>0).sort((a,b)=>m[b.key]-m[a.key]).slice(0,3);
+ const source=test?[...plan(list),...weak,...weak].slice(0,13):Array(10).fill(single[0]);
+ const seen=new Set,tasks=mix(source).map(g=>{const x=g.t?g:single[0];let t;for(let n=0;n<25;n++){t=x.t.g();if(!seen.has(t.q+t.a))break}seen.add(t.q+t.a);return {...t,tag:x.key}});
+ const back=()=>{view.onclick=null;const to=test?"":`thema/${key}`;if(location.hash.slice(1)===to)route();else location.hash=to};
+ Trainer.run({host:view,title:test?"📅 Tagesabfrage Mathe":single[0].t.t,tasks,mode:"mix",html:true,numbers:true,hearts:!test,
+  onAnswer:(t,ok)=>{const f=misses();f[t.tag]=Math.max(0,(f[t.tag]||0)+(ok?-1:2));store("lernstudio-mathe-fehler",f)},
+  onEnd:r=>{const score=Math.round(r.first/r.n*10);
+   if(!test){if(score>(best[key]??-1)){best[key]=score;store("lernstudio-mathe",best)}Wallet.event("lesson");const g=r.pct===100?8:4;Wallet.addGems(g);return `<p>💎 +${g}</p>`}
+   const old=load("lernstudio-mathe-test",null),y=new Date();y.setDate(y.getDate()-1);
+   const fresh=!old||old.date!==today(),days=!fresh?old.days:old&&old.date===y.toLocaleDateString("sv-SE")?old.days+1:1;
+   store("lernstudio-mathe-test",{date:today(),right:Math.max(score,fresh?0:old.right),days});
+   const g=fresh?10+(r.pct>=80?5:0)+(days%7===0?30:0):0;Wallet.addGems(g);return g?`<p>💎 +${g} · ${days} ${days===1?"Tag":"Tage"} in Folge</p>`:""},
+  onExit:back,onAgain:()=>lesson(key)});
+}
+const plainStart=start;
+start=function(key){if(key==="test"&&done().length||done().some(x=>x.key===key))lesson(key);else plainStart(key)};
 /* Trainer setzt eigene Klicks: bei jeder neuen Ansicht wieder lösen */
 const plainShow=show;
 show=function(html){view.onclick=null;plainShow(html)};

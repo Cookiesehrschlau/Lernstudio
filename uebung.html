@@ -19,15 +19,18 @@ main{max-width:620px;margin:0 auto;padding:16px 14px 40px}
 </style>
 <link rel="stylesheet" href="duo.css">
 <link rel="stylesheet" href="trainer.css">
+<link rel="stylesheet" href="spiel.css">
 </head>
 <body>
 <header><img src="icon.svg" alt=""><b>Trainingsraum<small>Englisch · Klasse 5</small></b></header>
 <main><div id="view"><p>Lädt …</p></div><p class="app-version"></p></main>
+<script src="spiel.js"></script>
 <script src="profil.js"></script>
 <script src="version.js"></script>
 <script src="duo.js"></script>
 <script src="trainer.js"></script>
 <script src="grammatik-uebungen.js"></script>
+<script src="vokabeln.js"></script>
 <script>
 "use strict";
 const view=document.getElementById("view"),{mix}=Trainer;
@@ -41,16 +44,6 @@ const set=Object.assign({fach:"vok",von:"S198",bis:"S201",art:"mix",anzahl:10,gr
 const keep=()=>{try{localStorage.setItem("lernstudio-training",JSON.stringify(set))}catch(e){}};
 const progress=()=>load("gl1-state",{}).progress||{};
 const hard=()=>{const p=progress();return VOCAB.filter(v=>p[v.id]&&p[v.id].wrong>0&&!p[v.id].learned)};
-/* wie im Vokabeltrainer: richtig/falsch zählen und 6 Phasen weiterschieben */
-function record(t,ok){
- if(!t.id)return;const state=load("gl1-state",{});state.progress=state.progress||{};
- const p=state.progress[t.id]||{right:0,wrong:0,last:null},heute=new Date().toLocaleDateString("sv-SE");
- p[ok?"right":"wrong"]++;p.last=new Date().toISOString();p.learned=!!(p.right>=2&&p.right>p.wrong);
- if(!ok){p.phase=1;p.due=heute}else if(!p.due||p.due<=heute){p.phase=Math.min(6,(p.phase||0)+1);const d=new Date();d.setDate(d.getDate()+[1,3,7,14,30,90][p.phase-1]);p.due=d.toLocaleDateString("sv-SE")}
- state.progress[t.id]=p;try{localStorage.setItem("gl1-state",JSON.stringify(state))}catch(e){}
-}
-const variants=en=>{const list=[en,...en.split("/")];for(const x of [...list])if(/^to /i.test(x.trim()))list.push(x.trim().slice(3));return list};
-function others(value,key,pool){const s=new Set;for(const v of mix(pool)){if(v[key]!==value)s.add(v[key]);if(s.size===3)break}return [...s]}
 function vocabTasks(){
  let pool;
  if(set.schwer)pool=hard();
@@ -69,8 +62,7 @@ const ARTEN={vok:[["mix","🎲","Gemischt"],["wahl","👆","Auswählen"],["tippe
 function menu(msg=""){
  const vok=set.fach==="vok",arten=ARTEN[set.fach];if(!arten.some(a=>a[0]===set.art))set.art="mix";
  const nr=id=>id.slice(1),sel=(key)=>`<select data-sel="${key}">${PAGES.map(p=>`<option value="${p}"${set[key]===p?" selected":""}>Seite ${nr(p)}</option>`).join("")}</select>`,h=hard().length;
- view.innerHTML=`<a class="back" href="index.html">← Zur App</a>
- <div class="seg"><button data-fach="vok" class="${vok?"on":""}">📚 Vokabeln</button><button data-fach="gram" class="${vok?"":"on"}">🧠 Grammatik</button></div>
+ view.innerHTML=`<div class="seg"><button data-fach="vok" class="${vok?"on":""}">📚 Vokabeln</button><button data-fach="gram" class="${vok?"":"on"}">🧠 Grammatik</button></div>
  <h3 class="step">1. Was willst du üben?</h3>
  ${vok?`<div class="range"><label>von ${sel("von")}</label><label>bis ${sel("bis")}</label></div><button class="chip ${set.schwer?"on":""}" data-schwer ${h?"":"disabled"}>😓 Nur meine schwierigen Wörter (${h})</button>`
  :`<div class="chipset">${GRAMMATIK.map((g,i)=>`<button class="chip ${set.gram.includes(i)?"on":""}" data-gram="${i}">${g.n}</button>`).join("")}</div>`}
@@ -91,7 +83,7 @@ function start(){
  const vok=set.fach==="vok",tasks=vok?vocabTasks():grammarTasks();
  if(!tasks.length){set.schwer=false;return menu("Wähle zuerst mindestens ein Thema aus.")}
  view.onchange=null;
- Trainer.run({host:view,title:vok?(set.schwer?"Schwierige Wörter":`Vokabeln Seite ${set.von.slice(1)}–${set.bis.slice(1)}`):"Grammatik",tasks,mode:set.art,extra:vok?["puzzle","hoeren"]:[],onAnswer:record,onExit:()=>{view.onclick=null;menu()},onAgain:start});
+ Trainer.run({host:view,title:vok?(set.schwer?"Schwierige Wörter":`Vokabeln Seite ${set.von.slice(1)}–${set.bis.slice(1)}`):"Grammatik",tasks,mode:set.art,extra:vok?["puzzle","hoeren"]:[],onAnswer:record,onEnd:()=>{Wallet.event("training");Wallet.gainHeart();return "<p>❤️ +1 Herz fürs Üben</p>"},onExit:()=>{view.onclick=null;menu()},onAgain:start});
 }
 fetch("vocab.json").then(r=>r.json()).then(data=>{VOCAB=data.filter(v=>v.de&&v.en);PAGES=[...new Set(VOCAB.map(v=>v.unitId))];
  if(!PAGES.includes(set.von))set.von=PAGES[0];if(!PAGES.includes(set.bis))set.bis=PAGES[Math.min(3,PAGES.length-1)];set.schwer=set.schwer&&!!hard().length;menu()})

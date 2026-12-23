@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f9f77">
+<title>Schach · Lernstudio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--accent:#0f9f77;--bg:#f4f6fb;--surface:#fff;--surface2:#eef2f9;--text:#172033;--muted:#6d7890;--border:#e1e6f0}
+body.dark{--bg:#101522;--surface:#192233;--surface2:#222e42;--text:#edf2fc;--muted:#a3afc4;--border:#303d53}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--surface);border-bottom:2px solid var(--border)}
+header img{width:38px;height:38px}header b{line-height:1.2}header small{display:block;font-size:11px;color:var(--muted)}
+main{max-width:620px;margin:0 auto;padding:6px 12px 24px}
+.back,.btn{padding:11px 16px}.btn{width:100%;background:var(--accent);color:#fff;margin-bottom:8px}
+label{display:block;font-weight:800;margin-bottom:8px}
+input,textarea,select{width:100%;padding:11px;border-radius:14px;border:2px solid var(--border);background:var(--surface);cursor:text}
+.rating,.who,.bots button,.layouts button{display:flex;align-items:center;gap:10px}
+.rating span{font-size:34px}.rating small,.bots small,.layouts small{display:block;color:var(--muted);font-weight:500;line-height:1.3}
+.bots,.layouts{display:grid;gap:9px;margin-bottom:12px}
+.bots button,.layouts button{text-align:left;background:var(--surface);border:2px solid var(--border);border-radius:18px;padding:10px 13px}
+.bots span,.layouts span{font-size:32px}.bots div,.layouts div{flex:1}.bots em{font-style:normal;font-weight:900;text-align:right}.bots u{font-size:11px;color:var(--accent);text-decoration:none}
+.layouts .on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.hint{font-size:12px;color:var(--muted)}
+body.playing .botnav,body.playing .hudbar,body.playing header{display:none}body.playing{padding-bottom:0}
+.g-top{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:6px}.g-top select{flex:1;min-width:0;padding:8px}.g-top .back{padding:8px 13px}
+.who{min-height:46px;padding:4px 8px;border-radius:14px;border:2px solid transparent}.who>span{font-size:28px}.who div{flex:1;line-height:1.2}.who i{display:block;font-style:normal;font-size:14px;min-height:17px;letter-spacing:-2px;color:var(--muted)}.who em{font-style:normal;font-weight:900;color:var(--accent)}
+.who.turn{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.rot{transform:rotate(180deg)}
+.boardbox{position:relative;width:min(100%,max(260px,calc(100dvh - 250px)));margin:4px auto}
+.board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);aspect-ratio:1;container-type:inline-size;border-radius:8px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;--l:#ebecd0;--d:#739552}
+.board.brett-holz{--l:#f0d9b5;--d:#b58863}.board.brett-blau{--l:#dee3e6;--d:#5d89a8}.board.brett-lila{--l:#e8e0f4;--d:#7d62ad}
+.board>button{position:relative;border:0;padding:0;margin:0;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.board>.l{background:var(--l)}.board>.d{background:var(--d)}
+.board>.last,.board>.sel{background-image:linear-gradient(rgba(255,230,40,.55),rgba(255,230,40,.55))}
+.board>.best{box-shadow:inset 0 0 0 1cqw #2f7de1}
+.board>.check{background-image:radial-gradient(circle,rgba(235,40,40,.95) 25%,rgba(235,40,40,0) 72%)}
+.board>.dot::after{content:"";position:absolute;width:32%;height:32%;border-radius:50%;background:rgba(0,0,0,.25)}
+.board>.take::after{content:"";position:absolute;inset:4%;border-radius:50%;border:1cqw solid rgba(0,0,0,.28)}
+.pc{display:block;font-family:"Segoe UI Symbol","Noto Sans Symbols2","DejaVu Sans",sans-serif;line-height:1;pointer-events:none}
+.board .pc{font-size:9.6cqw}
+.pc.w{color:#fff;text-shadow:-1px 0 #222,1px 0 #222,0 -1px #222,0 1px #222,0 2px 3px rgba(0,0,0,.4)}
+.pc.b{color:#1d1d1f;text-shadow:-1px 0 #ddd,1px 0 #ddd,0 -1px #ddd,0 1px #ddd}
+.board em{position:absolute;font-style:normal;font-size:2.6cqw;font-weight:900;color:rgba(0,0,0,.5);line-height:1;pointer-events:none}.board .rank{left:2px;top:2px}.board .file{right:2px;bottom:2px}
+.promo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,16,30,.6);z-index:5;border-radius:8px}
+.promo div{display:flex;gap:8px}.promo button{background:#dfe3ea;border:0;border-radius:14px;width:66px;height:66px;display:grid;place-items:center}.promo .pc{font-size:44px}
+.movelist{font-size:14px;max-height:78px;overflow:auto;margin:6px 0;font-weight:700;line-height:1.9}.movelist small{color:var(--muted)}
+.movelist button{border:0;background:none;padding:1px 4px;border-radius:7px;font-weight:800}.movelist button.on{background:color-mix(in srgb,var(--accent) 25%,transparent)}
+.t-row .back{flex:1;padding:9px 4px;font-size:14px}
+.ana{display:flex;gap:6px;align-items:stretch;justify-content:center}.ana .boardbox{margin:4px 0;width:min(calc(100% - 30px),max(260px,calc(100dvh - 330px)))}
+.evalbar{width:24px;margin:4px 0;position:relative;background:#403d39;border-radius:5px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;flex:none}
+.evalbar.flip{justify-content:flex-start}.evalbar i{display:block;height:50%;background:#fff;transition:height .5s}
+.evalbar b{position:absolute;left:0;right:0;text-align:center;font-size:9.5px;font-weight:900}.evalbar b.low{bottom:3px}.evalbar b.high{top:3px}.evalbar b.onw{color:#403d39}.evalbar b.onb{color:#fff}
+.badge{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;color:#fff;font-style:normal;font-size:10.5px;font-weight:900;line-height:1;margin-left:2px;vertical-align:middle;text-shadow:0 1px 1px rgba(0,0,0,.35)}
+.board .badge{position:absolute;top:0;right:0;width:5.6cqw;height:5.6cqw;font-size:3cqw;margin:0;z-index:2}
+.c-brilliant{background:#1baca6}.c-great{background:#5b8bb0}.c-best{background:#81b64c}.c-excellent{background:#96bc4b}.c-good{background:#77916a}.c-book{background:#a88865}.c-forced{background:#8b8987}.c-inaccuracy{background:#e8b339}.c-miss{background:#e8705f}.c-mistake{background:#e58f2a}.c-blunder{background:#ca3431}
+.verdict{min-height:26px;margin:6px 0}.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.progress .bar{background:var(--surface2);overflow:hidden;height:10px!important;margin:6px 0 2px}.progress .bar i{display:block;height:100%;background:var(--accent)}
+.summary table{width:100%;border-collapse:collapse;font-size:14px}.summary td,.summary th{padding:4px;text-align:center;overflow-wrap:anywhere}.summary td:first-child{text-align:left}.summary .acc td{font-size:19px;font-weight:900}
+</style>
+<link rel="stylesheet" href="duo.css">
+<link rel="stylesheet" href="trainer.css">
+<link rel="stylesheet" href="spiel.css">
+</head>
+<body>
+<header><a href="index.html" aria-label="Zur App"><img src="icon.svg" alt=""></a><b>Schach<small>Lernstudio</small></b></header>
+<main><div id="view"></div><p class="app-version"></p></main>
+<noscript><p style="padding:20px">Bitte JavaScript einschalten.</p></noscript>
+<script src="spiel.js"></script>
+<script src="profil.js"></script>
+<script src="version.js"></script>
+<script src="duo.js"></script>
+<script src="chess-core.js"></script>
+<script src="chess-engine.js"></script>
+<script src="schach.js"></script>
+</body>
+</html>

@@ -203,6 +203,7 @@ body:has(#settingsPanel:not(.hidden)) #settingsToggle{transform:rotate(60deg)}
 a.tile.train{grid-column:1/-1;text-decoration:none;color:inherit;display:block}
 </style>
 <link rel="stylesheet" href="duo.css">
+<link rel="stylesheet" href="spiel.css">
 </head>
 <body>
 <div class="fx-bg" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -228,6 +229,8 @@ a.tile.train{grid-column:1/-1;text-decoration:none;color:inherit;display:block}
 <section id="home" class="hidden">
   <div class="hero"><div><div class="eyebrow" id="heroCourse">Dein Lernbereich</div><h1>Hallo! Bereit zum Lernen?</h1><p id="heroStats">Trainiere Vokabeln, wiederhole schwierige Wörter und behalte deinen Fortschritt im Blick.</p></div><button type="button" class="btn light" id="switchCourse">Fach wechseln</button></div>
   <div class="grid">
+    <a class="tile train" href="pfad.html"><span class="symbol">🗺️</span><h2>Lernpfad</h2><p>Lektion für Lektion durchs Buch, mit Herzen, Kronen und Truhen.</p><span class="meta">Weiter lernen →</span></a>
+    <a class="tile train" href="schach.html"><span class="symbol">♟️</span><h2>Schach</h2><p>Spiele gegen Bots von Anfänger bis stark und sammle Elo.</p><span class="meta">Partie starten →</span></a>
     <a class="tile train" href="uebung.html"><span class="symbol">🏋️</span><h2>Trainingsraum</h2><p>Schreiben, Hören, Buchstaben-Salat und Grammatik-Übungen.</p><span class="meta">Neu · Jetzt trainieren →</span></a>
     <button type="button" class="tile" data-page="vocab"><span class="symbol">📚</span><h2>Vokabeltrainer</h2><p>Wähle Buchseiten aus und übe in vier Lernmodi.</p><span class="meta" id="homeVocabMeta">Vokabeln auswählen →</span></button>
     <button type="button" class="tile" data-page="grammar"><span class="symbol">🧠</span><h2>Grammatik</h2><p>G1–G37 mit Erklärung, Beispielen und einer kleinen Übung mit Lösungen.</p><span class="meta" id="homeGrammarMeta">Themen ansehen →</span></button>
@@ -278,6 +281,7 @@ a.tile.train{grid-column:1/-1;text-decoration:none;color:inherit;display:block}
   <div class="panel"><div class="eyebrow">Coming soon</div><h2>Hier entsteht dein Lernassistent.</h2><p>Es ist bewusst keine KI-Simulation eingebaut. Für diesen Bereich ist aktuell keine Funktion aktiviert.</p></div>
 </section>
 </main>
+<script src="spiel.js"></script>
 <script src="profil.js"></script>
 <script src="version.js"></script>
 <script src="duo.js"></script>

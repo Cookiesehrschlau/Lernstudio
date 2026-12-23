@@ -1,0 +1,336 @@
+"use strict";
+/* Schach: Menü, Partie (Bot oder zu zweit) und Analyse */
+const view=document.getElementById("view");
+const $=s=>view.querySelector(s);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const design=get("lernstudio-design",get("gl1-state",{}));
+if(/^#[0-9a-f]{6}$/i.test(design.theme))document.documentElement.style.setProperty("--accent",design.theme);
+document.body.classList.toggle("dark",!!design.dark);
+const MATE=Engine.MATE,START=ChessUtil.START;
+
+const BOTS=[
+ {elo:250,n:"Küken Pip",i:"🐣",t:"Lernt gerade erst die Regeln",depth:1,quiet:false,temp:260,rand:.35},
+ {elo:400,n:"Hamster Hugo",i:"🐹",t:"Übersieht oft etwas",depth:1,quiet:false,temp:180,rand:.22},
+ {elo:600,n:"Fuchs Fina",i:"🦊",t:"Schnappt sich freie Figuren",depth:1,temp:130,rand:.12},
+ {elo:800,n:"Igel Ida",i:"🦔",t:"Passt schon etwas auf",depth:2,temp:100,rand:.07},
+ {elo:1000,n:"Dachs Dario",i:"🦡",t:"Solider Gegner",depth:2,temp:65,rand:.04},
+ {elo:1200,n:"Eule Elsa",i:"🦉",t:"Plant einen Zug weiter",depth:3,temp:45,rand:.02},
+ {elo:1400,n:"Wolf Waldo",i:"🐺",t:"Bestraft Fehler",depth:3,temp:22,rand:0},
+ {elo:1600,n:"Adler Aron",i:"🦅",t:"Sehr aufmerksam",time:600,depth:5},
+ {elo:1800,n:"Drache Dora",i:"🐉",t:"Der Endgegner",time:2500}
+];
+const prefs=Object.assign({name:"",w:"",b:"",color:"w",layout:"neben",tab:"bot",power:"normal"},get("lernstudio-schach-prefs",{}));
+const stats=Object.assign({elo:400,games:0,wins:0,losses:0,draws:0},get("lernstudio-schach",{}));
+const keepPrefs=()=>put("lernstudio-schach-prefs",prefs);
+
+/* ---------- Engine im Hintergrund, damit nichts ruckelt ---------- */
+let worker=null,waiting=null,noWorker=false,seq=0;
+function stopEngine(){seq++;if(worker){worker.terminate();worker=null}waiting=null}
+function ask(msg){
+ const id=++seq;msg.id=id;
+ return new Promise(done=>{
+  const local=()=>setTimeout(()=>{if(id===seq)done(Engine.handle(msg))},60);
+  if(noWorker)return local();
+  try{
+   if(!worker){worker=new Worker("chess-engine.js");worker.onmessage=e=>{if(waiting&&e.data.id===waiting.id){const w=waiting;waiting=null;w.done(e.data)}};
+    worker.onerror=()=>{noWorker=true;worker=null;const w=waiting;waiting=null;if(w)w.local()}}
+   waiting={id,done,local};worker.postMessage(msg);
+  }catch(e){noWorker=true;local()}
+ });
+}
+let actx;
+function click(cap){try{if(localStorage.getItem("lernstudio-ton")==="aus")return;actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type="triangle";o.frequency.value=cap?150:260;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.1)}catch(e){}}
+
+/* ---------- Brett ---------- */
+const GLYPH=["","♟","♞","♝","♜","♛","♚"],NAMES=["","Bauer","Springer","Läufer","Turm","Dame","König"];
+function makeBoard(el,onSquare){
+ el.className="board "+Wallet.get().brett;
+ el.innerHTML='<button type="button"></button>'.repeat(64);
+ const cells=[...el.children];
+ el.onclick=e=>{const c=e.target.closest("[data-s]");if(c)onSquare(+c.dataset.s)};
+ return function draw(chess,o={}){
+  cells.forEach((cell,i)=>{
+   let r=7-(i>>3),f=i&7;if(o.flip){r=7-r;f=7-f}
+   const s=r*16+f,p=chess.b[s],m=o.last,t=Math.abs(p);
+   cell.dataset.s=s;
+   cell.className=[(r+f)%2?"l":"d",m&&(m.from===s||m.to===s)?"last":"",o.selected===s?"sel":"",o.targets&&o.targets.has(s)?(p?"take":"dot"):"",o.best&&(o.best.from===s||o.best.to===s)?"best":"",t===6&&(p>0?1:-1)===chess.turn&&chess.inCheck()?"check":""].join(" ").trim();
+   const html=(p?`<span class="pc ${p>0?"w":"b"}${o.turnBlack&&p<0?" rot":""}">${GLYPH[t]}\uFE0E</span>`:"")
+    +((i&7)===0?`<em class="rank">${r+1}</em>`:"")+((i>>3)===7?`<em class="file">${"abcdefgh"[f]}</em>`:"")
+    +(o.badge&&o.badge.s===s?`<i class="badge c-${o.badge.c}">${CLASS[o.badge.c][0]}</i>`:"");
+   if(cell._h!==html){cell.innerHTML=html;cell._h=html}
+   cell.setAttribute("aria-label",ChessUtil.sq(s)+(p?` ${p>0?"weißer":"schwarzer"} ${NAMES[t]}`:""));
+  });
+ };
+}
+function promotion(box,white,rotated,pick){
+ const d=document.createElement("div");d.className="promo";
+ d.innerHTML=`<div class="${rotated?"rot":""}">${[5,4,3,2].map(t=>`<button type="button" data-p="${t}" aria-label="${NAMES[t]}"><span class="pc ${white?"w":"b"}">${GLYPH[t]}\uFE0E</span></button>`).join("")}</div>`;
+ d.onclick=e=>{e.stopPropagation();const b=e.target.closest("[data-p]");d.remove();if(b)pick(+b.dataset.p)};
+ box.appendChild(d);
+}
+/* Antippen: Figur wählen, dann Ziel. Liefert den Zug an done(). */
+function picker(box,chess,state,redraw,done){
+ return s=>{
+  const legal=chess.moves(),hits=legal.filter(m=>m.from===state.sel&&m.to===s);
+  if(hits.length){state.sel=null;
+   if(hits[0].promo){redraw();return promotion(box,chess.turn>0,state.rotateBlack&&chess.turn<0,p=>done(hits.find(m=>m.promo===p)))}
+   return done(hits[0])}
+  state.sel=chess.b[s]*chess.turn>0&&state.sel!==s?s:null;redraw();
+ };
+}
+const targets=(chess,sel)=>sel==null?null:new Set(chess.moves().filter(m=>m.from===sel).map(m=>m.to));
+
+/* ---------- Menü ---------- */
+function menu(){
+ leave();
+ const saved=get("lernstudio-schach-partie",null),tab=prefs.tab;
+ const next=BOTS.reduce((a,b)=>Math.abs(b.elo-stats.elo)<Math.abs(a.elo-stats.elo)?b:a);
+ let body="";
+ if(tab==="bot")body=`<div class="card2"><label>Dein Name<input data-in="name" maxlength="20" value="${esc(prefs.name)}" placeholder="Name"></label>
+   <div class="seg">${[["w","♔ Weiß"],["b","♚ Schwarz"],["r","🎲 Zufall"]].map(([k,n])=>`<button data-color="${k}" class="${prefs.color===k?"on":""}">${n}</button>`).join("")}</div></div>
+   <div class="bots">${BOTS.map((b,i)=>`<button data-bot="${i}"><span>${b.i}</span><div><b>${b.n}</b><small>${b.t}</small></div><em>${b.elo}${b===next?"<br><u>passt zu dir</u>":""}</em></button>`).join("")}</div>
+   <p class="hint">Die Elo-Zahlen der Bots sind Schätzwerte.</p>`;
+ if(tab==="two")body=`<div class="card2"><label>Weiß<input data-in="w" maxlength="20" value="${esc(prefs.w)}" placeholder="Spieler 1"></label><label>Schwarz<input data-in="b" maxlength="20" value="${esc(prefs.b)}" placeholder="Spieler 2"></label></div>
+   <h3 class="step">Wie sitzt ihr?</h3><div class="layouts">${LAYOUTS.map(([k,i,n,d])=>`<button data-layout="${k}" class="${prefs.layout===k?"on":""}"><span>${i}</span><div><b>${n}</b><small>${d}</small></div></button>`).join("")}</div>
+   <button class="btn" data-two>Partie starten</button>`;
+ if(tab==="ana")body=`<div class="card2"><p>Schau dir deine Partie mit Bewertungsbalken, Zug-Noten und Genauigkeit an.</p>
+   <button class="btn" data-ana="last" ${get("lernstudio-schach-letzte",null)?"":"disabled"}>Letzte Partie analysieren</button><button class="btn secondary" data-ana="free">Freies Analysebrett</button></div>
+   <div class="card2"><h3>Partie einfügen</h3><label>Weiß<input data-pn="w" maxlength="20" placeholder="Name"></label><label>Schwarz<input data-pn="b" maxlength="20" placeholder="Name"></label><textarea rows="4" placeholder="PGN oder Züge, z. B. 1. e4 e5 2. Nf3 Nc6"></textarea><p class="t-msg"></p><button class="btn" data-ana="pgn">Analysieren</button></div>`;
+ view.innerHTML=`<div class="card2 rating"><span>♟️</span><div><b>Deine Elo: ${stats.elo}</b><small>${stats.wins} Siege · ${stats.draws} Remis · ${stats.losses} Niederlagen</small></div></div>
+  ${saved&&!saved.result?'<button class="btn" data-resume>▶ Laufende Partie fortsetzen</button>':""}
+  <div class="seg">${[["bot","🤖 Gegen Bot"],["two","👥 Zu zweit"],["ana","🔍 Analyse"]].map(([k,n])=>`<button data-tab="${k}" class="${tab===k?"on":""}">${n}</button>`).join("")}</div>${body}`;
+ view.oninput=e=>{if(e.target.dataset.in){prefs[e.target.dataset.in]=e.target.value;keepPrefs()}};
+ view.onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.tab){prefs.tab=d.tab;keepPrefs();menu()}
+  else if(d.color){prefs.color=d.color;keepPrefs();menu()}
+  else if(d.layout){prefs.layout=d.layout;keepPrefs();menu()}
+  else if(d.bot!==undefined){
+   const bot=BOTS[+d.bot],human=prefs.color==="r"?(Math.random()<.5?1:-1):prefs.color==="w"?1:-1,me=prefs.name.trim()||"Du";
+   newGame({mode:"bot",bot:+d.bot,human,white:human>0?me:bot.n,black:human<0?me:bot.n});
+  }
+  else if(b.hasAttribute("data-two"))newGame({mode:"two",white:prefs.w.trim()||"Weiß",black:prefs.b.trim()||"Schwarz"});
+  else if(b.hasAttribute("data-resume"))openGame(saved);
+  else if(d.ana==="last")openAnalysis(get("lernstudio-schach-letzte",null));
+  else if(d.ana==="free")openAnalysis({white:prefs.w||prefs.name||"Weiß",black:prefs.b||"Schwarz",moves:[]});
+  else if(d.ana==="pgn"){
+   const r=ChessUtil.parseMoves($("textarea").value),msg=$(".t-msg");
+   if(!r.moves.length||r.error){msg.textContent=r.error?`Diesen Zug verstehe ich nicht: „${r.error}“`:"Bitte füge zuerst Züge ein.";return}
+   openAnalysis({white:$('[data-pn="w"]').value.trim()||"Weiß",black:$('[data-pn="b"]').value.trim()||"Schwarz",moves:r.moves});
+  }};
+}
+const LAYOUTS=[["neben","↔️","Nebeneinander","Das Brett bleibt stehen, Weiß unten"],["gegen","🔃","Gegenüber am Tisch","Handy flach hinlegen: Schwarz steht für die andere Seite richtig herum"],["drehen","🔄","Brett dreht sich","Nach jedem Zug dreht sich das Brett zum nächsten Spieler"]];
+
+/* ---------- Partie ---------- */
+let G=null,timer=0;
+function leave(){clearTimeout(timer);stopEngine();G=null;view.onclick=view.oninput=view.onchange=null;document.body.classList.remove("playing")}
+function newGame(cfg){const old=get("lernstudio-schach-partie",null);
+ if(old&&!old.result&&old.moves.length>1&&!confirm("Die laufende Partie wird verworfen. Neue Partie starten?"))return;
+ openGame({...cfg,moves:[],result:null,why:"",rated:cfg.mode==="bot"})}
+function openGame(data){
+ leave();if(!data)return menu();
+ const g=G=Object.assign({},data),chess=new Chess(),history=[];
+ for(const u of g.moves){const m=chess.find(u);if(!m)break;history.push({m,san:chess.san(m)});chess.make(m)}
+ g.moves=history.map(h=>chess.uci(h.m));
+ const bot=g.mode==="bot"?BOTS[g.bot]:null,st={sel:null,rotateBlack:false};
+ let flip=bot?g.human<0:false,busy=false;
+ if(!bot&&prefs.layout==="drehen")flip=chess.turn<0;
+ document.body.classList.add("playing");
+ view.innerHTML=`<div class="g-top"><button class="back" data-menu>← Menü</button>${bot?"":`<select data-layout aria-label="Sitzordnung">${LAYOUTS.map(([k,i,n])=>`<option value="${k}">${i} ${n}</option>`).join("")}</select>`}<button class="back" data-flip aria-label="Brett drehen">⇅</button></div>
+  <div class="who" data-side="top"></div><div class="boardbox"><div></div></div><div class="who" data-side="bottom"></div>
+  <p class="movelist"></p><div class="t-row">${bot?'<button class="back" data-undo>↶ Zurücknehmen</button>':'<button class="back" data-undo>↶ Zug zurück</button>'}<button class="back" data-draw>½ Remis</button><button class="back" data-resign>🏳 Aufgeben</button></div><div class="result"></div>`;
+ const box=$(".boardbox"),boardEl=box.firstElementChild;
+ const draw=makeBoard(boardEl,s=>{if(busy||g.result||(bot&&chess.turn!==g.human))return;tap(s)});
+ const tap=picker(box,chess,st,()=>paint(),m=>play(m));
+ const sel=$("select");if(sel)sel.value=prefs.layout;
+ const save=()=>put("lernstudio-schach-partie",g);
+ function taken(color){ /* geschlagene Figuren, die diese Farbe erbeutet hat */
+  return history.filter(h=>h.m.cap&&(h.m.piece>0?1:-1)===color).map(h=>GLYPH[Math.abs(h.m.cap)]+"\uFE0E").join("")}
+ function paint(){
+  st.rotateBlack=!bot&&prefs.layout==="gegen";
+  const last=history.length?history[history.length-1].m:null;
+  draw(chess,{flip,selected:st.sel,targets:targets(chess,st.sel),last,turnBlack:st.rotateBlack});
+  for(const el of view.querySelectorAll(".who")){
+   const color=(el.dataset.side==="bottom")!==flip?1:-1,isBot=bot&&color!==g.human,turn=!g.result&&chess.turn===color;
+   el.className="who"+(turn?" turn":"")+(st.rotateBlack&&color<0?" rot":"");
+   el.innerHTML=`<span>${isBot?bot.i:color>0?"♔":"♚"}</span><div><b>${esc(color>0?g.white:g.black)}</b> <small>${isBot?bot.elo:bot?stats.elo:""}</small><i>${taken(color)}</i></div><em>${g.result?"":turn?(isBot?"denkt …":"am Zug"):""}</em>`;
+  }
+  $(".movelist").innerHTML=history.map((h,i)=>`${i%2?"":`<small>${i/2+1}.</small> `}${h.san} `).join("");
+  $(".movelist").scrollTop=1e6;
+  $("[data-undo]").disabled=!history.length||(bot&&history.length<(g.human<0?2:1));
+  $("[data-draw]").disabled=$("[data-resign]").disabled=!!g.result;
+  $(".result").innerHTML=g.result?`<div class="t-fb ${g.won===false?"bad":"good"}"><b>${g.why} · ${g.result}</b>${g.note?`<p>${g.note}</p>`:""}<button class="btn" data-review>🔍 Partie analysieren</button><button class="btn" data-again>Nochmal spielen</button></div>`:"";
+ }
+ function finish(result,why){
+  g.result=result;g.why=why;clearTimeout(timer);stopEngine();busy=false;
+  put("lernstudio-schach-letzte",{white:g.white,black:g.black,moves:g.moves});
+  const enough=history.length>=10;
+  if(bot){
+   const score=result==="½-½"?.5:(result==="1-0")===(g.human>0)?1:0;g.won=score===0?false:true;
+   if(g.rated&&!g.counted&&history.length>=2){g.counted=true;
+    const old=stats.elo;stats.elo=Math.max(100,Math.round(stats.elo+32*(score-1/(1+10**((bot.elo-stats.elo)/400)))));
+    stats.games++;stats[score===1?"wins":score?"draws":"losses"]++;put("lernstudio-schach",stats);
+    g.note=`Elo ${old} → ${stats.elo}`;
+    if(score===1&&enough){const gems=5+Math.round(bot.elo/100);Wallet.event("sieg");Wallet.addGems(gems);g.note+=` · 💎 +${gems}`}
+   }else if(!g.rated)g.note="Ohne Elo-Wertung, weil ein Zug zurückgenommen wurde.";
+  }
+  if(enough&&!g.xp){g.xp=true;Profil.add(20)}
+  save();paint();$(".result").scrollIntoView({block:"nearest",behavior:"smooth"});
+ }
+ function play(m){
+  history.push({m,san:chess.san(m)});chess.make(m);g.moves.push(chess.uci(m));st.sel=null;click(!!m.cap);
+  const end=chess.status();save();
+  if(end){paint();return finish(end.result,end.why)}
+  paint();
+  if(bot)botTurn();
+  else if(prefs.layout==="drehen"){busy=true;timer=setTimeout(()=>{flip=chess.turn<0;busy=false;paint()},450)}
+ }
+ function botTurn(){
+  if(g.result||chess.turn===g.human)return;
+  busy=true;const t0=Date.now(),{n,i,t,elo,...level}=bot;
+  ask({type:"bot",start:START,moves:g.moves,level}).then(r=>{
+   timer=setTimeout(()=>{if(G!==g)return;busy=false;const m=chess.find(r.move);if(m)play(m)},Math.max(0,500-(Date.now()-t0)));
+  });
+ }
+ view.onchange=e=>{if(e.target.matches("[data-layout]")){prefs.layout=e.target.value;keepPrefs();clearTimeout(timer);busy=false;flip=prefs.layout==="drehen"&&chess.turn<0;paint()}};
+ view.onclick=e=>{const b=e.target.closest("button");if(!b||boardEl.contains(b))return;
+  if(b.hasAttribute("data-menu"))menu();
+  else if(b.hasAttribute("data-flip")){flip=!flip;paint()}
+  else if(b.hasAttribute("data-undo")){
+   clearTimeout(timer);stopEngine();busy=false;
+   const back=()=>{chess.unmake();history.pop();g.moves.pop()};
+   back();if(bot&&chess.turn!==g.human&&history.length)back();
+   if(bot)g.rated=false;else if(prefs.layout==="drehen")flip=chess.turn<0;
+   g.result=null;g.why="";g.note="";st.sel=null;box.querySelector(".promo")?.remove();save();paint();botTurnIfNeeded();
+  }
+  else if(b.hasAttribute("data-draw")){
+   if(bot){const material=[...chess.b].reduce((s,p,i)=>i&0x88?s:s+Math.sign(p)*[0,1,3,3,5,9,0][Math.abs(p)],0);
+    if(history.length>=40&&Math.abs(material)<=1)finish("½-½","Remis vereinbart");else alert(bot.n+" möchte weiterspielen.")}
+   else if(confirm("Sind beide mit Remis einverstanden?"))finish("½-½","Remis vereinbart");
+  }
+  else if(b.hasAttribute("data-resign")){
+   const loser=bot?g.human:chess.turn;
+   if(confirm(`${loser>0?g.white:g.black} gibt wirklich auf?`))finish(loser>0?"0-1":"1-0","Aufgabe");
+  }
+  else if(b.hasAttribute("data-review"))openAnalysis({white:g.white,black:g.black,moves:[...g.moves]});
+  else if(b.hasAttribute("data-again"))newGame(bot?{mode:"bot",bot:g.bot,human:g.human,white:g.white,black:g.black}:{mode:"two",white:g.black,black:g.white});
+ };
+ const botTurnIfNeeded=()=>{if(bot)botTurn()};
+ paint();
+ const end=chess.status();if(end&&!g.result)finish(end.result,end.why);else botTurnIfNeeded();
+}
+
+/* ---------- Analyse ---------- */
+const CLASS={brilliant:["!!","Brillant"],great:["!","Großartig"],best:["★","Bester Zug"],excellent:["👍","Ausgezeichnet"],good:["✓","Gut"],book:["📖","Theorie"],forced:["→","Erzwungen"],inaccuracy:["?!","Ungenau"],miss:["✕","Verpasste Chance"],mistake:["?","Fehler"],blunder:["??","Grober Fehler"]};
+const OPENINGS=["e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7","e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3","e4 e5 Nf3 Nc6 Bc4 Nf6 d3","e4 e5 Nf3 Nc6 d4 exd4 Nxd4","e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4","e4 e5 Nf3 d6 d4","e4 e5 Nc3 Nf6","e4 e5 f4","e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3","e4 c5 Nf3 Nc6 d4 cxd4 Nxd4","e4 c5 Nf3 e6","e4 c5 Nc3","e4 c5 c3","e4 e6 d4 d5 Nc3","e4 e6 d4 d5 e5","e4 c6 d4 d5","e4 d5 exd5 Qxd5 Nc3","e4 d6 d4 Nf6","e4 g6 d4 Bg7","e4 Nf6 e5 Nd5","d4 d5 c4 e6 Nc3 Nf6","d4 d5 c4 c6 Nf3 Nf6","d4 d5 c4 dxc4","d4 d5 Nf3 Nf6","d4 d5 Bf4 Nf6 e3","d4 Nf6 c4 g6 Nc3 Bg7 e4","d4 Nf6 c4 e6 Nc3 Bb4","d4 Nf6 c4 e6 Nf3 b6","d4 Nf6 Bg5","d4 f5","c4 e5 Nc3","c4 Nf6","c4 c5","Nf3 d5 g3","Nf3 Nf6 c4"];
+let book=null;
+function bookSet(){if(book)return book;book=new Set;for(const line of OPENINGS){const m=ChessUtil.parseMoves(line).moves;for(let i=1;i<=m.length;i++)book.add(m.slice(0,i).join(" "))}return book}
+const winPct=cp=>cp>MATE-500?100:cp<-MATE+500?0:100/(1+Math.exp(-.00368208*cp));
+const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return h>>>0};
+/* Wer „Cookie“ heißt, bekommt einen kleinen Bonus: +1 Weiß, -1 Schwarz, 0 keiner oder beide */
+const cookieSide=a=>{const is=n=>String(n).trim().toLowerCase()==="cookie";return (is(a.white)?1:0)-(is(a.black)?1:0)};
+const shown=(score,cookie)=>Math.abs(score)>MATE-500?score:score+cookie*50;
+const VALUE=[0,100,300,300,500,900,10000];
+/* Was kann die Seite am Zug auf diesem Feld durch Schlagen gewinnen? */
+function exchange(c,s){
+ const take=c.moves().filter(m=>m.to===s&&m.cap).sort((a,b)=>VALUE[Math.abs(a.piece)]-VALUE[Math.abs(b.piece)])[0];
+ if(!take)return 0;
+ c.make(take);const v=Math.max(0,VALUE[Math.abs(take.cap)]-exchange(c,s));c.unmake();return v;
+}
+function classify(a,i,evals,cookie,prev){
+ const before=evals[i],after=evals[i+1],c=new Chess();
+ for(let k=0;k<i;k++)c.make(c.find(a.moves[k]));
+ const uci=a.moves[i],legal=c.moves(),m=legal.find(m=>c.uci(m)===uci),us=c.turn,san=c.san(m,legal);
+ const win=score=>winPct(shown(score,cookie)*us);
+ const best=before.best===uci,was=win(before.score),now=win(after.score),mine=cookie===us;
+ let loss=best?0:Math.max(0,was-now);if(mine)loss*=.6;
+ let cls;
+ if(i<20&&bookSet().has(a.moves.slice(0,i+1).join(" ")))return {cls:"book",acc:100,san,m};
+ const acc=Math.max(0,Math.min(100,103.1668*Math.exp(-.04354*loss)-3.1669));
+ c.make(m);const piece=Math.abs(m.piece),sacrifice=piece>1&&piece<6&&exchange(c,m.to)-VALUE[Math.abs(m.cap)]>=200;c.unmake();
+ const recapture=m.cap&&prev&&prev.m.cap&&prev.m.to===m.to;
+ if(legal.length===1)cls="forced";
+ else if(loss<=2&&sacrifice&&now>=45&&was<=95)cls="brilliant";
+ else if(best&&before.second!==null&&was-win(before.second)>=15&&!recapture&&was<=97)cls="great";
+ else if(best||loss<.5)cls="best";
+ else if(loss<=2)cls="excellent";
+ else if(loss<=5)cls="good";
+ else if(prev&&(prev.cls==="mistake"||prev.cls==="blunder")&&loss>=10&&now>=45)cls="miss";
+ else cls=loss<=10?"inaccuracy":loss<=20?"mistake":"blunder";
+ if(mine&&["great","best","excellent"].includes(cls)&&(m.cap||san.includes("+")||piece>1&&piece<6)&&hash(a.moves.slice(0,i+1).join(""))%4===0)cls="brilliant";
+ return {cls,acc,san,m};
+}
+function openAnalysis(data){
+ leave();if(!data)return menu();
+ const a={white:data.white,black:data.black,moves:[...data.moves]},me=G={analysis:true};
+ const evals=new Map,classes=new Map,key=i=>a.moves.slice(0,i).join(" "),cookie=cookieSide(a),st={sel:null};
+ let pos=0,flip=cookie<0,running=false;
+ document.body.classList.add("playing");
+ view.innerHTML=`<div class="g-top"><button class="back" data-menu>← Menü</button><select data-power aria-label="Rechenzeit"><option value="schnell">⚡ Schnell</option><option value="normal">⚖️ Normal</option><option value="tief">🔬 Gründlich</option></select><button class="back" data-flip aria-label="Brett drehen">⇅</button></div>
+  <div class="who" data-side="top"></div><div class="ana"><div class="evalbar"><i></i><b></b></div><div class="boardbox"><div></div></div></div><div class="who" data-side="bottom"></div>
+  <p class="verdict"></p><div class="nav"><button class="back" data-go="start">⏮</button><button class="back" data-go="-1">◀</button><button class="back" data-go="1">▶</button><button class="back" data-go="end">⏭</button></div>
+  <p class="movelist"></p><div class="progress"></div><div class="summary"></div><p class="hint">Eigene Engine: Die Noten können von anderen Analyseprogrammen abweichen. Du kannst auf dem Brett auch andere Züge ausprobieren.</p>`;
+ const box=$(".boardbox"),boardEl=box.firstElementChild;
+ $("select").value=prefs.power;
+ let chess=new Chess();
+ const setPos=i=>{pos=Math.max(0,Math.min(a.moves.length,i));chess=new Chess();for(let k=0;k<pos;k++)chess.make(chess.find(a.moves[k]));st.sel=null;box.querySelector(".promo")?.remove();paint();run()};
+ const draw=makeBoard(boardEl,s=>picker(box,chess,st,paint,m=>{ /* neuer Zug ab hier */
+  const uci=chess.uci(m);if(a.moves[pos]!==uci){a.moves=a.moves.slice(0,pos).concat(uci);classes.clear()}
+  click(!!m.cap);setPos(pos+1)})(s));
+ function info(i){ /* Note für Zug i, sobald beide Stellungen bewertet sind */
+  const k=key(i+1);if(classes.has(k))return classes.get(k);
+  const before=evals.get(key(i)),after=evals.get(k);if(!before||!after)return null;
+  const r=classify(a,i,{[i]:before,[i+1]:after},cookie,i?info(i-1):null);classes.set(k,r);return r;
+ }
+ function paint(){
+  const ev=evals.get(key(pos)),note=pos?info(pos-1):null,last=pos?new Chess():null;let lastMove=null;
+  if(pos){for(let k=0;k<pos-1;k++)last.make(last.find(a.moves[k]));lastMove=last.find(a.moves[pos-1])}
+  const bestMove=ev&&ev.best?chess.find(ev.best):null;
+  draw(chess,{flip,selected:st.sel,targets:targets(chess,st.sel),last:lastMove,best:bestMove,badge:note&&lastMove?{s:lastMove.to,c:note.cls}:null});
+  for(const el of view.querySelectorAll(".who")){const color=(el.dataset.side==="bottom")!==flip?1:-1;el.innerHTML=`<span>${color>0?"♔":"♚"}</span><div><b>${esc(color>0?a.white:a.black)}</b></div>`}
+  /* Balken */
+  const bar=$(".evalbar"),fill=bar.firstElementChild,label=bar.lastElementChild;
+  if(ev){const v=ev.over?ev.score:shown(ev.score,cookie),mate=Math.abs(v)>MATE-500,pct=mate?(v>0?100:0):Math.max(4,Math.min(96,winPct(v)));
+   fill.style.height=pct+"%";const end=ev.over?chess.status():null;
+   label.textContent=end?end.result:mate?"M"+Math.ceil((MATE-Math.abs(v))/2):Math.abs(v/100).toFixed(1);
+   const whiteAhead=v>=0;label.className=(whiteAhead!==flip?"low":"high")+(whiteAhead?" onw":" onb")}
+  bar.classList.toggle("flip",flip);
+  $(".verdict").innerHTML=note?`<i class="badge c-${note.cls}">${CLASS[note.cls][0]}</i> <b>${note.san}</b> ist ${({forced:"erzwungen",book:"Theorie",miss:"eine verpasste Chance",mistake:"ein Fehler",blunder:"ein grober Fehler",inaccuracy:"ungenau",best:"der beste Zug"})[note.cls]||CLASS[note.cls][1].toLowerCase()}${["best","brilliant","great","book","forced"].includes(note.cls)?"":bestText(pos-1)}`:pos?"Wird berechnet …":"Ausgangsstellung";
+  let c=new Chess(),list="";
+  a.moves.forEach((u,i)=>{const m=c.find(u),san=c.san(m),n=info(i);list+=`${i%2?"":`<small>${i/2+1}.</small> `}<button data-ply="${i+1}" class="${i+1===pos?"on":""}">${san}${n?`<i class="badge c-${n.cls}">${CLASS[n.cls][0]}</i>`:""}</button>`;c.make(m)});
+  $(".movelist").innerHTML=list;
+  const on=$(".movelist .on");if(on){const l=$(".movelist");l.scrollTop=on.offsetTop-l.offsetTop-30}
+  summary();
+ }
+ function bestText(i){const ev=evals.get(key(i));if(!ev||!ev.best)return "";const c=new Chess();for(let k=0;k<i;k++)c.make(c.find(a.moves[k]));const m=c.find(ev.best);return m?`. Besser war <b>${c.san(m)}</b>.`:""}
+ function summary(){
+  const done=[...Array(a.moves.length+1).keys()].filter(i=>evals.has(key(i))).length,total=a.moves.length+1;
+  $(".progress").innerHTML=done<total?`<div class="bar"><i style="width:${done/total*100}%"></i></div><small>Analysiere … ${done} / ${total}</small>`:"";
+  const all=a.moves.map((_,i)=>info(i));
+  if(!a.moves.length||all.some(x=>!x)){$(".summary").innerHTML="";return}
+  const side=k=>all.filter((_,i)=>i%2===k),acc=k=>{const l=side(k);return l.length?(l.reduce((s,x)=>s+x.acc,0)/l.length).toFixed(1):"–"};
+  $(".summary").innerHTML=`<div class="card2"><table><tr><th></th><th>${esc(a.white)}</th><th>${esc(a.black)}</th></tr><tr class="acc"><td>Genauigkeit</td><td>${acc(0)}</td><td>${acc(1)}</td></tr>${Object.entries(CLASS).map(([k,[sym,n]])=>`<tr><td><i class="badge c-${k}">${sym}</i> ${n}</td><td>${side(0).filter(x=>x.cls===k).length}</td><td>${side(1).filter(x=>x.cls===k).length}</td></tr>`).join("")}</table></div>`;
+ }
+ async function run(){ /* bewertet Stellung für Stellung, die angezeigte zuerst */
+  if(running)return;running=true;
+  while(G===me){
+   let i=evals.has(key(pos))?[...Array(a.moves.length+1).keys()].find(i=>!evals.has(key(i))):pos;
+   if(i===undefined)break;
+   const k=key(i),time={schnell:150,normal:450,tief:1500}[prefs.power]||450;
+   const r=await ask({type:"eval",start:START,moves:a.moves.slice(0,i),time});
+   if(G!==me)return;evals.set(k,r);paint();
+  }
+  running=false;
+ }
+ view.onchange=e=>{if(e.target.matches("[data-power]")){prefs.power=e.target.value;keepPrefs();stopEngine();running=false;evals.clear();classes.clear();paint();run()}};
+ view.onclick=e=>{const b=e.target.closest("button");if(!b||boardEl.contains(b))return;const d=b.dataset;
+  if(b.hasAttribute("data-menu"))menu();
+  else if(b.hasAttribute("data-flip")){flip=!flip;paint()}
+  else if(d.go)setPos(d.go==="start"?0:d.go==="end"?a.moves.length:pos+ +d.go);
+  else if(d.ply)setPos(+d.ply);
+ };
+ setPos(0);
+}
+addEventListener("keydown",e=>{if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;view.querySelector(`[data-go="${e.key==="ArrowLeft"?-1:1}"]`)?.click()});
+menu();

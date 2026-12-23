@@ -3,18 +3,20 @@
 (function(){
 const KEY="lernstudio-profil";
 const day=(d=new Date())=>d.toLocaleDateString("sv-SE");
-const yesterday=()=>{const y=new Date();y.setDate(y.getDate()-1);return day(y)};
 function read(){let p;try{p=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  if(!p){p={xp:0,streak:0,last:""};try{p.xp=+JSON.parse(localStorage.getItem("lernstudio-mathe-xp"))||0}catch(e){}}
  return {xp:+p.xp||0,streak:+p.streak||0,last:p.last||"",todayXp:+p.todayXp||0}}
 let me=read(),memory=false;
 const sync=()=>{if(!memory)me=read()};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(me))}catch(e){memory=true}}
-const streak=()=>me.last===day()||me.last===yesterday()?me.streak:0;
+/* verpasste Tage seit dem letzten Lernen; Serien-Schutz aus dem Shop überbrückt sie */
+const missed=()=>me.last?Math.max(0,Math.round((new Date(day())-new Date(me.last))/864e5)-1):99;
+const shields=()=>window.Wallet?Wallet.get().freeze:0;
+const streak=()=>missed()<=shields()?me.streak:0;
 
 let btn;
 function badge(){if(btn)btn.textContent=`🏆 🔥${streak()}`}
-function add(n){if(!(n>0))return;sync();if(me.last!==day()){me.streak=me.last===yesterday()?me.streak+1:1;me.last=day();me.todayXp=0}me.xp+=n;me.todayXp+=n;save();badge();document.dispatchEvent(new CustomEvent("xp",{detail:n}))}
+function add(n){if(!(n>0))return;sync();if(me.last!==day()){const gap=missed(),saved=gap<=shields();if(gap&&saved&&window.Wallet)Wallet.change(s=>{s.freeze-=gap});me.streak=saved?me.streak+1:1;me.last=day();me.todayXp=0}me.xp+=n;me.todayXp+=n;save();badge();document.dispatchEvent(new CustomEvent("xp",{detail:n}))}
 
 const css=document.createElement("style");
 css.textContent=`.pf-btn{height:42px;border-radius:13px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:800;padding:0 11px;white-space:nowrap;cursor:pointer}

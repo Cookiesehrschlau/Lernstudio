@@ -1,0 +1,48 @@
+"use strict";
+/* Juwelen, Herzen, Serien-Schutz, Tagesaufgaben und die Leiste unten. Vor profil.js laden. */
+(function(){
+const KEY="lernstudio-spiel",MAX=5,REGEN=30*60*1000;
+const day=(d=new Date())=>d.toLocaleDateString("sv-SE");
+const js=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const blank=()=>({gems:20,hearts:MAX,heartAt:0,freeze:0,day:"",counts:{},claimed:[],chest:"",abfragen:{},owned:["brett-gruen"],brett:"brett-gruen"});
+let mem=null;
+function read(){const s=Object.assign(blank(),js(KEY)||mem||{});
+ if(s.day!==day()){s.day=day();s.counts={};s.claimed=[]}
+ if(s.hearts<MAX){const n=Math.floor((Date.now()-s.heartAt)/REGEN);if(n>0){s.hearts=Math.min(MAX,s.hearts+n);s.heartAt+=n*REGEN}}
+ return s}
+function write(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){mem=s}paint()}
+const change=f=>{const s=read(),r=f(s);write(s);return r};
+function toast(text){const d=document.createElement("div");d.className="toast";d.textContent=text;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+const W={MAX,day,get:read,change,toast,
+ addGems(n){if(n>0){change(s=>{s.gems+=n});toast(`+${n} 💎`)}},
+ spend(n){return change(s=>{if(s.gems<n)return false;s.gems-=n;return true})},
+ hearts:()=>read().hearts,
+ loseHeart(){return change(s=>{if(s.hearts===MAX)s.heartAt=Date.now();s.hearts=Math.max(0,s.hearts-1);return s.hearts})},
+ gainHeart(n=1){change(s=>{s.hearts=Math.min(MAX,s.hearts+n)})},
+ event(k){change(s=>{s.counts[k]=(s.counts[k]||0)+1})},
+ quests(){const s=read(),c=s.counts,xp=window.Profil?Profil.get().today:0,mathe=(js("lernstudio-mathe-test")||{}).date===day();
+  const extra=new Date().getDate()%2?{id:"sieg",t:"Gewinne eine Schachpartie",v:c.sieg||0,z:1,g:20,link:"schach.html"}:{id:"perfekt",t:"Schaffe eine Runde ohne Fehler",v:c.perfekt||0,z:1,g:20,link:"pfad.html"};
+  return [{id:"xp",t:"Sammle 50 XP",v:xp,z:50,g:10,link:"pfad.html"},
+   {id:"runden",t:"Beende 2 Lektionen oder Übungsrunden",v:(c.lesson||0)+(c.training||0),z:2,g:15,link:"pfad.html"},
+   {id:"abfrage",t:"Mache die Tagesabfrage",v:(c.abfrage||0)+(mathe?1:0),z:1,g:15,link:"pfad.html#abfrage"},extra]
+   .map(q=>({...q,v:Math.min(q.v,q.z),done:q.v>=q.z,claimed:s.claimed.includes(q.id)}))},
+ claim(id){const q=W.quests().find(q=>q.id===id);if(!q||!q.done||q.claimed)return;change(s=>{s.claimed.push(id)});W.addGems(q.g)},
+ openChest(){if(read().chest===day())return 0;const n=5+Math.floor(Math.random()*16);change(s=>{s.chest=day()});W.addGems(n);return n}
+};
+window.Wallet=W;
+
+const here=location.pathname.split("/").pop()||"index.html";
+const items=[["index.html","🏠","Start"],["pfad.html","🗺️","Pfad"],["pfad.html#abfrage","📅","Abfrage"],["uebung.html","🏋️","Training"],["schach.html","♟️","Schach"],["pfad.html#shop","💎","Shop"]];
+const bar=document.createElement("nav");bar.className="botnav";
+const hud=document.createElement("a");hud.className="hudbar";hud.href="pfad.html#shop";
+function paint(){
+ const s=read(),streak=window.Profil?Profil.get().streak:0;
+ hud.innerHTML=`<span>🔥 ${streak}</span><span>💎 ${s.gems}</span><span>❤️ ${s.hearts}</span><span>${s.freeze?"🧊 "+s.freeze:""}</span>`;
+ const open=W.quests().filter(q=>q.done&&!q.claimed).length+(s.chest!==day()?1:0),cur=here+location.hash;
+ bar.innerHTML=items.map(([h,i,n])=>{const on=h===cur||(h===here&&!items.some(x=>x[0]===cur));return `<a href="${h}" class="${on?"on":""}"><span>${i}${n==="Shop"&&open?'<i class="dot"></i>':""}</span>${n}</a>`}).join("");
+}
+function mount(){const head=document.querySelector("header");if(head)head.after(hud);document.body.appendChild(bar);paint()}
+document.readyState==="loading"?addEventListener("DOMContentLoaded",mount):mount();
+addEventListener("hashchange",paint);addEventListener("pageshow",paint);
+document.addEventListener("xp",paint);
+})();
