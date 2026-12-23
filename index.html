@@ -296,6 +296,7 @@ const SUBJECTS=[
  {id:"en",name:"Englisch",emoji:"💬",classes:[
   {id:"en5",name:"Klasse 5",book:"Green Line 1",vocab:"vocab.json",grammar:"grammar.json",stateKey:"gl1-state"},
   {id:"en6",name:"Klasse 6",book:"Green Line 2",soon:true}]},
+ {id:"schach",name:"Schach",emoji:"♟️",page:"schach.html",info:"Bots, zu zweit, Analyse"},
  {id:"de",name:"Deutsch",emoji:"📖",soon:true},
  {id:"ma",name:"Mathe",emoji:"🧮",classes:[
   {id:"ma5",name:"Klasse 5",book:"Lambacher Schweizer 5",page:"mathe.html"},
@@ -317,8 +318,8 @@ function chooseCourse(){
    box.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>finish(s,s.classes.find(c=>c.id===b.dataset.c)));
   };
   function showSubjects(){
-   box.innerHTML=`<h2 class="step-title"><span class="step-n">1</span>Fach wählen</h2><div class="pick-grid">${SUBJECTS.map(s=>`<button type="button" class="pick" data-s="${s.id}" ${s.soon?"disabled":""}><span class="pick-emoji">${s.emoji}</span><b>${e(s.name)}</b>${s.soon?'<span class="soon">Bald</span>':`<small>${s.classes.filter(c=>!c.soon).length} Klasse verfügbar</small>`}</button>`).join("")}</div>`;
-   box.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const s=SUBJECTS.find(x=>x.id===b.dataset.s);const open=(s.classes||[]).filter(c=>!c.soon);if(open.length===1&&(s.classes||[]).length===1)finish(s,open[0]);else showClasses(s);});
+   box.innerHTML=`<h2 class="step-title"><span class="step-n">1</span>Fach wählen</h2><div class="pick-grid">${SUBJECTS.map(s=>`<button type="button" class="pick" data-s="${s.id}" ${s.soon?"disabled":""}><span class="pick-emoji">${s.emoji}</span><b>${e(s.name)}</b>${s.soon?'<span class="soon">Bald</span>':`<small>${s.page?s.info:`${s.classes.filter(c=>!c.soon).length} Klasse verfügbar`}</small>`}</button>`).join("")}</div>`;
+   box.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const s=SUBJECTS.find(x=>x.id===b.dataset.s);if(s.page){location.href=s.page;return;}const open=(s.classes||[]).filter(c=>!c.soon);if(open.length===1&&(s.classes||[]).length===1)finish(s,open[0]);else showClasses(s);});
   }
   showSubjects();
  });
