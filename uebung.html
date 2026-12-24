@@ -19,24 +19,25 @@ header img{width:38px;height:38px}header b{line-height:1.2}header small{display:
 main{max-width:620px;margin:0 auto;padding:16px 14px 40px}
 .back,.btn{padding:11px 16px}.btn{width:100%;background:var(--accent);color:#fff}
 </style>
-<link rel="stylesheet" href="duo.css?v=2.9">
-<link rel="stylesheet" href="trainer.css?v=2.9">
-<link rel="stylesheet" href="spiel.css?v=2.9">
-<link rel="stylesheet" href="figuren.css?v=2.9">
-<link rel="stylesheet" href="app.css?v=2.9">
-<link rel="stylesheet" href="symbole.css?v=2.9">
+<link rel="stylesheet" href="duo.css?v=3.0">
+<link rel="stylesheet" href="trainer.css?v=3.0">
+<link rel="stylesheet" href="spiel.css?v=3.0">
+<link rel="stylesheet" href="figuren.css?v=3.0">
+<link rel="stylesheet" href="app.css?v=3.0">
+<link rel="stylesheet" href="symbole.css?v=3.0">
 </head>
 <body>
 <header><img src="icon.svg" alt=""><b>Trainingsraum<small>Englisch · Klasse 5</small></b></header>
 <main><div id="view"><p>Lädt …</p></div><p class="app-version"></p></main>
-<script src="icons.js?v=2.9"></script>
-<script src="spiel.js?v=2.9"></script>
-<script src="profil.js?v=2.9"></script>
-<script src="version.js?v=2.9"></script>
-<script src="duo.js?v=2.9"></script>
-<script src="trainer.js?v=2.9"></script>
-<script src="grammatik-uebungen.js?v=2.9"></script>
-<script src="vokabeln.js?v=2.9"></script>
+<script src="icons.js?v=3.0"></script>
+<script src="spiel.js?v=3.0"></script>
+<script src="profil.js?v=3.0"></script>
+<script src="version.js?v=3.0"></script>
+<script src="duo.js?v=3.0"></script>
+<script src="ton.js?v=3.0"></script>
+<script src="trainer.js?v=3.0"></script>
+<script src="grammatik-uebungen.js?v=3.0"></script>
+<script src="vokabeln.js?v=3.0"></script>
 <script>
 "use strict";
 const view=document.getElementById("view"),{mix}=Trainer;
@@ -89,14 +90,14 @@ function start(){
  const vok=set.fach==="vok",tasks=vok?vocabTasks():grammarTasks();
  if(!tasks.length){set.schwer=false;return menu("Wähle zuerst mindestens ein Thema aus.")}
  view.onchange=null;
- Trainer.run({host:view,title:vok?(set.schwer?"Schwierige Wörter":`Vokabeln Seite ${set.von.slice(1)}–${set.bis.slice(1)}`):"Grammatik",tasks,mode:set.art,extra:vok?["puzzle","hoeren"]:[],onAnswer:record,onEnd:()=>{Wallet.event("training");Wallet.gainHeart();return "<p>❤ +1 Herz fürs Üben</p>"},onExit:()=>{view.onclick=null;menu()},onAgain:start});
+ Trainer.run({host:view,title:vok?(set.schwer?"Schwierige Wörter":`Vokabeln Seite ${set.von.slice(1)}–${set.bis.slice(1)}`):"Grammatik",tasks,mode:set.art,extra:vok?["puzzle","hoeren"]:[],onAnswer:record,onEnd:()=>{Wallet.event("training")},onExit:()=>{view.onclick=null;menu()},onAgain:start});
 }
 fetch("vocab.json").then(r=>r.json()).then(data=>{VOCAB=data.filter(v=>v.de&&v.en);PAGES=[...new Set(VOCAB.map(v=>v.unitId))];
  if(!PAGES.includes(set.von))set.von=PAGES[0];if(!PAGES.includes(set.bis))set.bis=PAGES[Math.min(3,PAGES.length-1)];set.schwer=set.schwer&&!!hard().length;menu()})
  .catch(()=>{view.innerHTML='<p>Die Vokabeln konnten nicht geladen werden. Bitte lade die Seite neu.</p><a class="back" href="index.html">← Zur App</a>'});
 </script>
-<script src="figuren.js?v=2.9"></script>
-<script src="feste.js?v=2.9"></script>
-<script src="einstellungen.js?v=2.9"></script>
+<script src="figuren.js?v=3.0"></script>
+<script src="feste.js?v=3.0"></script>
+<script src="einstellungen.js?v=3.0"></script>
 </body>
 </html>

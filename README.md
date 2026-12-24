@@ -11,7 +11,7 @@ Lern-App für Schulfächer. Aktuell: **Englisch und Mathe, Klasse 5**. Weitere F
 ## Funktionen
 - Schach-Analyse mit Stockfish 10 (GPL-3, `stockfish-LIZENZ.txt`, Quelle: https://github.com/nmrugg/stockfish.js, Version v10.0.0), Premoves
 - Partien eines Chess.com-Spielers laden (öffentliche Schnittstelle) und analysieren
-- Lernpfad mit Lektionen nach Buchseiten, Herzen, Kronen, Juwelen, Tagesaufgaben, Truhe und Shop
+- Lernpfad mit Lektionen nach Buchseiten, Kronen, Juwelen, Tagesaufgaben, Truhe und Shop
 - Tagesabfrage für Englisch und Mathe
 - Schach: Bots mit Elo, zu zweit an einem Gerät, Analyse mit Bewertungsbalken und Zug-Noten
 - Trainingsraum: Auswählen, Schreiben, Buchstaben-Salat, Hören, „Stimmt das?“, Grammatik-Übungen und freies Mathe-Training

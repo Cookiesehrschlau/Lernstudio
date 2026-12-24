@@ -30,7 +30,7 @@ function startLesson(u,i){
  const unit=UNITS[u],words=unit.lessons[i],exam=i==="test",set=exam?mix(unit.words).slice(0,12):words;
  const tasks=exam?[pairs(set),...set.map((v,k)=>wordTask(v,k%3===0?"rueck":k%3===1?hardMode(v):"tippen"))]:lessonTasks(set);
  view.onclick=null;
- Trainer.run({host:view,title:`Seite ${unit.page} · ${exam?"Kronen-Prüfung":"Lektion "+(i+1)}`,tasks,mode:"wahl",hearts:true,
+ Trainer.run({host:view,title:`Seite ${unit.page} · ${exam?"Kronen-Prüfung":"Lektion "+(i+1)}`,tasks,mode:"wahl",
   onAnswer:(t,ok)=>record(t,ok),
   onEnd:r=>{
    if(exam&&r.pct<80)return "<p>Für die Krone brauchst du 80 %. Versuch es nochmal!</p>";
@@ -87,7 +87,7 @@ function renderAbfrage(){
  view.onclick=e=>{if(e.target.closest("[data-go]"))startAbfrage()};
 }
 /* ---------- Belohnungen und Shop ---------- */
-const SHOP=[["herzen","❤","Herzen auffüllen","Alle 5 Herzen sofort zurück",30],["freeze","🧊","Serien-Schutz","Rettet deine Serie an einem verpassten Tag (höchstens 2)",100],
+const SHOP=[["freeze","🧊","Serien-Schutz","Rettet deine Serie an einem verpassten Tag (höchstens 2)",100],
  ["brett-gruen","🟩","Schachbrett Grün","Dein Startbrett",0],["brett-holz","🟫","Schachbrett Holz","Warmes Holz-Design",80],["brett-blau","🟦","Schachbrett Ozean","Kühles Blau",80],["brett-lila","🟪","Schachbrett Galaxie","Lila für Profis",150]];
 function renderShop(){
  const s=Wallet.get(),chest=s.chest===Wallet.day();
@@ -96,14 +96,14 @@ function renderShop(){
  <div class="card2"><h3>🎯 Tagesaufgaben</h3>${Wallet.quests().map(q=>`<div class="quest"><div><a href="${q.link}">${q.t}</a><div class="bar"><i style="width:${q.v/q.z*100}%"></i></div><small>${q.v} / ${q.z}</small></div><button data-claim="${q.id}" ${q.done&&!q.claimed?"":"disabled"}>${q.claimed?"✓":q.g+" 💎"}</button></div>`).join("")}</div>
  <div class="card2"><h3>🛒 Shop</h3>${SHOP.map(([k,i,n,d,c])=>{const board=k.startsWith("brett"),own=s.owned.includes(k);
   const label=board?(s.brett===k?"Aktiv":own?"Nutzen":c+" 💎"):c+" 💎";
-  const off=board?s.brett===k||(!own&&s.gems<c):s.gems<c||(k==="herzen"&&s.hearts>=5)||(k==="freeze"&&s.freeze>=2);
+  const off=board?s.brett===k||(!own&&s.gems<c):s.gems<c||(k==="freeze"&&s.freeze>=2);
   return `<div class="shop"><span>${i}</span><div>${n}${k==="freeze"&&s.freeze?` (${s.freeze})`:""}<small>${d}</small></div><button data-buy="${k}" ${off?"disabled":""}>${label}</button></div>`}).join("")}</div>`;
  view.onclick=e=>{const b=e.target.closest("button");if(!b)return;
   if(b.hasAttribute("data-chest"))Wallet.openChest();
   else if(b.dataset.claim)Wallet.claim(b.dataset.claim);
   else if(b.dataset.buy){const [k,,,,c]=SHOP.find(x=>x[0]===b.dataset.buy),board=k.startsWith("brett");
    if(!(board&&Wallet.get().owned.includes(k))&&!Wallet.spend(c))return;
-   Wallet.change(w=>{if(board){if(!w.owned.includes(k))w.owned.push(k);w.brett=k;try{const l=JSON.parse(localStorage.getItem("lernstudio-brett"))||{};l.brett="";localStorage.setItem("lernstudio-brett",JSON.stringify(l))}catch(e){}}else if(k==="freeze")w.freeze++;else w.hearts=Wallet.MAX})}
+   Wallet.change(w=>{if(board){if(!w.owned.includes(k))w.owned.push(k);w.brett=k;try{const l=JSON.parse(localStorage.getItem("lernstudio-brett"))||{};l.brett="";localStorage.setItem("lernstudio-brett",JSON.stringify(l))}catch(e){}}else if(k==="freeze")w.freeze++})}
   const y=scrollY;renderShop();scrollTo(0,y)};
 }
 function route(){view.onclick=view.onchange=null;const h=location.hash.slice(1);h==="abfrage"?renderAbfrage():h==="shop"?renderShop():renderPath();scrollTo(0,0)}

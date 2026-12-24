@@ -12,25 +12,25 @@ function right(task,val,plain){
  if(plain)return !!bare(val)&&list.some(a=>bare(a)===bare(val));
  return !!norm(val)&&list.some(a=>norm(a)===norm(val));
 }
-function speak(text){try{const u=new SpeechSynthesisUtterance(text);u.lang="en-GB";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function speak(text,o){window.Ton&&Ton.sprich(text,o)}
 const beep=ok=>window.DuoSound&&window.DuoSound(ok);
 
 /* opts: host, title, tasks:[...], mode, html (Aufgaben dürfen HTML sein), numbers, onAnswer(task,ok), onExit, onAgain */
 function run(opts){
  const {host,title,tasks}=opts,safe=s=>opts.html?String(s):esc(s);
  const queue=tasks.map(t=>({t,mode:t.mode||opts.mode,repeat:false}));let done=0,good=0,streak=0;const wrong=[];
- const hearts=()=>opts.hearts&&window.Wallet?" ❤"+Wallet.hearts():"";
+ /* wer „Hören“ selbst auswählt, kann offenbar wieder hören */
+ if(opts.mode==="hoeren"&&window.Ton)Ton.nichtHoeren(false);
  function modeFor(item){
   let m=item.mode;const t=item.t;
   if(m==="mix")m=["wahl","tippen","wf",...(opts.extra||[])][R(3+(opts.extra||[]).length)];
   if(m==="puzzle"&&!/^[A-Za-z' -]{3,14}$/.test(t.a))m="wahl";
   if(m==="tippen"&&opts.numbers&&!/^[−-]?\s?\d[\d. ]*(,\d+)?(\s?\S{1,3})?$/.test(t.a))m="wahl";
-  if(m==="hoeren"&&!(t.say&&window.speechSynthesis))m="wahl";
+  if(m==="hoeren"&&!(t.say&&window.speechSynthesis&&window.Ton&&Ton.kannHoeren()))m="wahl";
   return m;
  }
  function next(){
   if(!queue.length)return end();
-  if(opts.hearts&&window.Wallet&&!Wallet.hearts())return noHearts();
   const item=queue.shift(),t=item.t,mode=modeFor(item),total=done+queue.length+1;
   let q=safe(mode==="hoeren"?"Was hörst du?":t.q),body="",truth=false;
   if(mode==="info")q=`<small class="neu-wort">Neues Wort</small><br>${safe(t.a)}<br><span class="claim">${safe(t.q)}</span>`;
@@ -40,24 +40,25 @@ function run(opts){
   if(mode==="wf"){truth=Math.random()<.5;const claim=truth?t.a:mix(t.o.filter(o=>o!==t.a))[0];q+=`<br><span class="claim">→ ${safe(claim)}</span>`;body=`<div class="opts"><button class="ans" data-wf="1">✓ Stimmt</button><button class="ans" data-wf="0">✕ Falsch</button></div>`}
   if(mode==="tippen")body=`<form class="type" autocomplete="off"><input class="type-in" placeholder="Deine Antwort" autocapitalize="off" autocorrect="off" spellcheck="false" ${opts.numbers?'inputmode="text"':""}><button class="btn">Prüfen</button></form>`;
   if(mode==="puzzle"){let l=mix([...t.a]);if(l.join("")===t.a)l.reverse();body=`<div class="word" aria-live="polite"></div><div class="letters">${l.map((c,i)=>`<button class="ans" data-l="${i}" data-c="${esc(c)}">${c===" "?"␣":esc(c)}</button>`).join("")}</div><button class="back" data-undo>⌫ Zurück</button>`}
-  host.innerHTML=`<div class="t-top"><button class="back" data-exit>✕</button><div class="bar"><i style="width:${done/total*100}%"></i></div><b>${streak>1?"🔥"+streak:""}${hearts()}</b></div>
+  host.innerHTML=`<div class="t-top"><button class="back" data-exit>✕</button><div class="bar"><i style="width:${done/total*100}%"></i></div><b>${streak>1?"🔥"+streak:""}</b></div>
   <p class="t-title">${esc(title)}${item.repeat?" · Wiederholung":""}</p>
-  <div class="t-q">${mode==="hoeren"?'<button class="say" data-say aria-label="Nochmal anhören">🔊</button>':""}<div>${q}${mode==="info"&&t.say?'<br><button class="back" data-say>🔊 Anhören</button>':""}</div></div>${body}<div class="t-after">${mode==="info"?'<button class="btn" data-next>Weiter</button>':""}</div>`;
+  <div class="t-q"><div>${q}${mode==="info"&&t.say&&window.Ton?`<div class="hoer-reihe">${Ton.knopf()}<button type="button" class="langsam" data-say="langsam">Langsam</button></div>`:""}</div></div>${mode==="hoeren"?`<div class="hoer-reihe">${Ton.knopf()}<button type="button" class="langsam" data-say="langsam">Langsam</button></div>`:""}${body}${mode==="hoeren"?'<button type="button" class="nicht-hoeren" data-taub>Kann gerade nicht hören</button>':""}<div class="t-after">${mode==="info"?'<button class="btn" data-next>Weiter</button>':""}</div>`;
   window.scrollTo(0,0);
   let answered=false,word=[],pick=null,left=mode==="paare"?t.pairs.length:0,slip=false;
-  const lose=()=>{if(opts.hearts&&window.Wallet){Wallet.loseHeart();host.querySelector(".t-top b").textContent=hearts()}};
   const finish=ok=>{
-   if(answered)return;answered=true;done++;beep(ok);if(!ok&&mode!=="paare")lose();
+   if(answered)return;answered=true;done++;beep(ok);
    if(ok){good++;streak++;if(window.Profil)Profil.add(10)}else{streak=0;if(!item.repeat){wrong.push(t);if(mode!=="paare")queue.push({t,mode:item.mode,repeat:true})}}
    if(opts.onAnswer&&!item.repeat)opts.onAnswer(t,ok);
    host.querySelectorAll(".ans,.type-in,.type .btn,[data-undo],[data-check]").forEach(e=>e.disabled=true);
    const after=host.querySelector(".t-after");
-   after.innerHTML=`<div class="t-fb ${ok?"good":"bad"}"><b>${ok?["Richtig!","Stark!","Super!","Genau!"][R(4)]:mode==="paare"?"Alle Paare gefunden!":"Richtig wäre: "+safe(t.a)}</b>${t.hint?`<p>${safe(t.hint)}</p>`:""}${mode==="hoeren"?`<p>${esc(t.say)}</p>`:""}<button class="btn">Weiter</button></div>`;
-   const b=after.querySelector(".btn");b.onclick=next;b.focus({preventScroll:true});after.scrollIntoView({block:"nearest",behavior:"smooth"});
+   after.innerHTML=`<div class="t-fb ${ok?"good":"bad"}"><b>${ok?["Richtig!","Stark!","Super!","Genau!"][R(4)]:mode==="paare"?"Alle Paare gefunden!":"Richtig wäre: "+safe(t.a)}</b>${t.hint?`<p>${safe(t.hint)}</p>`:""}${t.say&&mode!=="info"&&mode!=="paare"&&window.Ton?`<div class="hoer-reihe">${Ton.knopf(true)}<p>${esc(t.say)}</p></div>`:""}<button class="btn">Weiter</button></div>`;
+   host.querySelector("[data-taub]")?.remove();
+   const b=after.querySelector(".btn:not(.hoer)");b.onclick=next;b.focus({preventScroll:true});after.scrollIntoView({block:"nearest",behavior:"smooth"});
   };
   host.onclick=e=>{
    if(e.target.closest("[data-exit]"))return opts.onExit();
-   if(e.target.closest("[data-say]"))return speak(t.say);
+   const say=e.target.closest("[data-say]");if(say)return speak(t.say,{knopf:say.classList.contains("hoer")?say:host.querySelector(".hoer"),langsam:say.dataset.say==="langsam"});
+   if(e.target.closest("[data-taub]")&&!answered){Ton.nichtHoeren(true);queue.unshift(item);return next()}
    if(e.target.closest("[data-next]")){done++;return next()}
    if(answered)return;
    const b=e.target.closest("button");if(!b)return;
@@ -66,7 +67,7 @@ function run(opts){
     if(!pick||pick.dataset.side===b.dataset.side){if(pick)pick.classList.remove("sel");pick=b;b.classList.add("sel");return}
     const a=pick;pick=null;a.classList.remove("sel");
     if(a.dataset.k===b.dataset.k){[a,b].forEach(x=>{x.classList.add("ok");x.disabled=true});beep(true);if(!--left)finish(!slip)}
-    else{slip=true;beep(false);lose();[a,b].forEach(x=>x.classList.add("no"));setTimeout(()=>[a,b].forEach(x=>x.classList.remove("no")),500);if(opts.hearts&&window.Wallet&&!Wallet.hearts())setTimeout(noHearts,600)}
+    else{slip=true;beep(false);[a,b].forEach(x=>x.classList.add("no"));setTimeout(()=>[a,b].forEach(x=>x.classList.remove("no")),500);}
    }
    const shown=()=>host.querySelector(".word").textContent=word.map(x=>x.dataset.c).join(mode==="bank"?" ":"");
    if(b.dataset.w!==undefined){word.push(b);b.disabled=true;shown()}
@@ -77,11 +78,8 @@ function run(opts){
   };
   const form=host.querySelector(".type");
   if(form){form.onsubmit=e=>{e.preventDefault();const v=form.querySelector("input").value;if(!v.trim()||answered)return;finish(right(t,v,opts.numbers))};form.querySelector("input").focus({preventScroll:true})}
-  if(mode==="hoeren")speak(t.say);
- }
- function noHearts(){
-  host.innerHTML=`<div class="t-end"><div class="big">💔</div><h2>Keine Herzen mehr</h2><p>Alle 30 Minuten kommt eins zurück. Eine Übungsrunde im Trainingsraum gibt dir auch eins.</p><button class="btn" data-buy ${Wallet.get().gems<30?"disabled":""}>Auffüllen für 30 💎</button><a class="back" href="uebung.html">🏋 Herz verdienen</a> <button class="back" data-exit>Beenden</button></div>`;
-  host.onclick=e=>{if(e.target.closest("[data-buy]")&&Wallet.spend(30)){Wallet.gainHeart(5);next()}else if(e.target.closest("[data-exit]"))opts.onExit()};
+  /* Hör-Aufgaben und neue Wörter lesen sich selbst vor */
+  if(mode==="hoeren"||mode==="info"&&t.say&&window.Ton&&Ton.kannHoeren())speak(t.say,{knopf:host.querySelector(".hoer")});
  }
  function end(){
   const n=tasks.filter(t=>t.mode!=="info").length,first=n-wrong.length,pct=Math.round(first/n*100);

@@ -4,7 +4,7 @@
 .claim{color:var(--accent)}
 .ans{background:var(--surface);border:2px solid var(--border);border-radius:18px;padding:15px 8px;font-weight:800;font-size:17px;min-height:60px;overflow-wrap:anywhere;box-shadow:0 4px 0 var(--border);cursor:pointer;color:var(--text)}
 .ans.ok{background:#58b92b;border-color:#3f8a1c;color:#fff}.ans.no{background:#ea4b4b;border-color:#b82f2f;color:#fff}
-.t-q+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.t-q~.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .type-in{width:100%;font-size:20px;font-weight:700;padding:15px;border-radius:16px;border:2px solid var(--border);background:var(--surface);color:var(--text);margin-bottom:10px;cursor:text}
 .type .btn{width:100%}
 .word{min-height:54px;border-bottom:3px dashed var(--border);text-align:center;font-size:30px;font-weight:900;white-space:pre;margin-bottom:14px}
@@ -23,3 +23,13 @@
 .tabs button{background:var(--surface);border:2px solid var(--border);border-radius:16px;padding:9px 4px;font-weight:800;font-size:13.5px;cursor:pointer;color:var(--text)}.tabs .on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .tabs span{display:block;font-size:21px}
 a.back{display:inline-block;text-decoration:none;color:var(--text)}
+/* Lautsprecher-Knopf */
+.hoer{flex:none;display:inline-flex;align-items:center;justify-content:center;width:84px;height:84px;padding:0;border:0;border-radius:24px;background:#1cb0f6;box-shadow:0 6px 0 #1481b8;cursor:pointer}
+.hoer svg{width:56%;height:56%}.hoer:active{transform:translateY(5px)!important;box-shadow:0 1px 0 #1481b8}
+.hoer.klein{width:52px;height:52px;border-radius:16px;box-shadow:0 4px 0 #1481b8}
+.hoer.spricht .w1{animation:welle .7s ease-in-out infinite}.hoer.spricht .w2{animation:welle .7s ease-in-out .18s infinite}
+@keyframes welle{50%{opacity:.15}}
+.hoer-reihe{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px}
+.langsam{padding:9px 14px;border-radius:14px;border:2px solid var(--border);border-bottom-width:4px;background:var(--surface);color:var(--text);font:inherit;font-weight:900;cursor:pointer}
+.nicht-hoeren{display:block;margin:14px auto 0;background:none;border:0;padding:10px;color:var(--muted);font:inherit;font-weight:900;text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+.ton-hinweis{position:fixed;left:16px;right:16px;bottom:calc(90px + env(safe-area-inset-bottom));z-index:80;background:#3c4356;color:#fff;padding:12px 16px;border-radius:16px;text-align:center;font-weight:800}

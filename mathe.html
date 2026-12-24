@@ -78,12 +78,12 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}td,th{border:1px soli
 .confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:30;pointer-events:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="duo.css?v=2.9">
-<link rel="stylesheet" href="trainer.css?v=2.9">
-<link rel="stylesheet" href="spiel.css?v=2.9">
-<link rel="stylesheet" href="figuren.css?v=2.9">
-<link rel="stylesheet" href="app.css?v=2.9">
-<link rel="stylesheet" href="symbole.css?v=2.9">
+<link rel="stylesheet" href="duo.css?v=3.0">
+<link rel="stylesheet" href="trainer.css?v=3.0">
+<link rel="stylesheet" href="spiel.css?v=3.0">
+<link rel="stylesheet" href="figuren.css?v=3.0">
+<link rel="stylesheet" href="app.css?v=3.0">
+<link rel="stylesheet" href="symbole.css?v=3.0">
 </head>
 <body>
 <header>
@@ -97,9 +97,9 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}td,th{border:1px soli
 </div>
 <main><div id="view"></div><p class="app-version"></p></main>
 <noscript><p style="padding:20px">Bitte JavaScript einschalten.</p></noscript>
-<script src="icons.js?v=2.9"></script>
-<script src="spiel.js?v=2.9"></script>
-<script src="profil.js?v=2.9"></script>
+<script src="icons.js?v=3.0"></script>
+<script src="spiel.js?v=3.0"></script>
+<script src="profil.js?v=3.0"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -305,7 +305,7 @@ function start(key){
  const single=ALL.filter(x=>x.key===key);
  const list=single.length?single:ALL.filter((x,n)=>n<=stand.pos&&(key==="alle"||key==="test"||x.c.r===key));
  if(!list.length)return home();
- game={key,n:0,right:0,lives:3,streak:0,points:0,seen:new Set,test:key==="test",
+ game={key,n:0,right:0,streak:0,points:0,seen:new Set,test:key==="test",
   plan:single.length?Array(10).fill(single[0]):plan(list),
   back:single.length?`thema/${key}`:"",
   title:single.length?single[0].t.t:key==="test"?"📅 Täglicher Test":key==="alle"?"Mathe-Blitz":`Kapitel ${key}`};
@@ -319,7 +319,7 @@ function nextTask(){
 function ask(){
  const g=game,task=nextTask();
  show(`<button class="back" data-go="${g.back}">✕ Beenden</button>
- <div class="hud"><span>${g.title}</span><span>${g.test?"":"❤".repeat(g.lives)+"🤍".repeat(3-g.lives)}</span></div>
+ <div class="hud"><span>${g.title}</span></div>
  <div class="hud"><span>Frage ${g.n+1} / 10</span><span>⭐ ${g.points}${g.streak>1?` · 🔥 ${g.streak}`:""}</span></div>
  <div class="bar"><i style="width:${g.n*10}%"></i></div>
  <div class="card q"><div>${task.q}</div></div>
@@ -327,8 +327,8 @@ function ask(){
  const buttons=[...view.querySelectorAll(".opt")];
  buttons.forEach((b,i)=>b.onclick=()=>{
   const ok=task.o[i]===task.a;buttons.forEach((x,j)=>{x.disabled=true;if(task.o[j]===task.a)x.classList.add("ok")});
-  g.n++;if(ok){addXP(10);g.right++;g.streak++;g.points+=10+2*Math.min(g.streak-1,5)}else{b.classList.add("no");g.streak=0;if(!g.test)g.lives--}
-  const over=g.n>=10||!g.lives;
+  g.n++;if(ok){addXP(10);g.right++;g.streak++;g.points+=10+2*Math.min(g.streak-1,5)}else{b.classList.add("no");g.streak=0}
+  const over=g.n>=10;
   $("after").innerHTML=`<p><b>${ok?P(["Richtig!","Stark!","Super!","Genau!"]):"Richtig wäre: "+task.a}</b></p><button class="btn" id="next">${over?"Ergebnis ansehen":"Weiter →"}</button>`;
   $("next").onclick=over?end:ask;$("next").scrollIntoView({block:"nearest",behavior:"smooth"});
  });
@@ -338,7 +338,7 @@ function end(){
   const days=old&&old.date===today()?old.days:old&&old.date===y.toLocaleDateString("sv-SE")?old.days+1:1;
   store("lernstudio-mathe-test",{date:today(),right:Math.max(g.right,old&&old.date===today()?old.right:0),days});}
  if(g.right>(best[g.key]??-1)){best[g.key]=g.right;store("lernstudio-mathe",best)}
- show(`<div class="card center"><div class="big">${g.right>=8?"🏆":g.lives?"💪":"💔"}</div><h2>${g.right>=8?"Klasse gemacht!":g.lives?"Gut geübt!":"Keine Leben mehr"}</h2><p>${g.right} richtig · ${g.points} Punkte</p><p class="stars" style="font-size:30px">${stars(g.key)}</p><p><small>★ ab 5, ★★ ab 8, ★★★ bei 10 richtigen</small></p><button class="btn" id="again">Nochmal</button><button class="btn alt" data-go="${g.back}">Zurück</button></div>`);
+ show(`<div class="card center"><div class="big">${g.right>=8?"🏆":"💪"}</div><h2>${g.right>=8?"Klasse gemacht!":"Gut geübt!"}</h2><p>${g.right} richtig · ${g.points} Punkte</p><p class="stars" style="font-size:30px">${stars(g.key)}</p><p><small>★ ab 5, ★★ ab 8, ★★★ bei 10 richtigen</small></p><button class="btn" id="again">Nochmal</button><button class="btn alt" data-go="${g.back}">Zurück</button></div>`);
  $("again").onclick=()=>start(g.key);
  if(g.right>=8)confetti();
 }
@@ -357,13 +357,14 @@ const el=e.target.closest("[data-go]");if(!el||el.disabled)return;const to=el.da
 window.addEventListener("hashchange",route);
 route();
 </script>
-<script src="mathe-extra.js?v=2.9"></script>
-<script src="trainer.js?v=2.9"></script>
-<script src="mathe-train.js?v=2.9"></script>
-<script src="version.js?v=2.9"></script>
-<script src="duo.js?v=2.9"></script>
-<script src="figuren.js?v=2.9"></script>
-<script src="feste.js?v=2.9"></script>
-<script src="einstellungen.js?v=2.9"></script>
+<script src="mathe-extra.js?v=3.0"></script>
+<script src="ton.js?v=3.0"></script>
+<script src="trainer.js?v=3.0"></script>
+<script src="mathe-train.js?v=3.0"></script>
+<script src="version.js?v=3.0"></script>
+<script src="duo.js?v=3.0"></script>
+<script src="figuren.js?v=3.0"></script>
+<script src="feste.js?v=3.0"></script>
+<script src="einstellungen.js?v=3.0"></script>
 </body>
 </html>

@@ -202,11 +202,11 @@ body:has(#settingsPanel:not(.hidden)) #settingsToggle{transform:rotate(60deg)}
 .phase-box{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:18px;margin-bottom:22px;box-shadow:var(--shadow)}.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}.phases span{background:var(--surface2);border-radius:12px;padding:8px;text-align:center;font-size:12px}.phases b{display:block;font-size:20px}.phase-box .btn{width:100%}.phase-box .btn:disabled{opacity:.5}
 a.tile.train{grid-column:1/-1;text-decoration:none;color:inherit;display:block}
 </style>
-<link rel="stylesheet" href="duo.css?v=2.9">
-<link rel="stylesheet" href="spiel.css?v=2.9">
-<link rel="stylesheet" href="figuren.css?v=2.9">
-<link rel="stylesheet" href="app.css?v=2.9">
-<link rel="stylesheet" href="symbole.css?v=2.9">
+<link rel="stylesheet" href="duo.css?v=3.0">
+<link rel="stylesheet" href="spiel.css?v=3.0">
+<link rel="stylesheet" href="figuren.css?v=3.0">
+<link rel="stylesheet" href="app.css?v=3.0">
+<link rel="stylesheet" href="symbole.css?v=3.0">
 </head>
 <body>
 <div class="fx-bg" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -233,7 +233,7 @@ a.tile.train{grid-column:1/-1;text-decoration:none;color:inherit;display:block}
 <section id="home" class="hidden">
   <div class="hero"><div><div class="eyebrow" id="heroCourse">Dein Lernbereich</div><h1>Hallo! Bereit zum Lernen?</h1><p id="heroStats">Trainiere Vokabeln, wiederhole schwierige Wörter und behalte deinen Fortschritt im Blick.</p></div><button type="button" class="btn light" id="switchCourse">Fach wechseln</button></div>
   <div class="grid">
-    <a class="tile train" href="pfad.html"><span class="symbol">🗺</span><h2>Lernpfad</h2><p>Lektion für Lektion durchs Buch, mit Herzen, Kronen und Truhen.</p><span class="meta">Weiter lernen →</span></a>
+    <a class="tile train" href="pfad.html"><span class="symbol">🗺</span><h2>Lernpfad</h2><p>Lektion für Lektion durchs Buch, mit Kronen und Truhen.</p><span class="meta">Weiter lernen →</span></a>
     <a class="tile train" href="schach.html"><span class="symbol">♟</span><h2>Schach</h2><p>Spiele gegen Bots von Anfänger bis stark und sammle Elo.</p><span class="meta">Partie starten →</span></a>
     <a class="tile train" href="uebung.html"><span class="symbol">🏋</span><h2>Trainingsraum</h2><p>Schreiben, Hören, Buchstaben-Salat und Grammatik-Übungen.</p><span class="meta">Neu · Jetzt trainieren →</span></a>
     <button type="button" class="tile" data-page="vocab"><span class="symbol">📚</span><h2>Vokabeltrainer</h2><p>Wähle Buchseiten aus und übe in vier Lernmodi.</p><span class="meta" id="homeVocabMeta">Vokabeln auswählen →</span></button>
@@ -285,11 +285,12 @@ a.tile.train{grid-column:1/-1;text-decoration:none;color:inherit;display:block}
   <div class="panel"><div class="eyebrow">Coming soon</div><h2>Hier entsteht dein Lernassistent.</h2><p>Es ist bewusst keine KI-Simulation eingebaut. Für diesen Bereich ist aktuell keine Funktion aktiviert.</p></div>
 </section>
 </main>
-<script src="icons.js?v=2.9"></script>
-<script src="spiel.js?v=2.9"></script>
-<script src="profil.js?v=2.9"></script>
-<script src="version.js?v=2.9"></script>
-<script src="duo.js?v=2.9"></script>
+<script src="icons.js?v=3.0"></script>
+<script src="spiel.js?v=3.0"></script>
+<script src="profil.js?v=3.0"></script>
+<script src="version.js?v=3.0"></script>
+<script src="ton.js?v=3.0"></script>
+<script src="duo.js?v=3.0"></script>
 <script>
 (async()=>{
 let VOCAB;
@@ -570,7 +571,7 @@ setup();showPage("home");
  watch("learningContent",".empty",120);
 })();
 </script>
-<script src="figuren.js?v=2.9"></script>
-<script src="feste.js?v=2.9"></script>
-<script src="einstellungen.js?v=2.9"></script>
+<script src="figuren.js?v=3.0"></script>
+<script src="feste.js?v=3.0"></script>
+<script src="einstellungen.js?v=3.0"></script>
 </body></html>

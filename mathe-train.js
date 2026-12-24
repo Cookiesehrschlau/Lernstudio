@@ -29,18 +29,18 @@ function train(){
  for(let i=0;i<cfg.anzahl;i++){if(!bag.length)bag=mix(list);const x=bag.pop();let t;for(let n=0;n<25;n++){t=x.t.g();if(!seen.has(t.q+t.a))break}seen.add(t.q+t.a);tasks.push({...t,tag:x.key})}
  Trainer.run({host:view,title:list.length===1?list[0].t.t:`${list.length} Themen`,tasks,mode:cfg.art,html:true,numbers:true,
   onAnswer:(t,ok)=>{const m=misses();m[t.tag]=Math.max(0,(m[t.tag]||0)+(ok?-1:2));store("lernstudio-mathe-fehler",m)},
-  onEnd:()=>{Wallet.event("training");Wallet.gainHeart()},onExit:()=>{view.onclick=null;location.hash="";route()},onAgain:train});
+  onEnd:()=>{Wallet.event("training")},onExit:()=>{view.onclick=null;location.hash="";route()},onAgain:train});
 }
 GAMES.train=()=>menu();
 
-/* Themen im Lernpfad = Lektion mit Herzen; täglicher Test = gemischte Abfrage mit Juwelen */
+/* Themen im Lernpfad = Lektion; täglicher Test = gemischte Abfrage mit Juwelen */
 function lesson(key){
  const single=done().filter(x=>x.key===key),test=key==="test",list=single.length?single:done(),m=misses();
  const weak=list.filter(x=>m[x.key]>0).sort((a,b)=>m[b.key]-m[a.key]).slice(0,3);
  const source=test?[...plan(list),...weak,...weak].slice(0,13):Array(10).fill(single[0]);
  const seen=new Set,tasks=mix(source).map(g=>{const x=g.t?g:single[0];let t;for(let n=0;n<25;n++){t=x.t.g();if(!seen.has(t.q+t.a))break}seen.add(t.q+t.a);return {...t,tag:x.key}});
  const back=()=>{view.onclick=null;const to=test?"":`thema/${key}`;if(location.hash.slice(1)===to)route();else location.hash=to};
- Trainer.run({host:view,title:test?"📅 Tagesabfrage Mathe":single[0].t.t,tasks,mode:"mix",html:true,numbers:true,hearts:!test,
+ Trainer.run({host:view,title:test?"📅 Tagesabfrage Mathe":single[0].t.t,tasks,mode:"mix",html:true,numbers:true,
   onAnswer:(t,ok)=>{const f=misses();f[t.tag]=Math.max(0,(f[t.tag]||0)+(ok?-1:2));store("lernstudio-mathe-fehler",f)},
   onEnd:r=>{const score=Math.round(r.first/r.n*10);
    if(!test){if(score>(best[key]??-1)){best[key]=score;store("lernstudio-mathe",best)}Wallet.event("lesson");const g=r.pct===100?8:4;Wallet.addGems(g);return `<p>💎 +${g}</p>`}

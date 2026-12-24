@@ -1,14 +1,13 @@
 "use strict";
-/* Juwelen, Herzen, Serien-Schutz, Tagesaufgaben und die Leiste unten. Vor profil.js laden. */
+/* Juwelen, Serien-Schutz, Tagesaufgaben und die Leiste unten. Vor profil.js laden. */
 (function(){
-const KEY="lernstudio-spiel",MAX=5,REGEN=30*60*1000;
+const KEY="lernstudio-spiel";
 const day=(d=new Date())=>d.toLocaleDateString("sv-SE");
 const js=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-const blank=()=>({gems:20,hearts:MAX,heartAt:0,freeze:0,day:"",counts:{},claimed:[],chest:"",abfragen:{},owned:["brett-gruen"],brett:"brett-gruen"});
+const blank=()=>({gems:20,freeze:0,day:"",counts:{},claimed:[],chest:"",abfragen:{},owned:["brett-gruen"],brett:"brett-gruen"});
 let mem=null;
 function read(){const s=Object.assign(blank(),js(KEY)||mem||{});
  if(s.day!==day()){s.day=day();s.counts={};s.claimed=[]}
- if(s.hearts<MAX){const n=Math.floor((Date.now()-s.heartAt)/REGEN);if(n>0){s.hearts=Math.min(MAX,s.hearts+n);s.heartAt+=n*REGEN}}
  return s}
 function write(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){mem=s}paint()}
 /* Wer „Cookie“ heißt, hat unendlich Juwelen. Gespeichert bleibt der echte Stand. */
@@ -17,13 +16,10 @@ const cookie=()=>name().trim().toLowerCase()==="cookie";
 const view=()=>{const s=read();if(cookie())s.gems=Infinity;return s};
 const change=f=>{const s=read(),r=f(s);write(s);return r};
 function toast(text){const d=document.createElement("div");d.className="toast";d.textContent=text;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
-const W={MAX,day,get:view,change,toast,name,cookie,
+const W={day,get:view,change,toast,name,cookie,
  setName(n){try{localStorage.setItem("lernstudio-name",n)}catch(e){}paint()},
  addGems(n){if(n>0){change(s=>{s.gems+=n});toast(`+${n} 💎`)}},
  spend(n){if(cookie())return true;return change(s=>{if(s.gems<n)return false;s.gems-=n;return true})},
- hearts:()=>read().hearts,
- loseHeart(){return change(s=>{if(s.hearts===MAX)s.heartAt=Date.now();s.hearts=Math.max(0,s.hearts-1);return s.hearts})},
- gainHeart(n=1){change(s=>{s.hearts=Math.min(MAX,s.hearts+n)})},
  event(k){change(s=>{s.counts[k]=(s.counts[k]||0)+1})},
  quests(){const s=read(),c=s.counts,xp=window.Profil?Profil.get().today:0,mathe=(js("lernstudio-mathe-test")||{}).date===day();
   const extra=new Date().getDate()%2?{id:"sieg",t:"Gewinne eine Schachpartie",v:c.sieg||0,z:1,g:20,link:"schach.html"}:{id:"perfekt",t:"Schaffe eine Runde ohne Fehler",v:c.perfekt||0,z:1,g:20,link:"pfad.html"};
@@ -42,7 +38,7 @@ const bar=document.createElement("nav");bar.className="botnav";
 const hud=document.createElement("a");hud.className="hudbar";hud.href="pfad.html#shop";
 function paint(){
  const s=view(),streak=window.Profil?Profil.get().streak:0;
- hud.innerHTML=`<span>🔥 ${streak}</span><span>💎 ${s.gems===Infinity?"∞":s.gems}</span><span>❤ ${s.hearts}</span><span>${s.freeze?"🧊 "+s.freeze:""}</span>`;
+ hud.innerHTML=`<span>🔥 ${streak}</span><span>💎 ${s.gems===Infinity?"∞":s.gems}</span><span>${s.freeze?"🧊 "+s.freeze:""}</span>`;
  const open=W.quests().filter(q=>q.done&&!q.claimed).length+(s.chest!==day()?1:0),cur=here+location.hash;
  bar.innerHTML=items.map(([h,i,n])=>{const on=h===cur||(h===here&&!items.some(x=>x[0]===cur));return `<a href="${h}" class="${on?"on":""}"><span>${i==="kalender"?Symbole.kalender():Symbole[i]}${n==="Shop"&&open?'<i class="dot"></i>':""}</span>${n}</a>`}).join("");
 }
