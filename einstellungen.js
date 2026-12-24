@@ -22,6 +22,26 @@ function setDesign(change){
  document.body.classList.toggle("dark",!!design.dark);
  document.dispatchEvent(new CustomEvent("lerndesign",{detail:{theme:design.theme,dark:!!design.dark}}));
 }
+/* weich ausblenden; die Klasse „einst“ geht sofort weg, damit das Zahnrad zurückdreht */
+function weg(o){o.classList.remove("einst");o.classList.add("zu");o.style.pointerEvents="none";setTimeout(()=>o.remove(),200)}
+/* Fachauswahl oben links, wie bei Duolingo */
+const FAECHER=[["en","💬","Englisch","5","index.html#englisch"],["ma","🧮","Mathe","5","mathe.html"],["sc","♟️","Schach","","schach.html"],["bald","📖","Deutsch, Latein, Französisch","",""]];
+const page=location.pathname.split("/").pop()||"index.html";
+const fachJetzt=()=>page==="mathe.html"?"ma":page==="schach.html"?"sc":page==="index.html"&&$("start")&&!$("start").classList.contains("hidden")?"":"en";
+function fachChip(){
+ const head=document.querySelector("header");if(!head)return;
+ const chip=document.createElement("button");chip.type="button";chip.className="fach";chip.setAttribute("aria-label","Fach wählen");
+ const show=()=>{const f=FAECHER.find(f=>f[0]===fachJetzt());chip.innerHTML=f?`<i>${f[1]}</i>${f[2]} ${f[3]} <u>▼</u>`:`<i>📚</i>Fach <u>▼</u>`};
+ head.classList.add("hat-fach");head.prepend(chip);show();
+ if($("start"))new MutationObserver(show).observe($("start"),{attributeFilter:["class"]});
+ chip.onclick=()=>{
+  const o=overlay();o.classList.replace("einst","fachwahl");
+  o.innerHTML=`<div class="look-box" role="dialog" aria-label="Fach wählen"><h3>Deine Fächer</h3>${FAECHER.map(([k,i,n,kl,to])=>`<button type="button" data-to="${to}" class="${k===fachJetzt()?"on":""}" ${to?"":"disabled"}><i>${i}</i><span>${n}${kl?` · Klasse ${kl}`:""}${to?"":" · kommt bald"}</span></button>`).join("")}</div>`;
+  o.onclick=e=>{const b=e.target.closest("button");if(!b)return e.target===o?weg(o):undefined;
+   const to=b.dataset.to;weg(o);if(b.classList.contains("on"))return;
+   const u=new URL(to,location.href);if(u.pathname===location.pathname){history.replaceState(null,"",u);location.reload()}else location.href=to};
+ };
+}
 function overlay(){const o=document.createElement("div");o.className="look-over einst";document.body.appendChild(o);return o}
 /* Fenster beim ersten Besuch */
 function welcome(){
@@ -44,7 +64,7 @@ function open(changed){
   ${reset?'<b>Zurücksetzen</b><div class="look-row"><button type="button" data-reset>Lernfortschritt Englisch</button></div>':""}
   <button type="button" class="btn" data-close>Fertig</button></div>`;
  };
- const close=()=>{o.remove();changed&&changed()};
+ const close=()=>{weg(o);changed&&changed()};
  o.onchange=e=>{if(e.target.matches(".einst-in"))setName(e.target.value)};
  o.onkeydown=e=>{if(e.key==="Enter"&&e.target.matches(".einst-in"))e.target.blur()};
  o.onclick=e=>{e.stopPropagation();if(e.target===o)return close();const b=e.target.closest("button");if(!b)return;const d=b.dataset;
@@ -72,5 +92,10 @@ if(!$("settingsToggle")&&!$("gear")){
  const b=document.createElement("button");b.type="button";b.className="einst-knopf";b.textContent="⚙️";b.setAttribute("aria-label","Einstellungen");
  (document.querySelector("header")||document.body).appendChild(b);
 }
+fachChip();
+/* Kacheln fliegen nur beim Ankommen herein, nicht bei jedem Antippen */
+let neuTimer;const neu=()=>{document.body.classList.add("neu");clearTimeout(neuTimer);neuTimer=setTimeout(()=>document.body.classList.remove("neu"),900)};
+neu();addEventListener("hashchange",neu);
+if($("home"))new MutationObserver(neu).observe($("home"),{attributeFilter:["class"]});
 if(!name())welcome();
 })();
