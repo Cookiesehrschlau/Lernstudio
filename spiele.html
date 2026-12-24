@@ -43,33 +43,40 @@ body.breakout :is(header,.hudbar,.botnav,#feste,.app-version){display:none}body.
 body.breakout main{padding:8px}
 .bo-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;text-align:center}.bo-top small{display:block;font-size:10px;color:var(--muted)}.bo-top b{font-size:20px}
 .bo-top .knapp{color:#ef4444}.bo-baelle{color:var(--accent);min-width:56px;font-size:13px}.bo-top .back{padding:8px 13px;border:2px solid var(--border);border-radius:12px;background:var(--surface)}
+.fl-ende .card2{text-align:center;margin-top:10px}
+.tt-stufen{display:flex;gap:8px;margin:12px 0 0}.tt-stufen button{flex:1;padding:10px 4px;border-radius:14px;border:2px solid var(--border);border-bottom-width:4px;background:var(--surface);font-weight:800}.tt-stufen .on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--surface))}
+.tt-stand{text-align:center}.tt-status{text-align:center;font-weight:900;font-size:18px;margin:6px 0}
+.tt-feld{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:min(360px,48vh);margin:0 auto 14px}.tt-feld button{aspect-ratio:1;padding:6px;border-radius:18px;border:2px solid var(--border);border-bottom-width:5px;background:var(--surface);touch-action:manipulation}
+.tt-feld svg{width:100%;height:100%;fill:none;stroke-width:13;stroke-linecap:round;display:block}.tt-x{stroke:#ef4f4f}.tt-o{stroke:#1cb0f6}.tt-feld .neu svg{animation:wPlopp .2s}.tt-feld .sieg{border-color:#58cc02;background:color-mix(in srgb,#58cc02 30%,var(--surface))}
 canvas{display:block;margin:0 auto;border-radius:14px;touch-action:none}
 </style>
-<link rel="stylesheet" href="duo.css?v=3.5">
-<link rel="stylesheet" href="trainer.css?v=3.5">
-<link rel="stylesheet" href="spiel.css?v=3.5">
-<link rel="stylesheet" href="figuren.css?v=3.5">
-<link rel="stylesheet" href="app.css?v=3.5">
-<link rel="stylesheet" href="symbole.css?v=3.5">
+<link rel="stylesheet" href="duo.css?v=3.6">
+<link rel="stylesheet" href="trainer.css?v=3.6">
+<link rel="stylesheet" href="spiel.css?v=3.6">
+<link rel="stylesheet" href="figuren.css?v=3.6">
+<link rel="stylesheet" href="app.css?v=3.6">
+<link rel="stylesheet" href="symbole.css?v=3.6">
 </head>
 <body>
 <header><img src="icon.svg" alt=""><b>Spiele<small>Lernstudio</small></b></header>
 <main><div id="view"><p>Lädt …</p></div><p class="app-version"></p></main>
-<script src="icons.js?v=3.5"></script>
-<script src="spiel.js?v=3.5"></script>
-<script src="profil.js?v=3.5"></script>
-<script src="version.js?v=3.5"></script>
-<script src="ton.js?v=3.5"></script>
-<script src="duo.js?v=3.5"></script>
-<script src="figuren.js?v=3.5"></script>
+<script src="icons.js?v=3.6"></script>
+<script src="spiel.js?v=3.6"></script>
+<script src="profil.js?v=3.6"></script>
+<script src="version.js?v=3.6"></script>
+<script src="ton.js?v=3.6"></script>
+<script src="duo.js?v=3.6"></script>
+<script src="figuren.js?v=3.6"></script>
 <script>
 "use strict";
 {const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};const design=load("lernstudio-design",load("gl1-state",{}));
 if(/^#[0-9a-f]{6}$/i.test(design.theme))document.documentElement.style.setProperty("--accent",design.theme);document.body.classList.toggle("dark",!!design.dark)}
 </script>
-<script src="breakout.js?v=3.5"></script>
-<script src="spiele.js?v=3.5"></script>
-<script src="feste.js?v=3.5"></script>
-<script src="einstellungen.js?v=3.5"></script>
+<script src="breakout.js?v=3.6"></script>
+<script src="flug.js?v=3.6"></script>
+<script src="tictactoe.js?v=3.6"></script>
+<script src="spiele.js?v=3.6"></script>
+<script src="feste.js?v=3.6"></script>
+<script src="einstellungen.js?v=3.6"></script>
 </body>
 </html>

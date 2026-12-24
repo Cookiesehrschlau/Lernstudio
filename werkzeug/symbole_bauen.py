@@ -194,6 +194,8 @@ def idx(c):
     if c==M: return 0xFFFF
     if c not in colors: colors.append(c)
     return colors.index(c)
+I['🚀']=[l('#ef4f4f',V(34,50,14,80,38,70),V(66,50,86,80,62,70)),l('#f59e42',V(40,72,60,72,50,97)),l('#c9d2ea',E(50,42,19,36)),l('#1cb0f6',E(50,36,10))]
+I['❌']=[l('#ef4f4f',L(20,22,22,78,78),L(20,78,22,22,78))]
 glyphs={'.notdef':glyph([]),'leer':glyph([])};cmap={};colr={};widths={'.notdef':500,'leer':0}
 for ch,layers in I.items():
     name='u%X'%ord(ch);cmap[ord(ch)]=name;allp=[];ls=[]
