@@ -19,23 +19,24 @@ header img{width:38px;height:38px}header b{line-height:1.2}header small{display:
 main{max-width:620px;margin:0 auto;padding:16px 14px 40px}
 .back,.btn{padding:11px 16px}.btn{width:100%;background:var(--accent);color:#fff}
 </style>
-<link rel="stylesheet" href="duo.css?v=2.8">
-<link rel="stylesheet" href="trainer.css?v=2.8">
-<link rel="stylesheet" href="spiel.css?v=2.8">
-<link rel="stylesheet" href="figuren.css?v=2.8">
-<link rel="stylesheet" href="app.css?v=2.8">
+<link rel="stylesheet" href="duo.css?v=2.9">
+<link rel="stylesheet" href="trainer.css?v=2.9">
+<link rel="stylesheet" href="spiel.css?v=2.9">
+<link rel="stylesheet" href="figuren.css?v=2.9">
+<link rel="stylesheet" href="app.css?v=2.9">
+<link rel="stylesheet" href="symbole.css?v=2.9">
 </head>
 <body>
 <header><img src="icon.svg" alt=""><b>Trainingsraum<small>Englisch · Klasse 5</small></b></header>
 <main><div id="view"><p>Lädt …</p></div><p class="app-version"></p></main>
-<script src="icons.js?v=2.8"></script>
-<script src="spiel.js?v=2.8"></script>
-<script src="profil.js?v=2.8"></script>
-<script src="version.js?v=2.8"></script>
-<script src="duo.js?v=2.8"></script>
-<script src="trainer.js?v=2.8"></script>
-<script src="grammatik-uebungen.js?v=2.8"></script>
-<script src="vokabeln.js?v=2.8"></script>
+<script src="icons.js?v=2.9"></script>
+<script src="spiel.js?v=2.9"></script>
+<script src="profil.js?v=2.9"></script>
+<script src="version.js?v=2.9"></script>
+<script src="duo.js?v=2.9"></script>
+<script src="trainer.js?v=2.9"></script>
+<script src="grammatik-uebungen.js?v=2.9"></script>
+<script src="vokabeln.js?v=2.9"></script>
 <script>
 "use strict";
 const view=document.getElementById("view"),{mix}=Trainer;
@@ -63,7 +64,7 @@ function grammarTasks(){
  const all=set.gram.flatMap(i=>GRAMMATIK[i]?GRAMMATIK[i].l:[]);
  return mix(all).slice(0,set.anzahl).map(([q,a,w1,w2,hint])=>({q,a,o:mix([a,w1,w2]),hint}));
 }
-const ARTEN={vok:[["mix","🎲","Gemischt"],["wahl","👆","Auswählen"],["tippen","⌨️","Schreiben"],["puzzle","🧩","Buchstaben-Salat"],["hoeren","🔊","Hören"],["wf","⚖️","Stimmt das?"]],gram:[["mix","🎲","Gemischt"],["wahl","👆","Lücke füllen"],["tippen","⌨️","Selbst schreiben"],["wf","⚖️","Stimmt das?"]]};
+const ARTEN={vok:[["mix","🎲","Gemischt"],["wahl","👆","Auswählen"],["tippen","⌨","Schreiben"],["puzzle","🧩","Buchstaben-Salat"],["hoeren","🔊","Hören"],["wf","⚖","Stimmt das?"]],gram:[["mix","🎲","Gemischt"],["wahl","👆","Lücke füllen"],["tippen","⌨","Selbst schreiben"],["wf","⚖","Stimmt das?"]]};
 function menu(msg=""){
  const vok=set.fach==="vok",arten=ARTEN[set.fach];if(!arten.some(a=>a[0]===set.art))set.art="mix";
  const nr=id=>id.slice(1),sel=(key)=>`<select data-sel="${key}">${PAGES.map(p=>`<option value="${p}"${set[key]===p?" selected":""}>Seite ${nr(p)}</option>`).join("")}</select>`,h=hard().length;
@@ -88,14 +89,14 @@ function start(){
  const vok=set.fach==="vok",tasks=vok?vocabTasks():grammarTasks();
  if(!tasks.length){set.schwer=false;return menu("Wähle zuerst mindestens ein Thema aus.")}
  view.onchange=null;
- Trainer.run({host:view,title:vok?(set.schwer?"Schwierige Wörter":`Vokabeln Seite ${set.von.slice(1)}–${set.bis.slice(1)}`):"Grammatik",tasks,mode:set.art,extra:vok?["puzzle","hoeren"]:[],onAnswer:record,onEnd:()=>{Wallet.event("training");Wallet.gainHeart();return "<p>❤️ +1 Herz fürs Üben</p>"},onExit:()=>{view.onclick=null;menu()},onAgain:start});
+ Trainer.run({host:view,title:vok?(set.schwer?"Schwierige Wörter":`Vokabeln Seite ${set.von.slice(1)}–${set.bis.slice(1)}`):"Grammatik",tasks,mode:set.art,extra:vok?["puzzle","hoeren"]:[],onAnswer:record,onEnd:()=>{Wallet.event("training");Wallet.gainHeart();return "<p>❤ +1 Herz fürs Üben</p>"},onExit:()=>{view.onclick=null;menu()},onAgain:start});
 }
 fetch("vocab.json").then(r=>r.json()).then(data=>{VOCAB=data.filter(v=>v.de&&v.en);PAGES=[...new Set(VOCAB.map(v=>v.unitId))];
  if(!PAGES.includes(set.von))set.von=PAGES[0];if(!PAGES.includes(set.bis))set.bis=PAGES[Math.min(3,PAGES.length-1)];set.schwer=set.schwer&&!!hard().length;menu()})
  .catch(()=>{view.innerHTML='<p>Die Vokabeln konnten nicht geladen werden. Bitte lade die Seite neu.</p><a class="back" href="index.html">← Zur App</a>'});
 </script>
-<script src="figuren.js?v=2.8"></script>
-<script src="feste.js?v=2.8"></script>
-<script src="einstellungen.js?v=2.8"></script>
+<script src="figuren.js?v=2.9"></script>
+<script src="feste.js?v=2.9"></script>
+<script src="einstellungen.js?v=2.9"></script>
 </body>
 </html>

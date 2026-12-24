@@ -36,28 +36,29 @@ main{max-width:620px;margin:0 auto;padding:16px 14px 40px}
 @keyframes wWackel{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 body.wordle .hudbar{display:none}body.wordle main{padding-top:10px}body.wordle .app-version{display:none}
 </style>
-<link rel="stylesheet" href="duo.css?v=2.8">
-<link rel="stylesheet" href="trainer.css?v=2.8">
-<link rel="stylesheet" href="spiel.css?v=2.8">
-<link rel="stylesheet" href="figuren.css?v=2.8">
-<link rel="stylesheet" href="app.css?v=2.8">
+<link rel="stylesheet" href="duo.css?v=2.9">
+<link rel="stylesheet" href="trainer.css?v=2.9">
+<link rel="stylesheet" href="spiel.css?v=2.9">
+<link rel="stylesheet" href="figuren.css?v=2.9">
+<link rel="stylesheet" href="app.css?v=2.9">
+<link rel="stylesheet" href="symbole.css?v=2.9">
 </head>
 <body>
 <header><img src="icon.svg" alt=""><b>Spiele<small>Lernstudio</small></b></header>
 <main><div id="view"><p>Lädt …</p></div><p class="app-version"></p></main>
-<script src="icons.js?v=2.8"></script>
-<script src="spiel.js?v=2.8"></script>
-<script src="profil.js?v=2.8"></script>
-<script src="version.js?v=2.8"></script>
-<script src="duo.js?v=2.8"></script>
-<script src="figuren.js?v=2.8"></script>
+<script src="icons.js?v=2.9"></script>
+<script src="spiel.js?v=2.9"></script>
+<script src="profil.js?v=2.9"></script>
+<script src="version.js?v=2.9"></script>
+<script src="duo.js?v=2.9"></script>
+<script src="figuren.js?v=2.9"></script>
 <script>
 "use strict";
 {const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};const design=load("lernstudio-design",load("gl1-state",{}));
 if(/^#[0-9a-f]{6}$/i.test(design.theme))document.documentElement.style.setProperty("--accent",design.theme);document.body.classList.toggle("dark",!!design.dark)}
 </script>
-<script src="spiele.js?v=2.8"></script>
-<script src="feste.js?v=2.8"></script>
-<script src="einstellungen.js?v=2.8"></script>
+<script src="spiele.js?v=2.9"></script>
+<script src="feste.js?v=2.9"></script>
+<script src="einstellungen.js?v=2.9"></script>
 </body>
 </html>

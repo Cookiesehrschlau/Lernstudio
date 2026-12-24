@@ -12,7 +12,7 @@ let G=null;
 function menu(){
  G=null;document.body.classList.remove("wordle");const s=get();
  view.innerHTML=`<h2>🎮 Spiele</h2>
- ${[["en","🇬🇧","Vokabel-Wordle","Errate englische Wörter aus deinem Buch"],["de","🇩🇪","Deutsches Wordle","Fünf Buchstaben, einfach zum Spaß"]].map(([k,i,n,d])=>`<button type="button" class="spiel-karte card2" data-start="${k}" ${k==="en"&&!EN.length?"disabled":""}><span>${i}</span><div><b>${n}</b><small>${d}</small><em>🏆 ${(s[k]||{}).won||0} gewonnen · 🔥 ${(s[k]||{}).serie||0} in Folge</em></div></button>`).join("")}`;
+ ${[["en","","Vokabel-Wordle","Errate englische Wörter aus deinem Buch"],["de","","Deutsches Wordle","Fünf Buchstaben, einfach zum Spaß"]].map(([k,i,n,d])=>`<button type="button" class="spiel-karte card2" data-start="${k}" ${k==="en"&&!EN.length?"disabled":""}><span>${i}</span><div><b>${n}</b><small>${d}</small><em>🏆 ${(s[k]||{}).won||0} gewonnen · 🔥 ${(s[k]||{}).serie||0} in Folge</em></div></button>`).join("")}`;
 }
 function start(mode){
  const pool=mode==="en"?EN:DE.map(w=>({w})),last=G&&G.word.w;let word;

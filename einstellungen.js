@@ -25,7 +25,7 @@ function setDesign(change){
 /* weich ausblenden; die Klasse „einst“ geht sofort weg, damit das Zahnrad zurückdreht */
 function weg(o){o.classList.remove("einst");o.classList.add("zu");o.style.pointerEvents="none";setTimeout(()=>o.remove(),200)}
 /* Fachauswahl oben links, wie bei Duolingo */
-const FAECHER=[["en","💬","Englisch","5","index.html#englisch"],["ma","🧮","Mathe","5","mathe.html"],["sc","♟️","Schach","","schach.html"],["sp","🎮","Spiele","","spiele.html"],["bald","📖","Deutsch, Latein, Französisch","",""]];
+const FAECHER=[["en","💬","Englisch","5","index.html#englisch"],["ma","🧮","Mathe","5","mathe.html"],["sc","♟","Schach","","schach.html"],["sp","🎮","Spiele","","spiele.html"],["bald","📖","Deutsch, Latein, Französisch","",""]];
 const page=location.pathname.split("/").pop()||"index.html";
 const fachJetzt=()=>page==="spiele.html"?"sp":page==="mathe.html"?"ma":page==="schach.html"?"sc":page==="index.html"&&$("start")&&!$("start").classList.contains("hidden")?"":"en";
 function fachChip(){
@@ -55,10 +55,10 @@ function open(changed){
  const o=overlay();
  const render=()=>{
   const sound=get("lernstudio-ton")!=="aus",reset=$("resetProgress");
-  o.innerHTML=`<div class="look-box" role="dialog" aria-modal="true" aria-label="Einstellungen"><h3>⚙️ Einstellungen</h3>
+  o.innerHTML=`<div class="look-box" role="dialog" aria-modal="true" aria-label="Einstellungen"><h3>⚙ Einstellungen</h3>
   <b>Dein Name</b><input class="einst-in" maxlength="20" value="${esc(name())}" placeholder="Dein Name" autocomplete="off">
   <b>Hauptfarbe</b><div class="einst-colors">${COLORS.map(c=>`<button type="button" data-color="${c}" style="background:${c}" aria-label="Farbe ${c}" class="${design.theme===c?"on":""}"></button>`).join("")}</div>
-  <b>Darstellung</b><div class="look-row"><button type="button" data-dark="0" class="${design.dark?"":"on"}">☀️ Hell</button><button type="button" data-dark="1" class="${design.dark?"on":""}">🌙 Dunkel</button></div>
+  <b>Darstellung</b><div class="look-row"><button type="button" data-dark="0" class="${design.dark?"":"on"}">☀ Hell</button><button type="button" data-dark="1" class="${design.dark?"on":""}">🌙 Dunkel</button></div>
   <b>Töne</b><div class="look-row"><button type="button" data-sound="an" class="${sound?"on":""}">🔊 An</button><button type="button" data-sound="aus" class="${sound?"":"on"}">🔇 Aus</button></div>
   <b>Feiertags-Design</b><div class="look-row"><button type="button" data-fest="an" class="${Feste.aus()?"":"on"}">🎉 An</button><button type="button" data-fest="aus" class="${Feste.aus()?"on":""}">Aus</button></div>
   <b>Schach</b><div class="look-row"><button type="button" data-board>🎨 Brett, Figuren und Premoves</button></div>
@@ -90,7 +90,7 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
 /* vorhandene Zahnräder öffnen dieses Fenster; wo keins ist, kommt eins oben rechts dazu */
 addEventListener("click",e=>{if(e.target.closest("#settingsToggle,#gear,.einst-knopf")){e.preventDefault();e.stopPropagation();open()}},true);
 if(!$("settingsToggle")&&!$("gear")){
- const b=document.createElement("button");b.type="button";b.className="einst-knopf";b.textContent="⚙️";b.setAttribute("aria-label","Einstellungen");
+ const b=document.createElement("button");b.type="button";b.className="einst-knopf";b.textContent="⚙";b.setAttribute("aria-label","Einstellungen");
  (document.querySelector("header")||document.body).appendChild(b);
 }
 fachChip();
@@ -109,5 +109,14 @@ function luecke(){
 }
 const folgen=()=>{bis=performance.now()+1200;if(!laeuft){laeuft=true;requestAnimationFrame(luecke)}};
 for(const e of ["scroll","touchstart","touchmove","touchend"])addEventListener(e,folgen,{passive:true});
+/* Konfetti bei jedem Erfolg, der Punkte bringt */
+function konfetti(){
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+ const farben=["#58cc02","#1cb0f6","#ffc800","#ff4b4b","#a06bff"];
+ for(let i=0;i<34;i++){const k=document.createElement("i");k.className="konfetti";
+  k.style.cssText=`left:50%;top:38%;background:${farben[i%5]};--x:${(Math.random()-.5)*90}vw;--y:${Math.random()*55-20}vh;--r:${Math.random()*900-450}deg`;
+  document.body.appendChild(k);setTimeout(()=>k.remove(),1350)}
+}
+document.addEventListener("xp",konfetti);
 if(!name())welcome();
 })();

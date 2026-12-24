@@ -5,7 +5,7 @@ const API="https://api.chess.com/pub/player/";
 let user="",archives=[],games=[],busy=false,message="";
 try{user=localStorage.getItem("lernstudio-chesscom")||""}catch(e){}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const KIND={bullet:"⚡ Bullet",blitz:"🔥 Blitz",rapid:"⏱️ Rapid",daily:"📅 Daily"};
+const KIND={bullet:"⚡ Bullet",blitz:"🔥 Blitz",rapid:"⏱ Rapid",daily:"📅 Daily"};
 const DRAW=["agreed","repetition","stalemate","insufficient","50move","timevsinsufficient"];
 async function json(url){
  const r=await fetch(url,{cache:"no-cache"});
@@ -26,7 +26,7 @@ const list=()=>games.map((g,i)=>{
  const white=g.white.username.toLowerCase()===user.toLowerCase(),me=white?g.white:g.black,other=white?g.black:g.white;
  const result=me.result==="win"?["Sieg","win"]:DRAW.includes(me.result)?["Remis","draw"]:["Niederlage","loss"];
  return `<button type="button" class="cc-game" data-cc="${i}"><span class="cc-res ${result[1]}">${result[0]}</span><div><b>${white?"♔":"♚"} gegen ${esc(other.username)} (${+other.rating||"?"})</b><small>${KIND[g.time_class]||esc(g.time_class)} · ${new Date(g.end_time*1000).toLocaleDateString("de-DE")} · eigene Wertung ${+me.rating||"?"}</small></div></button>`}).join("");
-const html=()=>`<h3>♟️ Partien von Chess.com</h3><form class="cc-form"><input maxlength="30" value="${esc(user)}" placeholder="Benutzername auf Chess.com" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn">Laden</button></form>
+const html=()=>`<h3>♟ Partien von Chess.com</h3><form class="cc-form"><input maxlength="30" value="${esc(user)}" placeholder="Benutzername auf Chess.com" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn">Laden</button></form>
  <p class="t-msg">${esc(message)}</p>${busy?"<p>Lädt …</p>":""}<div class="cc-list">${list()}</div>${!busy&&games.length&&archives.length?'<button type="button" class="back cc-more" data-more>Ältere Partien laden</button>':""}`;
 /* box: leeres Element im Analyse-Reiter; open(partie) startet die Analyse */
 window.ChessCom={mount(box,open){

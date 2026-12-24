@@ -26,7 +26,7 @@ const EXTRA={
  x:{html:range("n","Zahl",0,10000,3745)+'<label class="sl">Runden auf<select id="st"><option value="10">Zehner</option><option value="100" selected>Hunderter</option><option value="1000">Tausender</option></select></label><div id="out"></div>',run:()=>{const draw=()=>{const n=+el("#n").value,s=+el("#st").value,dig=Math.floor(n%s/(s/10));el("#nv").textContent=F(n);el("#out").innerHTML=`<p class="res">${F(n)} ≈ ${F(Math.round(n/s)*s)}</p><p>Entscheidende Ziffer: <b>${dig}</b> → ${dig>=5?"aufrunden ⬆":"abrunden ⬇"}</p>`};el("#n").oninput=el("#st").onchange=draw;draw()}}},
 "I.5":{a:"Ein Aufzug: Stockwerk 0 ist das Erdgeschoss, −1 und −2 sind der Keller.",
  w:["Morgens sind es −4 °C, mittags 9 Grad mehr.","Start bei −4.","4 Schritte bringen dich bis 0.","Es bleiben noch 9 − 4 = 5 Schritte.","Mittags sind es +5 °C."],
- x:{html:range("t","Temperatur in °C",-20,30,-6)+'<div id="out"></div>',run:()=>bind(["t"],t=>`<p class="res">${t<=-10?"🥶":t<0?"❄️":t===0?"🧊":t<18?"🌤️":"🥵"} ${F(t)} °C</p>`+jump(0,t,-20,30)+`<p>Gegenzahl: <b>${F(-t||0)}</b> · ${t<0?"unter null (negativ)":t>0?"über null (positiv)":"weder positiv noch negativ"}</p>`)}},
+ x:{html:range("t","Temperatur in °C",-20,30,-6)+'<div id="out"></div>',run:()=>bind(["t"],t=>`<p class="res">${t<=-10?"🥶":t<0?"❄":t===0?"🧊":t<18?"🌤":"🥵"} ${F(t)} °C</p>`+jump(0,t,-20,30)+`<p>Gegenzahl: <b>${F(-t||0)}</b> · ${t<0?"unter null (negativ)":t>0?"über null (positiv)":"weder positiv noch negativ"}</p>`)}},
 "I.6":{a:"Auf dem Konto sind 3 € Schulden besser als 8 € Schulden. Darum ist −3 größer als −8.",
  w:["Was ist größer: −12 oder −7?","Denk an die Zahlengerade.","−7 liegt weiter rechts als −12.","Also: −7 > −12."],
  x:{html:range("a","Zahl A",-10,10,-8)+range("b","Zahl B",-10,10,-3)+'<div id="out"></div>',run:()=>bind(["a","b"],(a,b)=>numline(-10,10,[a,b]).replace(/<text[^>]*>−?\d*[13579]<\/text>/g,"")+`<p class="res">${F(a)} ${a<b?"<":a>b?">":"="} ${F(b)}</p><p>|${F(a)}| = ${Math.abs(a)} · |${F(b)}| = ${Math.abs(b)}</p>`)}},
@@ -76,7 +76,7 @@ const plainTopic=topic;
 topic=function(key){
  plainTopic(key);const x=EXTRA[key],warn=el(".card.warn");if(!x||!warn)return;
  el(".card.kurz").insertAdjacentHTML("afterend",`<div class="card idea"><h3>💡 Stell dir vor</h3>${x.a}</div>`);
- warn.insertAdjacentHTML("beforebegin",`<div class="card"><h3>👣 Schritt für Schritt</h3><b>${x.w[0]}</b><ol id="steps"></ol><button class="btn alt" id="more">Ersten Schritt zeigen</button></div><div class="card play"><h3>🕹️ Ausprobieren</h3>${x.x.html}</div>`);
+ warn.insertAdjacentHTML("beforebegin",`<div class="card"><h3>👣 Schritt für Schritt</h3><b>${x.w[0]}</b><ol id="steps"></ol><button class="btn alt" id="more">Ersten Schritt zeigen</button></div><div class="card play"><h3>🕹 Ausprobieren</h3>${x.x.html}</div>`);
  let i=1;el("#more").onclick=()=>{el("#steps").insertAdjacentHTML("beforeend",`<li>${x.w[i++]}</li>`);if(i>=x.w.length)el("#more").remove();else el("#more").textContent="Nächster Schritt"};
  x.x.run();
  /* Beispiele erst selbst überlegen */
@@ -91,11 +91,11 @@ function finish(icon,title,text,again,xp){addXP(xp);show(`<div class="card cente
 const GAMES={
 zeit(){
  const list=plan(done());let k=0,score=0,left=60,task,truth,locked=false;
- show(head("⏱️ Stimmt das?")+`<div class="bar"><i id="time" style="width:100%"></i></div><div class="card q"><div id="qq"></div></div><div class="opts"><button class="opt" id="yes">✓ Stimmt</button><button class="opt" id="no">✕ Falsch</button></div><p class="center res" id="msg"></p>`);
+ show(head("⏱ Stimmt das?")+`<div class="bar"><i id="time" style="width:100%"></i></div><div class="card q"><div id="qq"></div></div><div class="opts"><button class="opt" id="yes">✓ Stimmt</button><button class="opt" id="no">✕ Falsch</button></div><p class="center res" id="msg"></p>`);
  const next=()=>{task=list[k++%list.length].t.g();truth=Math.random()<.5;const shown=truth?task.a:P(task.o.filter(o=>o!==task.a));el("#qq").innerHTML=`${task.q}<br><span class="claim">Antwort: ${shown}</span>`;el("#info").textContent=`⭐ ${score} · ${left} s`;locked=false};
  const pick=v=>{if(locked)return;locked=true;const ok=v===truth;if(ok)score++;else left=Math.max(0,left-3);el("#msg").textContent=ok?"✓ Richtig":`✕ Die richtige Antwort ist ${task.a} (−3 s)`;setTimeout(()=>{if(el("#msg")&&left>0)next()},ok?300:1200)};
  el("#yes").onclick=()=>pick(true);el("#no").onclick=()=>pick(false);next();
- window.tick=setInterval(()=>{left=Math.max(0,left-1);el("#time").style.width=left/.6+"%";el("#info").textContent=`⭐ ${score} · ${left} s`;if(!left){clearInterval(window.tick);finish("⏱️","Zeit um!",`${score} richtig in 60 Sekunden.`,GAMES.zeit,score*5)}},1000);
+ window.tick=setInterval(()=>{left=Math.max(0,left-1);el("#time").style.width=left/.6+"%";el("#info").textContent=`⭐ ${score} · ${left} s`;if(!left){clearInterval(window.tick);finish("⏱","Zeit um!",`${score} richtig in 60 Sekunden.`,GAMES.zeit,score*5)}},1000);
 },
 memory(){
  const list=done(),pairs=[],used=new Set;
@@ -117,7 +117,7 @@ ordnen(){
 schatz(){
  let round=0,hits=0;const min=stand.pos>=4?-4:0;
  const next=()=>{const goal=[R(min,min?4:6),R(min,min?4:6)];let open=true;
-  show(head("🏴‍☠️ Schatzsuche",`${round+1} / 5`)+`<div class="card center">Der Schatz liegt bei <b class="res">S(${F(goal[0])}|${F(goal[1])})</b></div><div class="card"><div id="map"></div><button class="btn" id="nx" hidden>Weiter →</button></div>`);
+  show(head("🏴‍☠ Schatzsuche",`${round+1} / 5`)+`<div class="card center">Der Schatz liegt bei <b class="res">S(${F(goal[0])}|${F(goal[1])})</b></div><div class="card"><div id="map"></div><button class="btn" id="nx" hidden>Weiter →</button></div>`);
   const draw=board(el("#map"),min,(x,y)=>{if(!open)return;open=false;const ok=x===goal[0]&&y===goal[1];if(ok)hits++;setTimeout(()=>{if(!el("#map"))return;if(!ok)draw(goal,"");el("#map .res").textContent=ok?"💰 Gefunden!":`Daneben! Du warst bei (${F(x)}|${F(y)}). Der Kreis zeigt den Schatz.`},0);el("#map").querySelector(".grid").style.pointerEvents="none";el("#nx").hidden=false});
   el("#nx").onclick=()=>++round<5?next():finish("💰",`${hits} von 5 Schätzen`,"Erst nach rechts oder links, dann nach oben oder unten.",GAMES.schatz,hits*20);};
  next();

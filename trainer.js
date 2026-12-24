@@ -19,7 +19,7 @@ const beep=ok=>window.DuoSound&&window.DuoSound(ok);
 function run(opts){
  const {host,title,tasks}=opts,safe=s=>opts.html?String(s):esc(s);
  const queue=tasks.map(t=>({t,mode:t.mode||opts.mode,repeat:false}));let done=0,good=0,streak=0;const wrong=[];
- const hearts=()=>opts.hearts&&window.Wallet?" ❤️"+Wallet.hearts():"";
+ const hearts=()=>opts.hearts&&window.Wallet?" ❤"+Wallet.hearts():"";
  function modeFor(item){
   let m=item.mode;const t=item.t;
   if(m==="mix")m=["wahl","tippen","wf",...(opts.extra||[])][R(3+(opts.extra||[]).length)];
@@ -80,7 +80,7 @@ function run(opts){
   if(mode==="hoeren")speak(t.say);
  }
  function noHearts(){
-  host.innerHTML=`<div class="t-end"><div class="big">💔</div><h2>Keine Herzen mehr</h2><p>Alle 30 Minuten kommt eins zurück. Eine Übungsrunde im Trainingsraum gibt dir auch eins.</p><button class="btn" data-buy ${Wallet.get().gems<30?"disabled":""}>Auffüllen für 30 💎</button><a class="back" href="uebung.html">🏋️ Herz verdienen</a> <button class="back" data-exit>Beenden</button></div>`;
+  host.innerHTML=`<div class="t-end"><div class="big">💔</div><h2>Keine Herzen mehr</h2><p>Alle 30 Minuten kommt eins zurück. Eine Übungsrunde im Trainingsraum gibt dir auch eins.</p><button class="btn" data-buy ${Wallet.get().gems<30?"disabled":""}>Auffüllen für 30 💎</button><a class="back" href="uebung.html">🏋 Herz verdienen</a> <button class="back" data-exit>Beenden</button></div>`;
   host.onclick=e=>{if(e.target.closest("[data-buy]")&&Wallet.spend(30)){Wallet.gainHeart(5);next()}else if(e.target.closest("[data-exit]"))opts.onExit()};
  }
  function end(){

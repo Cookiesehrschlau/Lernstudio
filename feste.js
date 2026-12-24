@@ -5,14 +5,14 @@
 function ostern(j){const a=j%19,b=Math.floor(j/100),c=j%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;return new Date(j,Math.floor(n/31)-1,n%31+1)}
 const F={
  silvester:["Guten Rutsch und frohes neues Jahr!","#6d5dfc",["🎆","✨","🎉"]],
- valentin:["Schönen Valentinstag!","#e0457b",["❤️","💕","🌹"]],
+ valentin:["Schönen Valentinstag!","#e0457b",["❤","💕","🌹"]],
  fasching:["Helau und Alaaf!","#d946ef",["🎈","🎊","🥳"]],
  ostern:["Frohe Ostern!","#16a34a",["🥚","🐰","🌷"]],
- pfingsten:["Schöne Pfingsten!","#0891b2",["🌸","🕊️","🌿"]],
- einheit:["Schönen Tag der Deutschen Einheit!","#b91c1c",["🇩🇪","✨"]],
+ pfingsten:["Schöne Pfingsten!","#0891b2",["🌸","🕊","🌿"]],
+ einheit:["Schönen Tag der Deutschen Einheit!","#b91c1c",["","✨"]],
  halloween:["Happy Halloween!","#ea580c",["🎃","👻","🦇"]],
  nikolaus:["Schönen Nikolaustag!","#c62828",["🎅","🥾","🍊"]],
- weihnachten:["Frohe Weihnachten!","#c62828",["❄️","❄️","🎄","⭐"]]
+ weihnachten:["Frohe Weihnachten!","#c62828",["❄","❄","🎄","⭐"]]
 };
 function welches(d=new Date()){
  const j=d.getFullYear(),m=d.getMonth()+1,t=d.getDate(),o=Math.round((new Date(j,m-1,t)-ostern(j))/864e5);

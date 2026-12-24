@@ -5,11 +5,11 @@ const cfg=Object.assign({art:"mix",anzahl:10,themen:[]},load("lernstudio-mathe-t
 const misses=()=>load("lernstudio-mathe-fehler",{});
 const keep=()=>store("lernstudio-mathe-training",cfg);
 const done=()=>ALL.filter((x,i)=>i<=stand.pos);
-const ARTEN=[["mix","🎲","Gemischt"],["wahl","👆","Auswählen"],["tippen","⌨️","Eintippen"],["wf","⚖️","Stimmt das?"]];
+const ARTEN=[["mix","🎲","Gemischt"],["wahl","👆","Auswählen"],["tippen","⌨","Eintippen"],["wf","⚖","Stimmt das?"]];
 function menu(msg=""){
  const list=done(),keys=list.map(x=>x.key),m=misses(),weak=keys.filter(k=>m[k]>0).sort((a,b)=>m[b]-m[a]).slice(0,4);
  cfg.themen=cfg.themen.filter(k=>keys.includes(k));if(!cfg.themen.length)cfg.themen=[keys[keys.length-1]];
- show(`<button class="back" data-go="">← Zurück</button><h2>🏋️ Trainingsraum</h2>
+ show(`<button class="back" data-go="">← Zurück</button><h2>🏋 Trainingsraum</h2>
  <h3 class="step">1. Welche Themen?</h3>
  <div class="seg"><button data-pick="neu">Neuestes</button><button data-pick="alle">Alle</button><button data-pick="weak" ${weak.length?"":"disabled"}>Meine Fehler</button></div>
  <div class="chipset">${list.map(x=>`<button class="chip ${cfg.themen.includes(x.key)?"on":""}" data-th="${x.key}">${x.key} ${x.t.t}</button>`).join("")}</div>
@@ -65,7 +65,7 @@ home=function(){
  const games=view.querySelector(".games")?.closest(".card");
  const lernen=[...view.querySelectorAll("h2.ch,.list,.chgame")];
  const bar=document.createElement("div");bar.className="tabs";
- bar.innerHTML=`<button data-tab="lernen"><span>📖</span>Lernen</button><button data-go="g/train"><span>🏋️</span>Trainieren</button><button data-tab="spiele"><span>🎮</span>Spiele</button>`;
+ bar.innerHTML=`<button data-tab="lernen"><span>📖</span>Lernen</button><button data-go="g/train"><span>🏋</span>Trainieren</button><button data-tab="spiele"><span>🎮</span>Spiele</button>`;
  view.querySelector(".hero").after(bar);
  const apply=()=>{lernen.forEach(e=>e.hidden=tab!=="lernen");if(games)games.hidden=tab!=="spiele";bar.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))};
  bar.onclick=e=>{const b=e.target.closest("[data-tab]");if(b){tab=b.dataset.tab;apply()}};

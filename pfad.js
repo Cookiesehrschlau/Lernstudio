@@ -82,12 +82,12 @@ function renderAbfrage(){
  const s=Wallet.get(),p=progress(),due=Object.values(p).filter(x=>x.due&&x.due<=Wallet.day()).length,mt=load("lernstudio-mathe-test",null);
  const week=[...Array(7)].map((_,k)=>{const d=new Date();d.setDate(d.getDate()-6+k);const pct=s.abfragen[d.toLocaleDateString("sv-SE")];return `<div>${d.toLocaleDateString("de-DE",{weekday:"short"})}<i>${pct===undefined?"·":pct>=80?"⭐":"✓"}</i></div>`}).join("");
  view.innerHTML=`<h2>📅 Tagesabfrage</h2><div class="card2"><div class="days">${week}</div><small>✓ gemacht · ⭐ mindestens 80 %. Am 7. Tag in Folge gibt es 30 💎 extra.</small></div>
- <div class="card2"><h3>🇬🇧 Englisch</h3><p>15 Aufgaben: fällige Wörter (${due}), deine Wackelkandidaten und 3 Grammatikfragen.</p><button class="btn" data-go>${Wallet.day() in s.abfragen?"Nochmal üben":"Abfrage starten"}</button></div>
+ <div class="card2"><h3> Englisch</h3><p>15 Aufgaben: fällige Wörter (${due}), deine Wackelkandidaten und 3 Grammatikfragen.</p><button class="btn" data-go>${Wallet.day() in s.abfragen?"Nochmal üben":"Abfrage starten"}</button></div>
  <div class="card2"><h3>➗ Mathe</h3><p>${mt&&mt.date===Wallet.day()?`Heute erledigt ✓ ${mt.right} von 10`:"Gemischte Aufgaben zu deinem Stand und deinen Fehlerthemen."}</p><a class="back" href="mathe.html#spiel/test">Mathe-Abfrage öffnen</a></div>`;
  view.onclick=e=>{if(e.target.closest("[data-go]"))startAbfrage()};
 }
 /* ---------- Belohnungen und Shop ---------- */
-const SHOP=[["herzen","❤️","Herzen auffüllen","Alle 5 Herzen sofort zurück",30],["freeze","🧊","Serien-Schutz","Rettet deine Serie an einem verpassten Tag (höchstens 2)",100],
+const SHOP=[["herzen","❤","Herzen auffüllen","Alle 5 Herzen sofort zurück",30],["freeze","🧊","Serien-Schutz","Rettet deine Serie an einem verpassten Tag (höchstens 2)",100],
  ["brett-gruen","🟩","Schachbrett Grün","Dein Startbrett",0],["brett-holz","🟫","Schachbrett Holz","Warmes Holz-Design",80],["brett-blau","🟦","Schachbrett Ozean","Kühles Blau",80],["brett-lila","🟪","Schachbrett Galaxie","Lila für Profis",150]];
 function renderShop(){
  const s=Wallet.get(),chest=s.chest===Wallet.day();

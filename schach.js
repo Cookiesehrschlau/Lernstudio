@@ -36,7 +36,7 @@ function ask(msg){
   const local=()=>setTimeout(()=>{if(id===seq)done(Engine.handle(msg))},60);
   if(noWorker)return local();
   try{
-   if(!worker){worker=new Worker("chess-engine.js?v=2.8");worker.onmessage=e=>{if(waiting&&e.data.id===waiting.id){const w=waiting;waiting=null;w.done(e.data)}};
+   if(!worker){worker=new Worker("chess-engine.js?v=2.9");worker.onmessage=e=>{if(waiting&&e.data.id===waiting.id){const w=waiting;waiting=null;w.done(e.data)}};
     worker.onerror=()=>{noWorker=true;worker=null;const w=waiting;waiting=null;if(w)w.local()}}
    waiting={id,done,local};worker.postMessage(msg);
   }catch(e){noWorker=true;local()}
@@ -109,7 +109,7 @@ function menu(){
  if(tab==="ana")body=`<div class="card2" data-chesscom></div><div class="card2"><p>Schau dir deine Partie mit Bewertungsbalken, Zug-Noten und Genauigkeit an.</p>
    <button class="btn" data-ana="last" ${get("lernstudio-schach-letzte",null)?"":"disabled"}>Letzte Partie analysieren</button><button class="btn secondary" data-ana="free">Freies Analysebrett</button></div>
    <div class="card2"><h3>Partie einfügen</h3><label>Weiß<input data-pn="w" maxlength="20" placeholder="Name"></label><label>Schwarz<input data-pn="b" maxlength="20" placeholder="Name"></label><textarea rows="4" placeholder="PGN oder Züge, z. B. 1. e4 e5 2. Nf3 Nc6"></textarea><p class="t-msg"></p><button class="btn" data-ana="pgn">Analysieren</button></div>`;
- view.innerHTML=`<div class="card2 rating"><span>♟️</span><div><b>Deine Elo: ${stats.elo}</b><small>${stats.wins} Siege · ${stats.draws} Remis · ${stats.losses} Niederlagen</small></div></div>
+ view.innerHTML=`<div class="card2 rating"><span>♟</span><div><b>Deine Elo: ${stats.elo}</b><small>${stats.wins} Siege · ${stats.draws} Remis · ${stats.losses} Niederlagen</small></div></div>
   <button class="btn secondary" data-look>🎨 Brett und Figuren</button>
   ${saved&&!saved.result?'<button class="btn" data-resume>▶ Laufende Partie fortsetzen</button>':""}
   <div class="seg">${[["bot","🤖 Gegen Bot"],["two","👥 Zu zweit"],["ana","🔍 Analyse"]].map(([k,n])=>`<button data-tab="${k}" class="${tab===k?"on":""}">${n}</button>`).join("")}</div>${body}`;
@@ -134,7 +134,7 @@ function menu(){
    openAnalysis({white:$('[data-pn="w"]').value.trim()||"Weiß",black:$('[data-pn="b"]').value.trim()||"Schwarz",moves:r.moves});
   }};
 }
-const LAYOUTS=[["neben","↔️","Nebeneinander","Das Brett bleibt stehen, Weiß unten"],["gegen","🔃","Gegenüber am Tisch","Handy flach hinlegen: Schwarz steht für die andere Seite richtig herum"],["drehen","🔄","Brett dreht sich","Nach jedem Zug dreht sich das Brett zum nächsten Spieler"]];
+const LAYOUTS=[["neben","↔","Nebeneinander","Das Brett bleibt stehen, Weiß unten"],["gegen","🔃","Gegenüber am Tisch","Handy flach hinlegen: Schwarz steht für die andere Seite richtig herum"],["drehen","🔄","Brett dreht sich","Nach jedem Zug dreht sich das Brett zum nächsten Spieler"]];
 
 /* ---------- Partie ---------- */
 let G=null,timer=0,preTimer=0;
@@ -144,7 +144,7 @@ function newGame(cfg){const old=get("lernstudio-schach-partie",null);
  if(old&&!old.result&&old.moves.length>1)ask2("Die laufende Partie wird verworfen. Neue Partie starten?","Neue Partie starten",start);else start()}
 /* Rückfrage im Stil der App statt des Browser-Fensters */
 /* Rückfragen im App-Stil statt der grauen Browser-Fenster. Ohne „yes“ ist es nur ein Hinweis. */
-function ask2(text,yes,done,{icon="♟️",title="",no="Abbrechen",red=false}={}){
+function ask2(text,yes,done,{icon="♟",title="",no="Abbrechen",red=false}={}){
  const o=document.createElement("div");o.className="look-over";
  o.innerHTML=`<div class="look-box ask" role="dialog" aria-modal="true"><div class="ask-icon">${icon}</div>${title?`<h3>${title}</h3>`:""}<p>${text}</p>${yes?`<button type="button" class="btn${red?" red":""}" data-yes>${yes}</button>`:""}<button type="button" class="${yes?"back":"btn"}" data-no>${no}</button></div>`;
  o.onclick=e=>{e.stopPropagation();const b=e.target.closest("button");if(e.target===o||b)o.remove();if(b&&b.hasAttribute("data-yes"))done()};
@@ -159,7 +159,7 @@ function openGame(data){
  let flip=bot?g.human<0:false,busy=false;
  if(!bot&&prefs.layout==="drehen")flip=chess.turn<0;
  document.body.classList.add("playing");
- view.innerHTML=`<div class="g-top"><button class="back" data-menu>← Menü</button>${bot?"":`<select data-layout aria-label="Sitzordnung">${LAYOUTS.map(([k,i,n])=>`<option value="${k}">${i} ${n}</option>`).join("")}</select>`}<button class="back" data-flip aria-label="Brett drehen">⇅</button><button class="back" data-look aria-label="Einstellungen">⚙️</button></div>
+ view.innerHTML=`<div class="g-top"><button class="back" data-menu>← Menü</button>${bot?"":`<select data-layout aria-label="Sitzordnung">${LAYOUTS.map(([k,i,n])=>`<option value="${k}">${n}</option>`).join("")}</select>`}<button class="back" data-flip aria-label="Brett drehen">⇅</button><button class="back" data-look aria-label="Einstellungen">⚙</button></div>
   <div class="who" data-side="top"></div><div class="boardbox"><div></div></div><div class="who" data-side="bottom"></div>
   <p class="movelist"></p><div class="t-row">${bot?'<button class="back" data-undo>↶ Zurücknehmen</button>':'<button class="back" data-undo>↶ Zug zurück</button>'}<button class="back" data-draw>½ Remis</button><button class="back" data-resign>🏳 Aufgeben</button></div><div class="result"></div>`;
  const box=$(".boardbox"),boardEl=box.firstElementChild;
@@ -268,7 +268,7 @@ function openGame(data){
   }
   else if(b.hasAttribute("data-resign")){
    const loser=bot?g.human:chess.turn;
-   ask2(`${esc(loser>0?g.white:g.black)}, willst du wirklich aufgeben?`,"Aufgeben",()=>{if(G===g&&!g.result)finish(loser>0?"0-1":"1-0","Aufgabe")},{icon:"🏳️",title:"Schon aufgeben?",no:"Weiterspielen",red:true});
+   ask2(`${esc(loser>0?g.white:g.black)}, willst du wirklich aufgeben?`,"Aufgeben",()=>{if(G===g&&!g.result)finish(loser>0?"0-1":"1-0","Aufgabe")},{icon:"🏳",title:"Schon aufgeben?",no:"Weiterspielen",red:true});
   }
   else if(b.hasAttribute("data-review"))openAnalysis({white:g.white,black:g.black,moves:[...g.moves]});
   else if(b.hasAttribute("data-again"))newGame(bot?{mode:"bot",bot:g.bot,human:g.human,white:g.white,black:g.black}:{mode:"two",white:g.black,black:g.white});
@@ -304,7 +304,7 @@ function openAnalysis(data){
  const evals=new Map,classes=new Map,key=i=>a.moves.slice(0,i).join(" "),st={sel:null};
  let pos=0,flip=data.flip??false,running=false,round=0;
  document.body.classList.add("playing");
- view.innerHTML=`<div class="g-top"><button class="back" data-menu>← Menü</button><select data-power aria-label="Rechenzeit"><option value="schnell">⚡ Schnell</option><option value="normal">⚖️ Normal</option><option value="tief">🔬 Gründlich</option></select><button class="back" data-flip aria-label="Brett drehen">⇅</button><button class="back" data-look aria-label="Einstellungen">⚙️</button></div>
+ view.innerHTML=`<div class="g-top"><button class="back" data-menu>← Menü</button><select data-power aria-label="Rechenzeit"><option value="schnell">⚡ Schnell</option><option value="normal">⚖ Normal</option><option value="tief">🔬 Gründlich</option></select><button class="back" data-flip aria-label="Brett drehen">⇅</button><button class="back" data-look aria-label="Einstellungen">⚙</button></div>
   <div class="who" data-side="top"></div><div class="ana"><div class="evalbar"><i></i><b></b></div><div class="boardbox"><div></div></div></div><div class="who" data-side="bottom"></div>
   <p class="verdict"></p><div class="nav"><button class="back" data-go="start">⏮</button><button class="back" data-go="-1">◀</button><button class="back" data-go="1">▶</button><button class="back" data-go="end">⏭</button></div>
   <p class="movelist"></p><div class="progress"></div><div class="summary"></div><p class="hint"><span class="engine-note">Stockfish wird geladen …</span> Die Noten können von chess.com abweichen. Du kannst auf dem Brett auch andere Züge ausprobieren. <a href="stockfish-LIZENZ.txt">Lizenz</a></p>`;

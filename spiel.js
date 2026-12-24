@@ -42,7 +42,7 @@ const bar=document.createElement("nav");bar.className="botnav";
 const hud=document.createElement("a");hud.className="hudbar";hud.href="pfad.html#shop";
 function paint(){
  const s=view(),streak=window.Profil?Profil.get().streak:0;
- hud.innerHTML=`<span>🔥 ${streak}</span><span>💎 ${s.gems===Infinity?"∞":s.gems}</span><span>❤️ ${s.hearts}</span><span>${s.freeze?"🧊 "+s.freeze:""}</span>`;
+ hud.innerHTML=`<span>🔥 ${streak}</span><span>💎 ${s.gems===Infinity?"∞":s.gems}</span><span>❤ ${s.hearts}</span><span>${s.freeze?"🧊 "+s.freeze:""}</span>`;
  const open=W.quests().filter(q=>q.done&&!q.claimed).length+(s.chest!==day()?1:0),cur=here+location.hash;
  bar.innerHTML=items.map(([h,i,n])=>{const on=h===cur||(h===here&&!items.some(x=>x[0]===cur));return `<a href="${h}" class="${on?"on":""}"><span>${i==="kalender"?Symbole.kalender():Symbole[i]}${n==="Shop"&&open?'<i class="dot"></i>':""}</span>${n}</a>`}).join("");
 }

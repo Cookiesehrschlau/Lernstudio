@@ -78,3 +78,17 @@ html body{background-attachment:scroll;background-repeat:no-repeat;position:rela
 html body .fx-bg{position:absolute}
 /* Schnee und Co. wandern ebenfalls mit, damit oben nichts hängen bleibt */
 #feste{position:absolute;bottom:auto;height:100vh;height:100dvh}
+/* Mehr Leben, wie bei Duolingo */
+:is(.pick-emoji,.tile .symbol,.spiel-karte>span,.ask-icon,.frage-icon,.hero-icon){display:inline-block;animation:wippen 2.6s ease-in-out infinite}
+:is(.pick,.tile,.spiel-karte):nth-child(2n)>:is(.pick-emoji,.symbol,span:first-child){animation-delay:-1.3s}
+@keyframes wippen{0%,70%,100%{transform:none}76%{transform:translateY(-7px) rotate(-8deg) scale(1.1)}84%{transform:translateY(0) rotate(6deg)}92%{transform:rotate(-3deg)}}
+:is(.pick,.tile,.card2,.bots>button){border-bottom-width:5px}
+:is(.pick,.tile,.bots>button):active{transform:translateY(3px)!important;border-bottom-width:2px}
+.btn:not(.alt,.secondary){position:relative;overflow:hidden}
+.btn:not(.alt,.secondary,:disabled)::after{content:"";position:absolute;top:0;bottom:0;width:40px;left:-70px;background:rgba(255,255,255,.28);transform:skewX(-20deg);animation:glanz 4s ease-in-out infinite}
+@keyframes glanz{0%,65%{left:-70px}90%,100%{left:115%}}
+.hudbar span{display:inline-block;transition:transform .2s}.hudbar:active span{transform:scale(1.25)}
+body.neu .hudbar span{animation:appHops .6s ease .2s}
+.bar>i,.progress-line span,.bar>span{transition:width .6s cubic-bezier(.3,1.4,.5,1)!important}
+.konfetti{position:fixed;z-index:95;width:9px;height:13px;border-radius:3px;pointer-events:none;animation:konfetti 1.3s cubic-bezier(.2,.6,.5,1) forwards}
+@keyframes konfetti{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
