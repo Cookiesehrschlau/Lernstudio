@@ -56,6 +56,16 @@ function open(changed){
  render();
 }
 window.Einstellungen={open,name};
+/* Hinweise und Rückfragen im App-Stil */
+function dialog(text,yes,done){
+ const o=overlay();o.classList.add("frage");
+ o.innerHTML=`<div class="look-box" role="dialog" aria-modal="true"><div class="frage-icon">${yes?"🤔":"💡"}</div><p>${esc(text)}</p>${yes?`<button type="button" class="btn" data-yes>${yes}</button>`:""}<button type="button" class="${yes?"frage-no":"btn"}" data-no>${yes?"Abbrechen":"Alles klar"}</button></div>`;
+ o.onclick=e=>{e.stopPropagation();const b=e.target.closest("button");if(!b&&e.target!==o)return;o.remove();if(b&&b.hasAttribute("data-yes"))done()};
+}
+window.Dialog={info:t=>dialog(t),ask:dialog};
+/* App-Gefühl: Antippen reagiert sofort, und die Seite lädt auch ohne Netz */
+addEventListener("touchstart",()=>{},{passive:true});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 /* vorhandene Zahnräder öffnen dieses Fenster; wo keins ist, kommt eins oben rechts dazu */
 addEventListener("click",e=>{if(e.target.closest("#settingsToggle,#gear,.einst-knopf")){e.preventDefault();e.stopPropagation();open()}},true);
 if(!$("settingsToggle")&&!$("gear")){

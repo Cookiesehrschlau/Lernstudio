@@ -202,9 +202,10 @@ body:has(#settingsPanel:not(.hidden)) #settingsToggle{transform:rotate(60deg)}
 .phase-box{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:18px;margin-bottom:22px;box-shadow:var(--shadow)}.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}.phases span{background:var(--surface2);border-radius:12px;padding:8px;text-align:center;font-size:12px}.phases b{display:block;font-size:20px}.phase-box .btn{width:100%}.phase-box .btn:disabled{opacity:.5}
 a.tile.train{grid-column:1/-1;text-decoration:none;color:inherit;display:block}
 </style>
-<link rel="stylesheet" href="duo.css?v=2.1">
-<link rel="stylesheet" href="spiel.css?v=2.1">
-<link rel="stylesheet" href="figuren.css?v=2.1">
+<link rel="stylesheet" href="duo.css?v=2.2">
+<link rel="stylesheet" href="spiel.css?v=2.2">
+<link rel="stylesheet" href="figuren.css?v=2.2">
+<link rel="stylesheet" href="app.css?v=2.2">
 </head>
 <body>
 <div class="fx-bg" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -283,10 +284,10 @@ a.tile.train{grid-column:1/-1;text-decoration:none;color:inherit;display:block}
   <div class="panel"><div class="eyebrow">Coming soon</div><h2>Hier entsteht dein Lernassistent.</h2><p>Es ist bewusst keine KI-Simulation eingebaut. Für diesen Bereich ist aktuell keine Funktion aktiviert.</p></div>
 </section>
 </main>
-<script src="spiel.js?v=2.1"></script>
-<script src="profil.js?v=2.1"></script>
-<script src="version.js?v=2.1"></script>
-<script src="duo.js?v=2.1"></script>
+<script src="spiel.js?v=2.2"></script>
+<script src="profil.js?v=2.2"></script>
+<script src="version.js?v=2.2"></script>
+<script src="duo.js?v=2.2"></script>
 <script>
 (async()=>{
 let VOCAB;
@@ -340,8 +341,8 @@ document.addEventListener("pointerdown",e=>{if(!panel.contains(e.target)&&!toggl
 el("swatches").innerHTML=THEMES.map(t=>`<button class="swatch" title="${t.n}" aria-label="${t.n}" data-color="${t.c}" style="background:${t.c}"></button>`).join("");
 el("swatches").onclick=e=>{const b=e.target.closest(".swatch");if(b)setDesign({theme:b.dataset.color});};
 el("lightMode").onclick=()=>setDesign({dark:false});el("darkMode").onclick=()=>setDesign({dark:true});
-el("resetSettings").onclick=()=>{if(confirm("Design und Einstellungen auf Standard zurücksetzen?"))setDesign({theme:"#0f9f77",dark:false});};
-el("resetProgress").onclick=()=>{if(!confirm("Wirklich alle Lernstatistiken und Vokabelfortschritte zurücksetzen?"))return;try{const st=JSON.parse(localStorage.getItem("gl1-state")||"null");if(st){st.progress={};st.lastSessions=[];st.grammar={};localStorage.setItem("gl1-state",JSON.stringify(st));}}catch(e){}alert("Lernfortschritt wurde zurückgesetzt.");};
+el("resetSettings").onclick=()=>{Dialog.ask("Design auf Standard zurücksetzen?","Zurücksetzen",()=>setDesign({theme:"#0f9f77",dark:false}));};
+el("resetProgress").onclick=()=>Dialog.ask("Wirklich alle Lernstatistiken und Vokabelfortschritte zurücksetzen?","Zurücksetzen",()=>{try{const st=JSON.parse(localStorage.getItem("gl1-state")||"null");if(st){st.progress={};st.lastSessions=[];st.grammar={};localStorage.setItem("gl1-state",JSON.stringify(st));}}catch(e){}Dialog.info("Lernfortschritt wurde zurückgesetzt.");});
 applyDesign();}
 const course=await chooseCourse();
 try{const r=await fetch(course.vocab);if(!r.ok)throw new Error(r.status);VOCAB=await r.json();}
@@ -398,7 +399,7 @@ function phaseCard(){
 }
 function updateHero(){if(byId)phaseCard();const tot=VOCAB.filter(v=>v.de).length,l=Object.values(state.progress||{}).filter(p=>p.learned).length;$("#heroStats").textContent=l?`${l} von ${tot.toLocaleString("de-DE")} Vokabeln sicher gelernt. Weiter so!`:`${tot.toLocaleString("de-DE")} Vokabeln und ${GRAMMAR.length||37} Grammatikthemen warten auf dich.`;}
 function setup(){applyTheme();$("#brandSub").textContent=`${course.subject.name} · ${course.name}`;$("#heroCourse").textContent=`${course.subject.name} · ${course.name} · ${course.book}`;$("#switchCourse").onclick=()=>location.reload();updateHero();$("#homeVocabMeta").textContent=`${VOCAB.filter(v=>v.de).length.toLocaleString("de-DE")} lernbare Einträge · Vokabeln auswählen →`;$("#unitFilter").innerHTML='<option value="">Alle Seiten</option>'+groups.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join("");renderTree();updateGrammarMeta();}
-$("#resetProgress").onclick=()=>{if(confirm("Wirklich alle Lernstatistiken und Vokabelfortschritte zurücksetzen?")){state.progress={};state.lastSessions=[];state.grammar={};save();updateGrammarMeta();alert("Lernfortschritt wurde zurückgesetzt.");}};
+$("#resetProgress").onclick=()=>Dialog.ask("Wirklich alle Lernstatistiken und Vokabelfortschritte zurücksetzen?","Zurücksetzen",()=>{state.progress={};state.lastSessions=[];state.grammar={};save();updateGrammarMeta();Dialog.info("Lernfortschritt wurde zurückgesetzt.");});
 $("#selectAll").onclick=()=>setGroup(VOCAB.filter(v=>v.de).map(v=>v.id),true);$("#clearAll").onclick=()=>setGroup(VOCAB.filter(v=>v.de).map(v=>v.id),false);$("#invertAll").onclick=()=>{VOCAB.filter(v=>v.de).forEach(v=>selected.has(v.id)?selected.delete(v.id):selected.add(v.id));save();renderTree()};
 $("#unitFilter").onchange=renderTree;
 // Navigation und Lernmodus über Event-Delegation: bleibt auch nach dynamischen Updates zuverlässig.
@@ -415,7 +416,7 @@ document.addEventListener("click",e=>{
  }
 });
 $$('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===mode)));
-$("#startLearning").onclick=()=>{let chosen=[...selected].map(id=>byId.get(id)).filter(Boolean);if(!chosen.length){alert("Bitte wähle zuerst Vokabeln aus.");return;}if(chosen.some(v=>!v.de)){alert("In deiner Auswahl sind Einträge ohne deutsche Übersetzung. Entferne diese bitte vor dem Lernstart.");return;}direction=$("#direction").value;round=shuffle(chosen);queue=[...round];correct=0;wrong=0;answered=0;doneIds=new Set();answeredIds=new Set();curOpen=false;showPage("learning");$("#learningTitle").textContent=modeLabel(mode);$("#learningSubtitle").textContent=`${round.length} Vokabeln · ${direction==="en-de"?"Englisch → Deutsch":"Deutsch → Englisch"}`;nextQuestion();};
+$("#startLearning").onclick=()=>{let chosen=[...selected].map(id=>byId.get(id)).filter(Boolean);if(!chosen.length){Dialog.info("Bitte wähle zuerst Vokabeln aus.");return;}if(chosen.some(v=>!v.de)){Dialog.info("In deiner Auswahl sind Einträge ohne deutsche Übersetzung. Entferne diese bitte vor dem Lernstart.");return;}direction=$("#direction").value;round=shuffle(chosen);queue=[...round];correct=0;wrong=0;answered=0;doneIds=new Set();answeredIds=new Set();curOpen=false;showPage("learning");$("#learningTitle").textContent=modeLabel(mode);$("#learningSubtitle").textContent=`${round.length} Vokabeln · ${direction==="en-de"?"Englisch → Deutsch":"Deutsch → Englisch"}`;nextQuestion();};
 function normAns(s){return String(s||"").toLocaleLowerCase("de-DE").replace(/\([^)]*\)/g," ").replace(/[.!?¡¿„“"]/g,"").replace(/\s+/g," ").trim();}
 function answerOk(val,ans){const v=normAns(val);if(!v)return false;if(v===normAns(ans))return true;let parts=String(ans).split(/\s*(?:\/|;)\s*/);const comma=String(ans).split(/\s*,\s*/);if(comma.length>1&&comma.every(p=>p.trim().split(/\s+/).length<=3))parts=parts.flatMap(p=>p.split(/\s*,\s*/));return parts.some(p=>normAns(p)===v);}
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
@@ -565,6 +566,6 @@ setup();showPage("home");
  watch("learningContent",".empty",120);
 })();
 </script>
-<script src="figuren.js?v=2.1"></script>
-<script src="einstellungen.js?v=2.1"></script>
+<script src="figuren.js?v=2.2"></script>
+<script src="einstellungen.js?v=2.2"></script>
 </body></html>

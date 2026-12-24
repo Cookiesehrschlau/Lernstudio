@@ -1,0 +1,24 @@
+/* Damit sich die Seite wie eine App anfühlt */
+@view-transition{navigation:auto}
+html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none;scroll-behavior:smooth}
+body{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior-y:none}
+input,textarea,.movelist{-webkit-user-select:text;user-select:text}
+a,button,select,input,label,[data-s]{touch-action:manipulation}
+a,img{-webkit-user-drag:none}
+button,.botnav a,select{transition:transform .08s ease,background-color .2s,border-color .2s,opacity .2s}
+button:not(:disabled):not([data-s]):active,.botnav a:active{transform:translateY(2px) scale(.97)}
+.botnav{view-transition-name:leiste;padding-bottom:calc(5px + env(safe-area-inset-bottom))}
+::view-transition-old(root){animation:appRaus .12s ease both}
+::view-transition-new(root){animation:appRein .22s ease both}
+@keyframes appRaus{to{opacity:0}}
+@keyframes appRein{from{opacity:0;transform:translateY(10px)}}
+main>*{animation:appAuf .25s ease backwards}
+@keyframes appAuf{from{opacity:0}}
+.look-over{animation:appAuf .18s ease}
+.look-over>.look-box,.look-over>form{animation:appBlatt .28s cubic-bezier(.2,1.2,.4,1)}
+@keyframes appBlatt{from{transform:translateY(40px);opacity:0}}
+.frage .look-box{text-align:center;font-weight:800;font-size:17px}
+.frage-icon{font-size:52px;line-height:1.2}
+.frage .btn{width:100%}
+.frage-no{width:100%;margin-top:10px;padding:12px;border-radius:14px;border:2px solid var(--border);background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,::view-transition-old(root),::view-transition-new(root){animation:none!important;transition:none!important}}
