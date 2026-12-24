@@ -95,3 +95,7 @@ body.neu .hudbar span{animation:appHops .6s ease .2s}
 /* Dunkelmodus: Knöpfe ohne eigene Farbe wären sonst hellgrau mit heller Schrift (unlesbar) */
 body.dark{color-scheme:dark}
 :where(body.dark) :where(button){background-color:var(--surface2);color:var(--text)}
+/* Dunkelmodus: Schrift in der Akzentfarbe aufhellen, damit sie auf Dunkel gut lesbar ist */
+body.dark{--hell:color-mix(in srgb,var(--accent) 45%,#fff)}
+body.dark :is(.botnav a.on,.list:not(:has(div.row,[data-go^="thema/"])) .num,.tile .symbol,.tile .meta,.panel:not(.hero)>.eyebrow,span.soon,.cheat-ex,.reveal,.bots u,.who em,u,a:not([class]),.list [data-go^="thema/"].neu::before){color:var(--hell)!important}
+body.dark h2.ch.soon .rom{background:rgba(0,0,0,.35)}
