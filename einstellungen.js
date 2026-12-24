@@ -97,5 +97,16 @@ fachChip();
 let neuTimer;const neu=()=>{document.body.classList.add("neu");clearTimeout(neuTimer);neuTimer=setTimeout(()=>document.body.classList.remove("neu"),900)};
 neu();addEventListener("hashchange",neu);
 if($("home"))new MutationObserver(neu).observe($("home"),{attributeFilter:["class"]});
+/* Zieht man über den Anfang hinaus, füllt eine feste weiße Fläche genau die Lücke über der oberen Leiste.
+   (Ein an die Leiste gehängter Kasten geht nicht: iPhones malen oberhalb des Seitenanfangs nichts.) */
+const oben=document.createElement("div");oben.id="oben";oben.setAttribute("aria-hidden","true");document.body.appendChild(oben);
+let bis=0,laeuft=false;
+function luecke(){
+ const head=document.querySelector("header"),h=Math.max(0,-scrollY,head&&head.offsetParent!==null?head.getBoundingClientRect().top:0);
+ oben.style.height=h>0?h+2+"px":"0";
+ if(performance.now()<bis)requestAnimationFrame(luecke);else laeuft=false;
+}
+const folgen=()=>{bis=performance.now()+1200;if(!laeuft){laeuft=true;requestAnimationFrame(luecke)}};
+for(const e of ["scroll","touchstart","touchmove","touchend"])addEventListener(e,folgen,{passive:true});
 if(!name())welcome();
 })();
