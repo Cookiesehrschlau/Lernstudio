@@ -12,7 +12,8 @@ let G=null;
 function menu(){
  G=null;document.body.classList.remove("wordle");const s=get();
  view.innerHTML=`<h2>🎮 Spiele</h2>
- ${[["en","","Vokabel-Wordle","Errate englische Wörter aus deinem Buch"],["de","","Deutsches Wordle","Fünf Buchstaben, einfach zum Spaß"]].map(([k,i,n,d])=>`<button type="button" class="spiel-karte card2" data-start="${k}" ${k==="en"&&!EN.length?"disabled":""}><span>${i}</span><div><b>${n}</b><small>${d}</small><em>🏆 ${(s[k]||{}).won||0} gewonnen · 🔥 ${(s[k]||{}).serie||0} in Folge</em></div></button>`).join("")}`;
+ ${[["en","","Vokabel-Wordle","Errate englische Wörter aus deinem Buch"],["de","","Deutsches Wordle","Fünf Buchstaben, einfach zum Spaß"]].map(([k,i,n,d])=>`<button type="button" class="spiel-karte card2" data-start="${k}" ${k==="en"&&!EN.length?"disabled":""}><span>${i}</span><div><b>${n}</b><small>${d}</small><em>🏆 ${(s[k]||{}).won||0} gewonnen · 🔥 ${(s[k]||{}).serie||0} in Folge</em></div></button>`).join("")}<button type="button" class="spiel-karte card2" data-breakout><span>🧱</span><div><b>Breakout</b><small>Steine abräumen, einfach zum Zocken</small><em>Versuche gibt es für Juwelen</em></div></button>`;
+ view.onclick=klick;
 }
 function start(mode){
  const pool=mode==="en"?EN:DE.map(w=>({w})),last=G&&G.word.w;let word;
@@ -60,8 +61,9 @@ function key(k){
  }else if(G.now.length<n)G.now+=k;
  draw();
 }
-view.onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
- if(d.key)key(d.key);else if(d.start)start(d.start);else if(b.hasAttribute("data-menu"))menu();else if(b.hasAttribute("data-hint")){G.hint=true;draw()}};
+function klick(e){const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.key)key(d.key);else if(d.start)start(d.start);else if(b.hasAttribute("data-menu"))menu();else if(b.hasAttribute("data-hint")){G.hint=true;draw()}
+ else if(b.hasAttribute("data-breakout"))Breakout.open(view,menu)}
 addEventListener("keydown",e=>{
  if(document.querySelector(".look-over")||e.ctrlKey||e.metaKey||e.altKey||e.target.matches("input"))return;
  const k=e.key==="Enter"?"⏎":e.key==="Backspace"?"⌫":e.key.toUpperCase();

@@ -35,31 +35,41 @@ main{max-width:620px;margin:0 auto;padding:16px 14px 40px}
 @keyframes wPlopp{50%{transform:scale(1.12)}}@keyframes wDreh{0%{transform:rotateX(0)}50%{transform:rotateX(90deg);background:var(--surface);border-color:var(--muted);color:var(--text)}}
 @keyframes wWackel{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 body.wordle .hudbar{display:none}body.wordle main{padding-top:10px}body.wordle .app-version{display:none}
+.bo-start{text-align:center}.bo-bild{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:#12233a;padding:12px;border-radius:16px}
+.bo-bild i{height:10px;border-radius:3px}.bo-bild b{grid-column:3/5;height:8px;border-radius:5px;background:#eef2ff;margin-top:26px}
+.bo-zahlen{display:flex;gap:8px;margin:12px 0}.bo-zahlen div{flex:1;border:2px solid var(--border);border-radius:14px;padding:8px;font-size:12px;color:var(--muted)}.bo-zahlen b{display:block;font-size:24px;color:var(--text)}
+.bo-start .btn{width:100%}.bo-kauf{display:flex;gap:10px;margin-bottom:8px}.bo-kauf button{flex:1}
+body.breakout :is(header,.hudbar,.botnav,#feste,.app-version){display:none}body.breakout{overflow:hidden;padding-bottom:0;padding-top:env(safe-area-inset-top)}
+body.breakout main{padding:8px}
+.bo-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;text-align:center}.bo-top small{display:block;font-size:10px;color:var(--muted)}.bo-top b{font-size:20px}
+.bo-top .knapp{color:#ef4444}.bo-baelle{color:var(--accent);min-width:56px;font-size:13px}.bo-top .back{padding:8px 13px;border:2px solid var(--border);border-radius:12px;background:var(--surface)}
+canvas{display:block;margin:0 auto;border-radius:14px;touch-action:none}
 </style>
-<link rel="stylesheet" href="duo.css?v=3.1">
-<link rel="stylesheet" href="trainer.css?v=3.1">
-<link rel="stylesheet" href="spiel.css?v=3.1">
-<link rel="stylesheet" href="figuren.css?v=3.1">
-<link rel="stylesheet" href="app.css?v=3.1">
-<link rel="stylesheet" href="symbole.css?v=3.1">
+<link rel="stylesheet" href="duo.css?v=3.2">
+<link rel="stylesheet" href="trainer.css?v=3.2">
+<link rel="stylesheet" href="spiel.css?v=3.2">
+<link rel="stylesheet" href="figuren.css?v=3.2">
+<link rel="stylesheet" href="app.css?v=3.2">
+<link rel="stylesheet" href="symbole.css?v=3.2">
 </head>
 <body>
 <header><img src="icon.svg" alt=""><b>Spiele<small>Lernstudio</small></b></header>
 <main><div id="view"><p>Lädt …</p></div><p class="app-version"></p></main>
-<script src="icons.js?v=3.1"></script>
-<script src="spiel.js?v=3.1"></script>
-<script src="profil.js?v=3.1"></script>
-<script src="version.js?v=3.1"></script>
-<script src="ton.js?v=3.1"></script>
-<script src="duo.js?v=3.1"></script>
-<script src="figuren.js?v=3.1"></script>
+<script src="icons.js?v=3.2"></script>
+<script src="spiel.js?v=3.2"></script>
+<script src="profil.js?v=3.2"></script>
+<script src="version.js?v=3.2"></script>
+<script src="ton.js?v=3.2"></script>
+<script src="duo.js?v=3.2"></script>
+<script src="figuren.js?v=3.2"></script>
 <script>
 "use strict";
 {const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};const design=load("lernstudio-design",load("gl1-state",{}));
 if(/^#[0-9a-f]{6}$/i.test(design.theme))document.documentElement.style.setProperty("--accent",design.theme);document.body.classList.toggle("dark",!!design.dark)}
 </script>
-<script src="spiele.js?v=3.1"></script>
-<script src="feste.js?v=3.1"></script>
-<script src="einstellungen.js?v=3.1"></script>
+<script src="breakout.js?v=3.2"></script>
+<script src="spiele.js?v=3.2"></script>
+<script src="feste.js?v=3.2"></script>
+<script src="einstellungen.js?v=3.2"></script>
 </body>
 </html>
