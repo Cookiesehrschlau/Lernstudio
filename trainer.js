@@ -26,7 +26,7 @@ function run(opts){
   if(m==="mix")m=["wahl","tippen","wf",...(opts.extra||[])][R(3+(opts.extra||[]).length)];
   if(m==="puzzle"&&!/^[A-Za-z' -]{3,14}$/.test(t.a))m="wahl";
   if(m==="tippen"&&opts.numbers&&!/^[−-]?\s?\d[\d. ]*(,\d+)?(\s?\S{1,3})?$/.test(t.a))m="wahl";
-  if(m==="hoeren"&&!(t.say&&window.speechSynthesis&&window.Ton&&Ton.kannHoeren()))m="wahl";
+  if(m==="hoeren"&&!(t.say&&window.Ton&&Ton.kannHoeren()))m="wahl";
   return m;
  }
  function next(){

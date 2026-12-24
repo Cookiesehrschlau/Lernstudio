@@ -60,6 +60,7 @@ function open(changed){
   <b>Hauptfarbe</b><div class="einst-colors">${COLORS.map(c=>`<button type="button" data-color="${c}" style="background:${c}" aria-label="Farbe ${c}" class="${design.theme===c?"on":""}"></button>`).join("")}</div>
   <b>Darstellung</b><div class="look-row"><button type="button" data-dark="0" class="${design.dark?"":"on"}">☀ Hell</button><button type="button" data-dark="1" class="${design.dark?"on":""}">🌙 Dunkel</button></div>
   <b>Töne</b><div class="look-row"><button type="button" data-sound="an" class="${sound?"on":""}">🔊 An</button><button type="button" data-sound="aus" class="${sound?"":"on"}">🔇 Aus</button></div>
+  <b>Vorlese-Stimme</b><div class="look-row"><button type="button" data-stimme="datei" class="${get("lernstudio-stimme")==="geraet"?"":"on"}">Auch stumm hörbar</button><button type="button" data-stimme="geraet" class="${get("lernstudio-stimme")==="geraet"?"on":""}">Gerätestimme</button></div>
   <b>Feiertags-Design</b><div class="look-row"><button type="button" data-fest="an" class="${Feste.aus()?"":"on"}">🎉 An</button><button type="button" data-fest="aus" class="${Feste.aus()?"on":""}">Aus</button></div>
   <b>Schach</b><div class="look-row"><button type="button" data-board>🎨 Brett, Figuren und Premoves</button></div>
   ${reset?'<b>Zurücksetzen</b><div class="look-row"><button type="button" data-reset>Lernfortschritt Englisch</button></div>':""}
@@ -72,7 +73,7 @@ function open(changed){
   if(b.hasAttribute("data-close")){const i=o.querySelector(".einst-in");if(i.value.trim()!==name())setName(i.value);return close()}
   if(b.hasAttribute("data-board"))return Figuren.settings(changed);
   if(b.hasAttribute("data-reset"))return $("resetProgress").click();
-  if(d.color)setDesign({theme:d.color});else if(d.dark!==undefined)setDesign({dark:d.dark==="1"});else if(d.sound)put("lernstudio-ton",d.sound);else if(d.fest){put("lernstudio-feste",d.fest);Feste.zeige()}
+  if(d.color)setDesign({theme:d.color});else if(d.dark!==undefined)setDesign({dark:d.dark==="1"});else if(d.sound)put("lernstudio-ton",d.sound);else if(d.stimme)put("lernstudio-stimme",d.stimme);else if(d.fest){put("lernstudio-feste",d.fest);Feste.zeige()}
   render();changed&&changed()};
  render();
 }

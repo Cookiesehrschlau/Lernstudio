@@ -20,7 +20,24 @@ function hinweis(text){
  const d=document.createElement("div");d.className="ton-hinweis";d.setAttribute("role","status");d.textContent=text;document.body.appendChild(d);setTimeout(()=>d.remove(),5000);
 }
 const malen=(knopf,an)=>knopf&&knopf.classList.toggle("spricht",an);
-function sprich(text,{knopf=null,langsam=false}={}){
+/* Fertige Tondateien: die spielt das iPhone auch im Stumm-Modus, die Gerätestimme dagegen nicht */
+const spieler=new Audio();let nummer=0;
+function schluessel(t){let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619)>>>0;return h.toString(16).padStart(8,"0")}
+const geraet=()=>{try{return localStorage.getItem("lernstudio-stimme")==="geraet"}catch(e){return false}};
+function sprich(text,o={}){
+ if(geraet())return vorlesen(text,o);
+ const {knopf=null,langsam=false}=o,meins=++nummer,aus=()=>malen(knopf,false);
+ try{synth&&synth.cancel()}catch(e){}
+ spieler.onplaying=()=>malen(knopf,true);spieler.onended=spieler.onpause=aus;
+ /* Datei fehlt oder kein Netz: dann eben die Gerätestimme */
+ const ersatz=()=>{if(meins!==nummer)return;nummer++;aus();vorlesen(text,o)};
+ spieler.onerror=ersatz;
+ spieler.src=`ton/${schluessel(rein(text))}.mp3`;
+ spieler.defaultPlaybackRate=spieler.playbackRate=langsam?.7:1;
+ const p=spieler.play();
+ p&&p.catch(e=>{if(e.name==="NotAllowedError"){if(meins===nummer)hinweis("Tippe auf den Lautsprecher zum Anhören.")}else if(e.name!=="AbortError")ersatz()});
+}
+function vorlesen(text,{knopf=null,langsam=false}={}){
  if(!synth||!window.SpeechSynthesisUtterance)return hinweis("Dieser Browser kann nicht vorlesen.");
  const u=new SpeechSynthesisUtterance(rein(text)),v=stimme();
  u.lang=v?v.lang:"en-GB";if(v)u.voice=v;u.rate=langsam?.55:.9;u.volume=1;
@@ -35,7 +52,7 @@ function sprich(text,{knopf=null,langsam=false}={}){
 }
 const PAUSE="lernstudio-nicht-hoeren";
 const kannHoeren=()=>{try{return !(+localStorage.getItem(PAUSE)>Date.now())}catch(e){return true}};
-const nichtHoeren=an=>{try{an?localStorage.setItem(PAUSE,Date.now()+15*60000):localStorage.removeItem(PAUSE)}catch(e){}if(an&&synth)synth.cancel()};
+const nichtHoeren=an=>{try{an?localStorage.setItem(PAUSE,Date.now()+15*60000):localStorage.removeItem(PAUSE)}catch(e){}if(an){spieler.pause();synth&&synth.cancel()}};
 const BOX='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18h7l11-9a2.500 2.500 0 0 1 4 2v26a2.500 2.500 0 0 1-4 2l-11-9H8a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3Z" fill="#fff"/><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path class="w1" d="M35 18q4 6 0 12"/><path class="w2" d="M39.500 12q9 12 0 24"/></g></svg>';
 const knopf=(klein=false)=>`<button type="button" class="hoer${klein?" klein":""}" data-say aria-label="Anhören">${BOX}</button>`;
 window.Ton={sprich,knopf,kannHoeren,nichtHoeren};
