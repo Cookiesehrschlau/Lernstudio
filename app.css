@@ -62,3 +62,12 @@ header.topbar,header{background:var(--surface);backdrop-filter:none;-webkit-back
 #oben{position:fixed;left:0;right:0;top:0;height:0;z-index:4;background:var(--surface);pointer-events:none}
 header.topbar{padding-bottom:12px}
 header{padding-bottom:12px}
+/* eigene Symbole unten */
+.botnav span svg{width:29px;height:29px;display:block;margin:0 auto}
+/* Feiertage */
+#feste{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+#feste i{position:absolute;top:-30px;font-style:normal;opacity:.55;animation:festFall linear infinite}
+@keyframes festFall{to{transform:translateY(110vh) rotate(300deg)}}
+.fest-gruss{position:fixed;left:50%;transform:translateX(-50%);top:calc(84px + env(safe-area-inset-top));z-index:60;white-space:nowrap;background:var(--accent);color:#fff;font-weight:900;padding:10px 20px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:festGruss 3.8s ease forwards;pointer-events:none}
+@keyframes festGruss{0%{opacity:0;margin-top:-20px}10%,85%{opacity:1;margin-top:0}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#feste{display:none}}

@@ -1,6 +1,6 @@
 "use strict";
 /* Schach-Engine: Alpha-Beta mit Ruhesuche. Läuft als Web Worker (oder notfalls direkt in der Seite). */
-if(typeof importScripts==="function"&&typeof Chess==="undefined")importScripts("chess-core.js?v=2.6");
+if(typeof importScripts==="function"&&typeof Chess==="undefined")importScripts("chess-core.js?v=2.7");
 (function(root){
 const VAL=[0,100,320,330,500,900,0],MATE=30000;
 /* Felder-Werte aus Sicht von Weiß, Reihe 8 zuerst */

@@ -25,9 +25,9 @@ function setDesign(change){
 /* weich ausblenden; die Klasse „einst“ geht sofort weg, damit das Zahnrad zurückdreht */
 function weg(o){o.classList.remove("einst");o.classList.add("zu");o.style.pointerEvents="none";setTimeout(()=>o.remove(),200)}
 /* Fachauswahl oben links, wie bei Duolingo */
-const FAECHER=[["en","💬","Englisch","5","index.html#englisch"],["ma","🧮","Mathe","5","mathe.html"],["sc","♟️","Schach","","schach.html"],["bald","📖","Deutsch, Latein, Französisch","",""]];
+const FAECHER=[["en","💬","Englisch","5","index.html#englisch"],["ma","🧮","Mathe","5","mathe.html"],["sc","♟️","Schach","","schach.html"],["sp","🎮","Spiele","","spiele.html"],["bald","📖","Deutsch, Latein, Französisch","",""]];
 const page=location.pathname.split("/").pop()||"index.html";
-const fachJetzt=()=>page==="mathe.html"?"ma":page==="schach.html"?"sc":page==="index.html"&&$("start")&&!$("start").classList.contains("hidden")?"":"en";
+const fachJetzt=()=>page==="spiele.html"?"sp":page==="mathe.html"?"ma":page==="schach.html"?"sc":page==="index.html"&&$("start")&&!$("start").classList.contains("hidden")?"":"en";
 function fachChip(){
  const head=document.querySelector("header");if(!head)return;
  const chip=document.createElement("button");chip.type="button";chip.className="fach";chip.setAttribute("aria-label","Fach wählen");
@@ -60,6 +60,7 @@ function open(changed){
   <b>Hauptfarbe</b><div class="einst-colors">${COLORS.map(c=>`<button type="button" data-color="${c}" style="background:${c}" aria-label="Farbe ${c}" class="${design.theme===c?"on":""}"></button>`).join("")}</div>
   <b>Darstellung</b><div class="look-row"><button type="button" data-dark="0" class="${design.dark?"":"on"}">☀️ Hell</button><button type="button" data-dark="1" class="${design.dark?"on":""}">🌙 Dunkel</button></div>
   <b>Töne</b><div class="look-row"><button type="button" data-sound="an" class="${sound?"on":""}">🔊 An</button><button type="button" data-sound="aus" class="${sound?"":"on"}">🔇 Aus</button></div>
+  <b>Feiertags-Design</b><div class="look-row"><button type="button" data-fest="an" class="${Feste.aus()?"":"on"}">🎉 An</button><button type="button" data-fest="aus" class="${Feste.aus()?"on":""}">Aus</button></div>
   <b>Schach</b><div class="look-row"><button type="button" data-board>🎨 Brett, Figuren und Premoves</button></div>
   ${reset?'<b>Zurücksetzen</b><div class="look-row"><button type="button" data-reset>Lernfortschritt Englisch</button></div>':""}
   <button type="button" class="btn" data-close>Fertig</button></div>`;
@@ -71,7 +72,7 @@ function open(changed){
   if(b.hasAttribute("data-close")){const i=o.querySelector(".einst-in");if(i.value.trim()!==name())setName(i.value);return close()}
   if(b.hasAttribute("data-board"))return Figuren.settings(changed);
   if(b.hasAttribute("data-reset"))return $("resetProgress").click();
-  if(d.color)setDesign({theme:d.color});else if(d.dark!==undefined)setDesign({dark:d.dark==="1"});else if(d.sound)put("lernstudio-ton",d.sound);
+  if(d.color)setDesign({theme:d.color});else if(d.dark!==undefined)setDesign({dark:d.dark==="1"});else if(d.sound)put("lernstudio-ton",d.sound);else if(d.fest){put("lernstudio-feste",d.fest);Feste.zeige()}
   render();changed&&changed()};
  render();
 }

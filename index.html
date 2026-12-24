@@ -202,10 +202,10 @@ body:has(#settingsPanel:not(.hidden)) #settingsToggle{transform:rotate(60deg)}
 .phase-box{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:18px;margin-bottom:22px;box-shadow:var(--shadow)}.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}.phases span{background:var(--surface2);border-radius:12px;padding:8px;text-align:center;font-size:12px}.phases b{display:block;font-size:20px}.phase-box .btn{width:100%}.phase-box .btn:disabled{opacity:.5}
 a.tile.train{grid-column:1/-1;text-decoration:none;color:inherit;display:block}
 </style>
-<link rel="stylesheet" href="duo.css?v=2.6">
-<link rel="stylesheet" href="spiel.css?v=2.6">
-<link rel="stylesheet" href="figuren.css?v=2.6">
-<link rel="stylesheet" href="app.css?v=2.6">
+<link rel="stylesheet" href="duo.css?v=2.7">
+<link rel="stylesheet" href="spiel.css?v=2.7">
+<link rel="stylesheet" href="figuren.css?v=2.7">
+<link rel="stylesheet" href="app.css?v=2.7">
 </head>
 <body>
 <div class="fx-bg" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -284,10 +284,11 @@ a.tile.train{grid-column:1/-1;text-decoration:none;color:inherit;display:block}
   <div class="panel"><div class="eyebrow">Coming soon</div><h2>Hier entsteht dein Lernassistent.</h2><p>Es ist bewusst keine KI-Simulation eingebaut. Für diesen Bereich ist aktuell keine Funktion aktiviert.</p></div>
 </section>
 </main>
-<script src="spiel.js?v=2.6"></script>
-<script src="profil.js?v=2.6"></script>
-<script src="version.js?v=2.6"></script>
-<script src="duo.js?v=2.6"></script>
+<script src="icons.js?v=2.7"></script>
+<script src="spiel.js?v=2.7"></script>
+<script src="profil.js?v=2.7"></script>
+<script src="version.js?v=2.7"></script>
+<script src="duo.js?v=2.7"></script>
 <script>
 (async()=>{
 let VOCAB;
@@ -299,6 +300,7 @@ const SUBJECTS=[
   {id:"en5",name:"Klasse 5",book:"Green Line 1",vocab:"vocab.json",grammar:"grammar.json",stateKey:"gl1-state"},
   {id:"en6",name:"Klasse 6",book:"Green Line 2",soon:true}]},
  {id:"schach",name:"Schach",emoji:"♟️",page:"schach.html",info:"Bots, zu zweit, Analyse"},
+ {id:"spiele",name:"Spiele",emoji:"🎮",page:"spiele.html",info:"Wordle auf Englisch und Deutsch"},
  {id:"de",name:"Deutsch",emoji:"📖",soon:true},
  {id:"ma",name:"Mathe",emoji:"🧮",classes:[
   {id:"ma5",name:"Klasse 5",book:"Lambacher Schweizer 5",page:"mathe.html"},
@@ -567,6 +569,7 @@ setup();showPage("home");
  watch("learningContent",".empty",120);
 })();
 </script>
-<script src="figuren.js?v=2.6"></script>
-<script src="einstellungen.js?v=2.6"></script>
+<script src="figuren.js?v=2.7"></script>
+<script src="feste.js?v=2.7"></script>
+<script src="einstellungen.js?v=2.7"></script>
 </body></html>
