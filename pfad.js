@@ -87,7 +87,7 @@ function renderAbfrage(){
  view.onclick=e=>{if(e.target.closest("[data-go]"))startAbfrage()};
 }
 /* ---------- Belohnungen und Shop ---------- */
-const SHOP=[["freeze","🧊","Serien-Schutz","Rettet deine Serie an einem verpassten Tag (höchstens 2)",100],
+const SHOP=[["versuch1","🧱","1 Breakout-Versuch","Ein Lauf im Breakout-Spiel",10],["versuch5","🧱","5 Breakout-Versuche","Zum Sparpreis",40],["freeze","🧊","Serien-Schutz","Rettet deine Serie an einem verpassten Tag (höchstens 2)",100],
  ["brett-gruen","🟩","Schachbrett Grün","Dein Startbrett",0],["brett-holz","🟫","Schachbrett Holz","Warmes Holz-Design",80],["brett-blau","🟦","Schachbrett Ozean","Kühles Blau",80],["brett-lila","🟪","Schachbrett Galaxie","Lila für Profis",150]];
 function renderShop(){
  const s=Wallet.get(),chest=s.chest===Wallet.day();
@@ -97,13 +97,13 @@ function renderShop(){
  <div class="card2"><h3>🛒 Shop</h3>${SHOP.map(([k,i,n,d,c])=>{const board=k.startsWith("brett"),own=s.owned.includes(k);
   const label=board?(s.brett===k?"Aktiv":own?"Nutzen":c+" 💎"):c+" 💎";
   const off=board?s.brett===k||(!own&&s.gems<c):s.gems<c||(k==="freeze"&&s.freeze>=2);
-  return `<div class="shop"><span>${i}</span><div>${n}${k==="freeze"&&s.freeze?` (${s.freeze})`:""}<small>${d}</small></div><button data-buy="${k}" ${off?"disabled":""}>${label}</button></div>`}).join("")}</div>`;
+  return `<div class="shop"><span>${i}</span><div>${n}${k==="freeze"&&s.freeze?` (${s.freeze})`:""}${k.startsWith("versuch")?` (du hast ${Wallet.cookie()?"∞":Wallet.versuche()})`:""}<small>${d}</small></div><button data-buy="${k}" ${off?"disabled":""}>${label}</button></div>`}).join("")}</div>`;
  view.onclick=e=>{const b=e.target.closest("button");if(!b)return;
   if(b.hasAttribute("data-chest"))Wallet.openChest();
   else if(b.dataset.claim)Wallet.claim(b.dataset.claim);
   else if(b.dataset.buy){const [k,,,,c]=SHOP.find(x=>x[0]===b.dataset.buy),board=k.startsWith("brett");
    if(!(board&&Wallet.get().owned.includes(k))&&!Wallet.spend(c))return;
-   Wallet.change(w=>{if(board){if(!w.owned.includes(k))w.owned.push(k);w.brett=k;try{const l=JSON.parse(localStorage.getItem("lernstudio-brett"))||{};l.brett="";localStorage.setItem("lernstudio-brett",JSON.stringify(l))}catch(e){}}else if(k==="freeze")w.freeze++})}
+   if(k.startsWith("versuch"))Wallet.versuche(k==="versuch5"?5:1);else Wallet.change(w=>{if(board){if(!w.owned.includes(k))w.owned.push(k);w.brett=k;try{const l=JSON.parse(localStorage.getItem("lernstudio-brett"))||{};l.brett="";localStorage.setItem("lernstudio-brett",JSON.stringify(l))}catch(e){}}else if(k==="freeze")w.freeze++})}
   const y=scrollY;renderShop();scrollTo(0,y)};
 }
 function route(){view.onclick=view.onchange=null;const h=location.hash.slice(1);h==="abfrage"?renderAbfrage():h==="shop"?renderShop():renderPath();scrollTo(0,0)}

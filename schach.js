@@ -19,8 +19,23 @@ const BOTS=[
  {elo:1200,n:"Eule Elsa",i:"🦉",t:"Plant einen Zug weiter",depth:3,temp:45,rand:.02},
  {elo:1400,n:"Wolf Waldo",i:"🐺",t:"Bestraft Fehler",depth:3,temp:22,rand:0},
  {elo:1600,n:"Adler Aron",i:"🦅",t:"Sehr aufmerksam",time:600,depth:5},
- {elo:1800,n:"Drache Dora",i:"🐉",t:"Der Endgegner",time:2500}
+ {elo:1800,n:"Drache Dora",i:"🐉",t:"Sehr stark",time:2500},
+ {elo:2000,n:"Robo Rex",i:"🤖",t:"Rechnet viele Züge voraus",sf:true},
+ {elo:2400,n:"Professor Kopf",i:"🧠",t:"Meisterniveau",sf:true},
+ {elo:2900,n:"Großmeisterin Gloria",i:"👑",t:"Volle Stärke: kaum zu schlagen",sf:true},
+ /* immer am Ende lassen: gespeicherte Partien merken sich die Nummer des Bots */
+ {n:"Leonie",i:"🎯",t:"Passt sich an: immer etwas stärker als du",adaptiv:true}
 ];
+const LEO=BOTS.length-1;
+/* fünf Prozent über der eigenen Elo, mindestens 20 Punkte mehr */
+const leoElo=()=>Math.min(2900,Math.max(250,stats.elo+20,Math.round(stats.elo*1.05)));
+/* Spielstärke zu einer beliebigen Elo: unten die eigene Engine (Werte zwischen den festen Bots), ab 1600 Stockfish */
+function staerke(elo){
+ const g=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)));
+ if(elo>=1600)return {sf:{skill:g((elo-1500)/70,0,20),depth:elo>=2900?0:g((elo-1200)/100,3,18),time:g((elo-1400)*2,300,3000)}};
+ const fest=BOTS.slice(0,7),oben=Math.max(1,fest.findIndex(b=>b.elo>=elo)<0?6:fest.findIndex(b=>b.elo>=elo)),a=fest[oben-1],b=fest[oben],t=Math.max(0,Math.min(1,(elo-a.elo)/(b.elo-a.elo))),m=k=>a[k]+(b[k]-a[k])*t;
+ const l={depth:t<.5?a.depth:b.depth,temp:m("temp"),rand:m("rand")};if((t<.5?a:b).quiet===false)l.quiet=false;return l;
+}
 const prefs=Object.assign({name:Wallet.name(),w:"",b:"",color:"w",layout:"neben",tab:"bot",power:"normal"},get("lernstudio-schach-prefs",{}));
 const stats=Object.assign({elo:400,games:0,wins:0,losses:0,draws:0},get("lernstudio-schach",{}));
 const keepPrefs=()=>put("lernstudio-schach-prefs",prefs);
@@ -36,7 +51,7 @@ function ask(msg){
   const local=()=>setTimeout(()=>{if(id===seq)done(Engine.handle(msg))},60);
   if(noWorker)return local();
   try{
-   if(!worker){worker=new Worker("chess-engine.js?v=3.2");worker.onmessage=e=>{if(waiting&&e.data.id===waiting.id){const w=waiting;waiting=null;w.done(e.data)}};
+   if(!worker){worker=new Worker("chess-engine.js?v=3.3");worker.onmessage=e=>{if(waiting&&e.data.id===waiting.id){const w=waiting;waiting=null;w.done(e.data)}};
     worker.onerror=()=>{noWorker=true;worker=null;const w=waiting;waiting=null;if(w)w.local()}}
    waiting={id,done,local};worker.postMessage(msg);
   }catch(e){noWorker=true;local()}
@@ -97,11 +112,12 @@ const targets=(chess,sel)=>sel==null?null:new Set(chess.moves().filter(m=>m.from
 function menu(){
  leave();
  const saved=get("lernstudio-schach-partie",null),tab=prefs.tab;
- const next=BOTS.reduce((a,b)=>Math.abs(b.elo-stats.elo)<Math.abs(a.elo-stats.elo)?b:a);
+ const next=BOTS.slice(0,LEO).reduce((a,b)=>Math.abs(b.elo-stats.elo)<Math.abs(a.elo-stats.elo)?b:a);
+ const karte=(b,i)=>`<button data-bot="${i}"><span>${b.i}</span><div><b>${b.n}</b><small>${b.t}</small></div><em>${b.adaptiv?leoElo():b.elo}${b===next?"<br><u>passt zu dir</u>":""}</em></button>`;
  let body="";
  if(tab==="bot")body=`<div class="card2"><label>Spielername<input data-in="name" maxlength="20" value="${esc(prefs.name)}" placeholder="Name"></label>
    <div class="seg">${[["w","♔ Weiß"],["b","♚ Schwarz"],["r","🎲 Zufall"]].map(([k,n])=>`<button data-color="${k}" class="${prefs.color===k?"on":""}">${n}</button>`).join("")}</div></div>
-   <div class="bots">${BOTS.map((b,i)=>`<button data-bot="${i}"><span>${b.i}</span><div><b>${b.n}</b><small>${b.t}</small></div><em>${b.elo}${b===next?"<br><u>passt zu dir</u>":""}</em></button>`).join("")}</div>
+   <div class="bots">${karte(BOTS[LEO],LEO)}${BOTS.slice(0,LEO).map(karte).join("")}</div>
    <p class="hint">Die Elo-Zahlen der Bots sind Schätzwerte.</p>`;
  if(tab==="two")body=`<div class="card2"><label>Weiß<input data-in="w" maxlength="20" value="${esc(prefs.w)}" placeholder="Spieler 1"></label><label>Schwarz<input data-in="b" maxlength="20" value="${esc(prefs.b)}" placeholder="Spieler 2"></label></div>
    <h3 class="step">Wie sitzt ihr?</h3><div class="layouts">${LAYOUTS.map(([k,i,n,d])=>`<button data-layout="${k}" class="${prefs.layout===k?"on":""}"><span>${i}</span><div><b>${n}</b><small>${d}</small></div></button>`).join("")}</div>
@@ -155,7 +171,8 @@ function openGame(data){
  const g=G=Object.assign({},data),chess=new Chess(),history=[];
  for(const u of g.moves){const m=chess.find(u);if(!m)break;history.push({m,san:chess.san(m)});chess.make(m)}
  g.moves=history.map(h=>chess.uci(h.m));
- const bot=g.mode==="bot"?BOTS[g.bot]:null,st={sel:null,rotateBlack:false};
+ if(g.mode==="bot"&&BOTS[g.bot].adaptiv&&!g.elo)g.elo=leoElo();
+ const bot=g.mode==="bot"?{...BOTS[g.bot],...(BOTS[g.bot].adaptiv?{elo:g.elo}:{})}:null,st={sel:null,rotateBlack:false};
  let flip=bot?g.human<0:false,busy=false;
  if(!bot&&prefs.layout==="drehen")flip=chess.turn<0;
  document.body.classList.add("playing");
@@ -216,7 +233,7 @@ function openGame(data){
   $(".result").innerHTML=g.result?`<div class="t-fb ${g.won===false?"bad":"good"}"><b>${g.why} · ${g.result}</b>${g.note?`<p>${g.note}</p>`:""}<button class="btn" data-review>🔍 Partie analysieren</button><button class="btn" data-again>Nochmal spielen</button></div>`:"";
  }
  function finish(result,why){
-  g.result=result;g.why=why;clearTimeout(timer);clearTimeout(preTimer);clearPre();stopEngine();busy=false;
+  g.result=result;g.why=why;clearTimeout(timer);clearTimeout(preTimer);clearPre();stopEngine();Stockfish.stop();busy=false;
   put("lernstudio-schach-letzte",{white:g.white,black:g.black,moves:g.moves});
   const enough=history.length>=10;
   if(bot){
@@ -244,10 +261,13 @@ function openGame(data){
  }
  function botTurn(){
   if(g.result||chess.turn===g.human)return;
-  busy=true;const t0=Date.now(),{n,i,t,elo,...level}=bot;
-  ask({type:"bot",start:START,moves:g.moves,level}).then(r=>{
-   timer=setTimeout(()=>{if(G!==g)return;busy=false;const m=chess.find(r.move);if(m)play(m)},Math.max(0,800-(Date.now()-t0)));
-  });
+  busy=true;const t0=Date.now(),{n,i,t,elo,sf,adaptiv,...fest}=bot,len=g.moves.length;
+  const level=adaptiv?staerke(elo):sf?(elo>=2900?{sf:{skill:20,time:3500}}:staerke(elo)):fest;
+  const zieh=uci=>{timer=setTimeout(()=>{if(G!==g||g.moves.length!==len||g.result)return;busy=false;const m=chess.find(uci);if(m)play(m)},Math.max(0,800-(Date.now()-t0)))};
+  const eigene=l=>ask({type:"bot",start:START,moves:g.moves,level:l}).then(r=>zieh(r.move));
+  if(!level.sf)eigene(level);
+  /* startet Stockfish nicht, springt die eigene Engine ein */
+  else Stockfish.move([...g.moves],level.sf).then(zieh).catch(()=>{if(G===g&&g.moves.length===len)eigene({time:2500})});
  }
  view.onchange=e=>{if(e.target.matches("[data-layout]")){prefs.layout=e.target.value;keepPrefs();clearTimeout(timer);busy=false;flip=prefs.layout==="drehen"&&chess.turn<0;paint()}};
  view.onclick=e=>{const b=e.target.closest("button");if(!b||boardEl.contains(b))return;
@@ -255,7 +275,7 @@ function openGame(data){
   else if(b.hasAttribute("data-flip")){flip=!flip;paint();spin(boardEl)}
   else if(b.hasAttribute("data-look"))Einstellungen.open(paint);
   else if(b.hasAttribute("data-undo")){
-   clearTimeout(timer);clearTimeout(preTimer);clearPre();stopEngine();busy=false;
+   clearTimeout(timer);clearTimeout(preTimer);clearPre();stopEngine();Stockfish.stop();busy=false;
    const back=()=>{chess.unmake();history.pop();g.moves.pop()};
    back();if(bot&&chess.turn!==g.human&&history.length)back();
    if(bot)g.rated=false;else if(prefs.layout==="drehen")flip=chess.turn<0;

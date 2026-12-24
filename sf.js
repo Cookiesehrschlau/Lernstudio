@@ -40,5 +40,20 @@ async function evaluate(moves,turn,time){
   worker.postMessage("go movetime "+time);
  });
 }
-window.Stockfish={evaluate,stop};
+/* Ein Zug zum Spielen: „skill“ 0–20 drosselt Stockfish, depth und time begrenzen das Rechnen */
+async function move(moves,{skill=20,depth,time=1000}){
+ await start();
+ return new Promise((ok,no)=>{
+  const normal=()=>{worker.postMessage("setoption name Skill Level value 20");worker.postMessage("setoption name MultiPV value 2")};
+  job={no,guard:setTimeout(()=>{job=null;stop();no(new Error("Keine Antwort"))},time+15000),read(line){
+   if(!line.startsWith("bestmove"))return;
+   clearTimeout(job.guard);job=null;normal();ok(line.split(" ")[1]);
+  }};
+  worker.postMessage("setoption name MultiPV value 1");
+  worker.postMessage("setoption name Skill Level value "+skill);
+  worker.postMessage("position startpos"+(moves.length?" moves "+moves.join(" "):""));
+  worker.postMessage("go "+(depth?"depth "+depth+" ":"")+"movetime "+time);
+ });
+}
+window.Stockfish={evaluate,move,stop};
 })();

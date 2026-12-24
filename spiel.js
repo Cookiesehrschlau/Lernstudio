@@ -16,7 +16,14 @@ const cookie=()=>name().trim().toLowerCase()==="cookie";
 const view=()=>{const s=read();if(cookie())s.gems=Infinity;return s};
 const change=f=>{const s=read(),r=f(s);write(s);return r};
 function toast(text){const d=document.createElement("div");d.className="toast";d.textContent=text;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
-const W={day,get:view,change,toast,name,cookie,
+/* Breakout-Versuche (gleiche Regeln wie im Spiel: ein Gratis-Versuch am neuen Tag, wenn keiner mehr da ist) */
+function versuche(n=0){
+ let s=js("lernstudio-breakout");s=Object.assign({tries:1,day:"",best:0,level:1,paid:{}},s);
+ if(s.day!==day()){if(s.day&&!s.tries)s.tries=1;s.day=day();s.paid={}}
+ s.tries+=n;try{localStorage.setItem("lernstudio-breakout",JSON.stringify(s))}catch(e){}
+ return s.tries;
+}
+const W={versuche,day,get:view,change,toast,name,cookie,
  setName(n){try{localStorage.setItem("lernstudio-name",n)}catch(e){}paint()},
  addGems(n){if(n>0){change(s=>{s.gems+=n});toast(`+${n} 💎`)}},
  spend(n){if(cookie())return true;return change(s=>{if(s.gems<n)return false;s.gems-=n;return true})},
