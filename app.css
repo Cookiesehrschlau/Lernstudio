@@ -49,3 +49,16 @@ body.neu :is(.tile,.pick,.card2,.bots>button,.quest,.shop):nth-child(n+4){animat
 @keyframes appHops{40%{transform:translateY(-6px) scale(1.18)}70%{transform:translateY(1px) scale(.96)}}
 .g-nav{bottom:66px!important}
 h1:focus,h2:focus{outline:none}
+/* Runde Ecken, Kamera und Home-Strich: alles bleibt sichtbar */
+.botnav{padding:6px max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));gap:2px}
+.botnav a{min-width:0;max-width:84px;white-space:nowrap}
+@media (max-width:360px){.botnav a{font-size:9.5px}}
+body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+body.playing{padding-bottom:env(safe-area-inset-bottom);padding-top:env(safe-area-inset-top)}
+.g-nav{bottom:calc(66px + env(safe-area-inset-bottom))!important}
+.fachwahl{padding-top:calc(68px + env(safe-area-inset-top))}
+/* Obere Leiste: deckend, und beim Ziehen über den Anfang hinaus geht das Weiß nach oben weiter */
+header.topbar,header{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none;padding-top:max(12px,env(safe-area-inset-top));height:auto;min-height:calc(72px + env(safe-area-inset-top))}
+header::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:100vh;background:var(--surface);pointer-events:none}
+header.topbar{padding-bottom:12px}
+header{padding-bottom:12px}
