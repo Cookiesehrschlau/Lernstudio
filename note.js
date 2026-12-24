@@ -19,19 +19,18 @@ function hanging(c){
  return best;
 }
 /* c: Stellung vor dem Zug (wird wiederhergestellt); before/after: Bewertungen aus Sicht von Weiß */
-function classify({c,uci,before,after,cookie,prev,seed,book}){
+function classify({c,uci,before,after,prev,book}){
  const legal=c.moves(),m=legal.find(m=>c.uci(m)===uci),us=c.turn,san=c.san(m,legal);
  if(book)return {cls:"book",acc:100,san,m};
- const mine=cookie===us,shown=s=>Math.abs(s)>MATE-500?s:s+cookie*50;
  const cp=s=>Math.max(-3000,Math.min(3000,s*us));
- const best=before.best===uci,was=winPct(shown(before.score)*us),now=winPct(shown(after.score)*us);
- let loss=best?0:Math.max(0,was-now);if(mine)loss*=.6;
+ const best=before.best===uci,was=winPct(before.score*us),now=winPct(after.score*us);
+ let loss=best?0:Math.max(0,was-now);
  const drop=best?0:cp(before.score)-cp(after.score),captured=m.cap?VALUE[Math.abs(m.cap)]:0;
  c.make(m);
  const mated=c.inCheck()&&!c.moves().length,open=hanging(c),net=open.value-captured;
  const own=Math.abs(m.piece),sacrifice=own>1&&own<6&&exchange(c,m.to)-captured>=200;
  c.unmake();
- const second=before.second===null?null:winPct(shown(before.second)*us);
+ const second=before.second===null?null:winPct(before.second*us);
  const recapture=m.cap&&prev&&prev.m.cap&&prev.m.to===m.to;
  let cls,lost=null;
  if(mated)cls="best";
@@ -47,7 +46,6 @@ function classify({c,uci,before,after,cookie,prev,seed,book}){
  else if(loss<=5)cls="good";
  else if(prev&&(prev.cls==="mistake"||prev.cls==="blunder")&&loss>=10&&now>=45)cls="miss";
  else cls=loss<=10?"inaccuracy":loss<=20?"mistake":"blunder";
- if(mine&&["great","best","excellent"].includes(cls)&&!mated&&net<200&&(m.cap||san.includes("+")||own>1&&own<6)&&seed%4===0)cls="brilliant";
  const bad={blunder:30,mistake:15}[cls]||0,counted=lost?Math.max(loss,bad):loss;
  const acc=["best","great","brilliant","forced"].includes(cls)?100:Math.max(0,Math.min(100,103.1668*Math.exp(-.04354*counted)-3.1669));
  return {cls,acc,san,m,lost:lost?PIECE[lost.piece]:null};

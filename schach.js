@@ -24,7 +24,8 @@ const BOTS=[
 const prefs=Object.assign({name:Wallet.name(),w:"",b:"",color:"w",layout:"neben",tab:"bot",power:"normal"},get("lernstudio-schach-prefs",{}));
 const stats=Object.assign({elo:400,games:0,wins:0,losses:0,draws:0},get("lernstudio-schach",{}));
 const keepPrefs=()=>put("lernstudio-schach-prefs",prefs);
-prefs.name=Wallet.name()||prefs.name;
+/* Der Spielername im Schach ist eigenständig; ohne eigene Eingabe gilt der Name aus den Einstellungen */
+prefs.name=prefs.spielname||Wallet.name();
 
 /* ---------- Engine im Hintergrund, damit nichts ruckelt ---------- */
 let worker=null,waiting=null,noWorker=false,seq=0;
@@ -35,7 +36,7 @@ function ask(msg){
   const local=()=>setTimeout(()=>{if(id===seq)done(Engine.handle(msg))},60);
   if(noWorker)return local();
   try{
-   if(!worker){worker=new Worker("chess-engine.js?v=2.5b");worker.onmessage=e=>{if(waiting&&e.data.id===waiting.id){const w=waiting;waiting=null;w.done(e.data)}};
+   if(!worker){worker=new Worker("chess-engine.js?v=2.6");worker.onmessage=e=>{if(waiting&&e.data.id===waiting.id){const w=waiting;waiting=null;w.done(e.data)}};
     worker.onerror=()=>{noWorker=true;worker=null;const w=waiting;waiting=null;if(w)w.local()}}
    waiting={id,done,local};worker.postMessage(msg);
   }catch(e){noWorker=true;local()}
@@ -98,7 +99,7 @@ function menu(){
  const saved=get("lernstudio-schach-partie",null),tab=prefs.tab;
  const next=BOTS.reduce((a,b)=>Math.abs(b.elo-stats.elo)<Math.abs(a.elo-stats.elo)?b:a);
  let body="";
- if(tab==="bot")body=`<div class="card2"><label>Dein Name<input data-in="name" maxlength="20" value="${esc(prefs.name)}" placeholder="Name"></label>
+ if(tab==="bot")body=`<div class="card2"><label>Spielername<input data-in="name" maxlength="20" value="${esc(prefs.name)}" placeholder="Name"></label>
    <div class="seg">${[["w","♔ Weiß"],["b","♚ Schwarz"],["r","🎲 Zufall"]].map(([k,n])=>`<button data-color="${k}" class="${prefs.color===k?"on":""}">${n}</button>`).join("")}</div></div>
    <div class="bots">${BOTS.map((b,i)=>`<button data-bot="${i}"><span>${b.i}</span><div><b>${b.n}</b><small>${b.t}</small></div><em>${b.elo}${b===next?"<br><u>passt zu dir</u>":""}</em></button>`).join("")}</div>
    <p class="hint">Die Elo-Zahlen der Bots sind Schätzwerte.</p>`;
@@ -113,7 +114,7 @@ function menu(){
   ${saved&&!saved.result?'<button class="btn" data-resume>▶ Laufende Partie fortsetzen</button>':""}
   <div class="seg">${[["bot","🤖 Gegen Bot"],["two","👥 Zu zweit"],["ana","🔍 Analyse"]].map(([k,n])=>`<button data-tab="${k}" class="${tab===k?"on":""}">${n}</button>`).join("")}</div>${body}`;
  if(tab==="ana")ChessCom.mount($("[data-chesscom]"),openAnalysis);
- view.oninput=e=>{if(e.target.dataset.in){prefs[e.target.dataset.in]=e.target.value;keepPrefs();if(e.target.dataset.in==="name")Wallet.setName(e.target.value)}};
+ view.oninput=e=>{if(e.target.dataset.in){prefs[e.target.dataset.in]=e.target.value;keepPrefs();if(e.target.dataset.in==="name"){prefs.spielname=e.target.value;keepPrefs()}}};
  view.onclick=e=>{const b=e.target.closest("button");if(!b||b.closest("[data-chesscom]"))return;const d=b.dataset;
   if(d.tab){prefs.tab=d.tab;keepPrefs();menu()}
   else if(d.color){prefs.color=d.color;keepPrefs();menu()}
@@ -284,13 +285,9 @@ let book=null;
 function bookSet(){if(book)return book;book=new Set;for(const line of OPENINGS){const m=ChessUtil.parseMoves(line).moves;for(let i=1;i<=m.length;i++)book.add(m.slice(0,i).join(" "))}return book}
 const winPct=Noten.winPct;
 const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return h>>>0};
-/* Wer „Cookie“ heißt, bekommt einen kleinen Bonus: +1 Weiß, -1 Schwarz, 0 keiner oder beide */
-const cookieSide=a=>{const is=n=>String(n).trim().toLowerCase()==="cookie";return (is(a.white)?1:0)-(is(a.black)?1:0)};
-const shown=(score,cookie)=>Math.abs(score)>MATE-500?score:score+cookie*50;
-function classify(a,i,evals,cookie,prev){
+function classify(a,i,evals,prev){
  const c=new Chess();for(let k=0;k<i;k++)c.make(c.find(a.moves[k]));
- return Noten.classify({c,uci:a.moves[i],before:evals[i],after:evals[i+1],cookie,prev,seed:hash(a.moves.slice(0,i+1).join("")),
-  book:i<20&&bookSet().has(a.moves.slice(0,i+1).join(" "))});
+ return Noten.classify({c,uci:a.moves[i],before:evals[i],after:evals[i+1],prev,book:i<20&&bookSet().has(a.moves.slice(0,i+1).join(" "))});
 }
 /* Stockfish rechnet; nur falls es nicht startet, hilft die kleine eigene Engine */
 let weak=false;
@@ -304,8 +301,8 @@ async function judge(moves,time){
 function openAnalysis(data){
  leave();if(!data)return menu();
  const a={white:data.white,black:data.black,moves:[...data.moves]},me=G={analysis:true};
- const evals=new Map,classes=new Map,key=i=>a.moves.slice(0,i).join(" "),cookie=cookieSide(a),st={sel:null};
- let pos=0,flip=data.flip??cookie<0,running=false,round=0;
+ const evals=new Map,classes=new Map,key=i=>a.moves.slice(0,i).join(" "),st={sel:null};
+ let pos=0,flip=data.flip??false,running=false,round=0;
  document.body.classList.add("playing");
  view.innerHTML=`<div class="g-top"><button class="back" data-menu>← Menü</button><select data-power aria-label="Rechenzeit"><option value="schnell">⚡ Schnell</option><option value="normal">⚖️ Normal</option><option value="tief">🔬 Gründlich</option></select><button class="back" data-flip aria-label="Brett drehen">⇅</button><button class="back" data-look aria-label="Einstellungen">⚙️</button></div>
   <div class="who" data-side="top"></div><div class="ana"><div class="evalbar"><i></i><b></b></div><div class="boardbox"><div></div></div></div><div class="who" data-side="bottom"></div>
@@ -321,7 +318,7 @@ function openAnalysis(data){
  function info(i){ /* Note für Zug i, sobald beide Stellungen bewertet sind */
   const k=key(i+1);if(classes.has(k))return classes.get(k);
   const before=evals.get(key(i)),after=evals.get(k);if(!before||!after)return null;
-  const prev=i?info(i-1):null,r=classify(a,i,{[i]:before,[i+1]:after},cookie,prev);if(!i||prev)classes.set(k,r);return r; /* erst merken, wenn der Zug davor bewertet ist */
+  const prev=i?info(i-1):null,r=classify(a,i,{[i]:before,[i+1]:after},prev);if(!i||prev)classes.set(k,r);return r; /* erst merken, wenn der Zug davor bewertet ist */
  }
  function paint(){
   const ev=evals.get(key(pos)),note=pos?info(pos-1):null,last=pos?new Chess():null;let lastMove=null;
@@ -331,7 +328,7 @@ function openAnalysis(data){
   for(const el of view.querySelectorAll(".who")){const color=(el.dataset.side==="bottom")!==flip?1:-1;el.innerHTML=`<span>${color>0?"♔":"♚"}</span><div><b>${esc(color>0?a.white:a.black)}</b></div>`}
   /* Balken */
   const bar=$(".evalbar"),fill=bar.firstElementChild,label=bar.lastElementChild;
-  if(ev){const v=ev.over?ev.score:shown(ev.score,cookie),mate=Math.abs(v)>MATE-500,pct=mate?(v>0?100:0):Math.max(4,Math.min(96,winPct(v)));
+  if(ev){const v=ev.score,mate=Math.abs(v)>MATE-500,pct=mate?(v>0?100:0):Math.max(4,Math.min(96,winPct(v)));
    fill.style.height=pct+"%";const end=ev.over?chess.status():null;
    label.textContent=end?end.result:mate?"M"+Math.ceil((MATE-Math.abs(v))/2):Math.abs(v/100).toFixed(1);
    const whiteAhead=v>=0;label.className=(whiteAhead!==flip?"low":"high")+(whiteAhead?" onw":" onb")}
@@ -375,5 +372,5 @@ function openAnalysis(data){
  setPos(0);
 }
 addEventListener("keydown",e=>{if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;view.querySelector(`[data-go="${e.key==="ArrowLeft"?-1:1}"]`)?.click()});
-document.addEventListener("lernname",e=>{prefs.name=e.detail;keepPrefs();if(!document.body.classList.contains("playing"))menu()});
+document.addEventListener("lernname",e=>{prefs.name=prefs.spielname||e.detail;keepPrefs();if(!document.body.classList.contains("playing"))menu()});
 menu();

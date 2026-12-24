@@ -9,7 +9,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const COLORS=["#0f9f77","#2563eb","#7c3aed","#db2777","#ea580c","#d97706","#0891b2","#475569"];
 const design=Object.assign({theme:"#0f9f77",dark:false},js("lernstudio-design")||js("gl1-state")&&{theme:js("gl1-state").theme,dark:js("gl1-state").dark});
 if(!/^#[0-9a-f]{6}$/i.test(design.theme))design.theme="#0f9f77";
-const name=()=>(get("lernstudio-name")??(js("lernstudio-schach-prefs")||{}).name??"").trim();
+const name=()=>(get("lernstudio-name")??"").trim();
 function setName(n){
  n=n.trim().slice(0,20);if(!n)return;
  window.Wallet?Wallet.setName(n):put("lernstudio-name",n);

@@ -12,7 +12,7 @@ function read(){const s=Object.assign(blank(),js(KEY)||mem||{});
  return s}
 function write(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){mem=s}paint()}
 /* Wer „Cookie“ heißt, hat unendlich Juwelen. Gespeichert bleibt der echte Stand. */
-const name=()=>{try{const n=localStorage.getItem("lernstudio-name");if(n!==null)return n}catch(e){}return (js("lernstudio-schach-prefs")||{}).name||""};
+const name=()=>{try{return localStorage.getItem("lernstudio-name")||""}catch(e){return ""}};
 const cookie=()=>name().trim().toLowerCase()==="cookie";
 const view=()=>{const s=read();if(cookie())s.gems=Infinity;return s};
 const change=f=>{const s=read(),r=f(s);write(s);return r};
