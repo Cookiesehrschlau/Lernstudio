@@ -92,3 +92,6 @@ body.neu .hudbar span{animation:appHops .6s ease .2s}
 .bar>i,.progress-line span,.bar>span{transition:width .6s cubic-bezier(.3,1.4,.5,1)!important}
 .konfetti{position:fixed;z-index:95;width:9px;height:13px;border-radius:3px;pointer-events:none;animation:konfetti 1.3s cubic-bezier(.2,.6,.5,1) forwards}
 @keyframes konfetti{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+/* Dunkelmodus: Knöpfe ohne eigene Farbe wären sonst hellgrau mit heller Schrift (unlesbar) */
+body.dark{color-scheme:dark}
+:where(body.dark) :where(button){background-color:var(--surface2);color:var(--text)}
