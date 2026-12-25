@@ -99,3 +99,5 @@ body.dark{color-scheme:dark}
 body.dark{--hell:color-mix(in srgb,var(--accent) 45%,#fff)}
 body.dark :is(.botnav a.on,.list:not(:has(div.row,[data-go^="thema/"])) .num,.tile .symbol,.tile .meta,.panel:not(.hero)>.eyebrow,span.soon,.cheat-ex,.reveal,.bots u,.who em,u,a:not([class]),.list [data-go^="thema/"].neu::before){color:var(--hell)!important}
 body.dark h2.ch.soon .rom{background:rgba(0,0,0,.35)}
+/* kein versehentliches Heranzoomen beim schnellen Tippen */
+html,body,button,a,.tt-feld{touch-action:manipulation}
