@@ -6,7 +6,7 @@ Lern-App für Schulfächer. Aktuell: **Englisch und Mathe, Klasse 5**. Weitere F
 
 ## Fächer
 - Englisch, Klasse 5 (Green Line 1)
-- Mathe, Klasse 5 (Lambacher Schweizer 5): Kapitel I–III mit 16 Themen und 5 Spielen (IV–VI kommen bald)
+- Mathe, Klasse 5 (Lambacher Schweizer 5): Kapitel I–VI mit 38 Themen und 5 Spielen
 
 ## Funktionen
 - Schach-Analyse mit Stockfish 10 (GPL-3, `stockfish-LIZENZ.txt`, Quelle: https://github.com/nmrugg/stockfish.js, Version v10.0.0), Premoves

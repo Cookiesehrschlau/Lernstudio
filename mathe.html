@@ -78,12 +78,12 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}td,th{border:1px soli
 .confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:30;pointer-events:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="duo.css?v=3.7">
-<link rel="stylesheet" href="trainer.css?v=3.7">
-<link rel="stylesheet" href="spiel.css?v=3.7">
-<link rel="stylesheet" href="figuren.css?v=3.7">
-<link rel="stylesheet" href="app.css?v=3.7">
-<link rel="stylesheet" href="symbole.css?v=3.7">
+<link rel="stylesheet" href="duo.css?v=3.8">
+<link rel="stylesheet" href="trainer.css?v=3.8">
+<link rel="stylesheet" href="spiel.css?v=3.8">
+<link rel="stylesheet" href="figuren.css?v=3.8">
+<link rel="stylesheet" href="app.css?v=3.8">
+<link rel="stylesheet" href="symbole.css?v=3.8">
 </head>
 <body>
 <header>
@@ -97,9 +97,9 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}td,th{border:1px soli
 </div>
 <main><div id="view"></div><p class="app-version"></p></main>
 <noscript><p style="padding:20px">Bitte JavaScript einschalten.</p></noscript>
-<script src="icons.js?v=3.7"></script>
-<script src="spiel.js?v=3.7"></script>
-<script src="profil.js?v=3.7"></script>
+<script src="icons.js?v=3.8"></script>
+<script src="spiel.js?v=3.8"></script>
+<script src="profil.js?v=3.8"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -187,7 +187,7 @@ g:()=>{const r=R(2,30);return P([()=>N(`r = ${r} cm. Wie groß ist d?`,2*r,[r,r+
 g:()=>{if(R(0,3)===0){const h=R(1,5);return N(`Wie groß ist der kleinere Winkel zwischen den Zeigern um ${h}:00 Uhr?`,30*h,[30*h+30,15*h,360-30*h],"°")}const [n,a,b]=P([["spitz",5,85],["recht",90,90],["stumpf",95,175],["gestreckt",180,180],["überstumpf",185,355]]);return T(`Ein Winkel von ${R(a,b)}° ist …`,n,["spitz","recht","stumpf","gestreckt","überstumpf"])}},
 {t:"Vierecke",s:91,k:"Vierecke unterscheidet man nach parallelen Seiten, gleichen Seiten und rechten Winkeln.",p:["<b>Trapez:</b> zwei parallele Seiten.","<b>Parallelogramm:</b> gegenüberliegende Seiten parallel (und gleich lang).","<b>Raute:</b> alle 4 Seiten gleich lang.","<b>Rechteck:</b> 4 rechte Winkel. <b>Quadrat:</b> 4 rechte Winkel und 4 gleiche Seiten.","<b>Drachen:</b> spiegelsymmetrisch zu einer Diagonale."],f:figQuad,b:[["Ein Quadrat ist auch …","ein Rechteck, eine Raute und ein Parallelogramm."]],m:"Jedes Quadrat ist ein Rechteck, aber nicht jedes Rechteck ein Quadrat.",
 g:()=>P([()=>T("4 gleich lange Seiten und 4 rechte Winkel:","Quadrat",["Rechteck","Raute","Trapez"]),()=>T("4 rechte Winkel, Nachbarseiten verschieden lang:","Rechteck",["Quadrat","Raute","Drachen"]),()=>T("4 gleich lange Seiten, aber keine rechten Winkel:","Raute",["Quadrat","Rechteck","Trapez"]),()=>T("Nur ein Paar gegenüberliegender Seiten ist parallel:","Trapez",["Parallelogramm","Raute","Quadrat"]),()=>T("Symmetrisch zu einer Diagonale, je zwei Nachbarseiten gleich lang:","Drachen",["Trapez","Rechteck","Parallelogramm ohne Symmetrie"]),()=>T("Was stimmt?","Jedes Quadrat ist ein Rechteck.",["Jedes Rechteck ist ein Quadrat.","Jedes Trapez ist eine Raute.","Jede Raute ist ein Quadrat."])])()}]},
-{r:"IV",soon:true,t:"Multiplikation und Division ganzer Zahlen",l:[
+{r:"IV",t:"Multiplikation und Division ganzer Zahlen",l:[
 {t:"Multiplizieren und Dividieren",s:104,k:"Malnehmen ist wiederholtes Addieren. Teilen ist die Umkehrung davon.",p:["<b>Faktor · Faktor = Produkt</b>","<b>Dividend : Divisor = Quotient</b>","Probe: 56 : 8 = 7, denn 7 · 8 = 56.","a · 0 = 0 und a · 1 = a"],b:[["4 + 4 + 4","= 3 · 4 = 12"],["x · 6 = 42","x = 42 : 6 = 7"]],m:"Durch 0 kann man nicht teilen.",
 g:()=>{const a=R(3,12),b=R(3,12);return R(0,1)?N(`${a} · ${b} = ?`,a*b,[a*b+a,a*b-b,a+b]):N(`${a*b} : ${a} = ?`,b,[b+1,b-1,a])}},
 {t:"Schriftliches Multiplizieren und Dividieren",s:109,k:"Große Zahlen rechnet man Stelle für Stelle.",p:["<b>Mal:</b> Mit jeder Ziffer des zweiten Faktors einzeln rechnen, eingerückt untereinander schreiben, addieren.","<b>Geteilt:</b> Von links anfangen: teilen, malnehmen, abziehen, nächste Ziffer herunterholen.","Mach vorher einen Überschlag."],b:[["234 · 12","234 · 10 = 2340, 234 · 2 = 468, zusammen 2808"],["936 : 4","9 : 4 = 2 R 1 → 13 : 4 = 3 R 1 → 16 : 4 = 4. Ergebnis 234"]],m:"Eine 0 im Ergebnis nicht vergessen: 612 : 6 = 102, nicht 12.",
@@ -206,7 +206,7 @@ g:()=>{const a=P([-1,1])*R(2,12),b=P([-1,1])*R(2,12);return N(`${V(a)} · ${V(b)
 g:()=>{const b=P([-1,1])*R(2,12),q=P([-1,1])*R(2,12);return N(`${V(b*q)} : ${V(b)} = ?`,q,[-q,q+1,b])}},
 {t:"Verbindung der Grundrechenarten",s:139,k:"Reihenfolge: Klammer, Potenz, Punkt, Strich.",p:["1. Klammern (von innen nach außen)","2. Potenzen","3. Mal und Geteilt von links nach rechts","4. Plus und Minus von links nach rechts"],b:[["20 − 2 · (1 + 2)²","= 20 − 2 · 9 = 20 − 18 = 2"]],m:"Merkwort: <b>Kla-Po-Pu-Stri</b>.",
 g:()=>{const a=R(-9,-2),b=R(2,9),c=R(2,6);return R(0,1)?N(`${Z(a)} · ${b} + ${c*c} = ?`,a*b+c*c,[a*(b+c*c),-a*b+c*c,a*b-c*c]):N(`(${b} − ${b+c}) · ${b} + ${c}<sup>2</sup> = ?`,-c*b+c*c,[c*b+c*c,-c*b+2*c,-c*(b+c*c)])}}]},
-{r:"V",soon:true,t:"Größen",l:[
+{r:"V",t:"Größen",l:[
 {t:"Messen",s:152,k:"Messen heißt vergleichen: Wie oft passt die Einheit hinein?",p:["Eine <b>Größe</b> besteht aus Maßzahl und Einheit: 5 m.","Länge in m, Masse in kg, Zeit in s, Geld in €.","Wähle eine passende Einheit: Bleistift in cm, Schulweg in km."],b:[["12 kg","12 ist die Maßzahl, kg die Einheit."]],m:"Eine Größe ohne Einheit sagt nichts.",
 g:()=>{const [q,a,w]=P([["Länge eines Bleistifts","cm",["km","kg","h"]],["Entfernung zwischen zwei Städten","km",["mm","g","s"]],["Masse eines Autos","t",["mg","km","min"]],["Dicke einer Münze","mm",["m","km","kg"]],["Masse einer Tafel Schokolade","g",["t","cm","h"]],["Dauer einer Schulstunde","min",["kg","km","€"]],["Höhe einer Tür","m",["km","g","s"]]]);return T(`Passende Einheit: ${q}?`,a,w)}},
 {t:"Länge",s:155,k:"1 km = 1000 m · 1 m = 10 dm · 1 dm = 10 cm · 1 cm = 10 mm",p:["In die <b>kleinere</b> Einheit: malnehmen.","In die <b>größere</b> Einheit: teilen.","Komma-Schreibweise: 3,50 m = 3 m 50 cm."],b:[["4 m in cm","4 · 100 = 400 cm"],["7000 m in km","7000 : 1000 = 7 km"]],m:"Bei km ist die Zahl 1000, sonst meist 10.",
@@ -221,16 +221,16 @@ g:()=>{const m=P([100,200,500,1000]),c=R(2,9);return N(`Maßstab 1 : ${F(m)}. Au
 g:()=>unitTask([["t","kg",1000],["kg","g",1000],["g","mg",1000]])},
 {t:"Zeit",s:173,k:"1 d = 24 h · 1 h = 60 min · 1 min = 60 s",p:["Zeit rechnet man nicht in Zehnerschritten.","<b>Zeitpunkt</b> (8:15 Uhr) und <b>Zeitdauer</b> (45 min) sind verschieden.","Dauer berechnen: erst bis zur vollen Stunde, dann weiter."],b:[["Von 9:40 bis 11:15","20 min + 1 h + 15 min = 1 h 35 min"]],m:"1,5 h sind 1 h 30 min, nicht 1 h 50 min.",
 g:()=>{if(R(0,1))return unitTask([["d","h",24],["h","min",60],["min","s",60]]);const s=R(7,15),m=P([35,40,45,50]),d=R(8,16)*5,end=s*60+m+d,t=x=>`${x/60|0}:${String(x%60).padStart(2,"0")} Uhr`;return T(`Start ${t(s*60+m)}, Dauer ${d} min. Wann ist Ende?`,t(end),[t(end+40),t(end-10),t(end+10),t(end+60)])}}]},
-{r:"VI",soon:true,t:"Flächen",l:[
+{r:"VI",t:"Flächen",l:[
 {t:"Flächeninhalte vergleichen und messen",s:186,k:"Der Flächeninhalt sagt, wie viele Einheitsquadrate in eine Figur passen.",p:["Zerlegungsgleiche Figuren (aus denselben Teilen) haben denselben Flächeninhalt.","Man misst mit Quadraten, z. B. 1 cm × 1 cm = 1 cm².","Halbe Kästchen kann man zu ganzen zusammenlegen."],f:figRect,b:[["8 ganze und 4 halbe Kästchen","8 + 2 = 10 Kästchen"]],m:"Gleicher Flächeninhalt heißt nicht gleiche Form.",
 g:()=>{const g=R(3,20),h=R(1,6)*2;return N(`Eine Figur hat ${g} ganze und ${h} halbe Kästchen. Wie viele Kästchen sind das?`,g+h/2,[g+h,g+h/2+1,g])}},
 {t:"Flächeneinheiten",s:189,k:"Bei Flächen ist der Schritt zur Nachbareinheit immer 100.",p:["1 cm² = 100 mm² · 1 dm² = 100 cm² · 1 m² = 100 dm²","1 a = 100 m² · 1 ha = 100 a · 1 km² = 100 ha"],b:[["3 m² in dm²","300 dm²"],["500 mm²","= 5 cm²"]],m:"1 m² sind 10 000 cm², nicht 100.",
 g:()=>unitTask([["cm²","mm²",100],["dm²","cm²",100],["m²","dm²",100],["a","m²",100],["ha","a",100],["km²","ha",100]])},
-{t:"Flächeninhalt und Umfang des Rechtecks",s:194,k:"Fläche: A = a · b. Umfang: u = 2 · a + 2 · b.",p:["<b>Flächeninhalt:</b> wie viel Platz innen ist (cm²).","<b>Umfang:</b> wie lang der Rand ist (cm).","Quadrat: A = a · a, u = 4 · a"],f:figRect,b:[["a = 5 cm, b = 3 cm","A = 15 cm², u = 16 cm"]],m:"Umfang in cm, Fläche in cm².",
+{t:"Flächeninhalt und Umfang des Rechtecks",s:194,k:"Fläche: A = a · b. Umfang: U = 2 · a + 2 · b.",p:["<b>Flächeninhalt:</b> wie viel Platz innen ist (cm²).","<b>Umfang:</b> wie lang der Rand ist (cm).","Quadrat: A = a · a, U = 4 · a"],f:figRect,b:[["a = 5 cm, b = 3 cm","A = 15 cm², U = 16 cm"]],m:"Umfang in cm, Fläche in cm².",
 g:()=>{const a=R(3,15),b=R(2,12);return R(0,1)?N(`Rechteck ${a} cm × ${b} cm. Flächeninhalt?`,a*b,[2*a+2*b,a+b,a*b+a]," cm²"):N(`Rechteck ${a} cm × ${b} cm. Umfang?`,2*(a+b),[a*b,a+b,2*a+b]," cm")}},
 {t:"Flächeninhalt verschiedener Figuren",s:199,k:"Schwierige Figuren zerlegt man in Rechtecke oder ergänzt sie zu einem.",p:["<b>Zerlegen:</b> in Teile schneiden und die Flächen addieren.","<b>Ergänzen:</b> großes Rechteck minus fehlendes Stück.","Ein rechtwinkliges Dreieck ist ein halbes Rechteck."],b:[["L-Form: 6 × 4 cm ohne eine Ecke 2 × 2 cm","24 − 4 = 20 cm²"],["Rechtwinkliges Dreieck mit 6 cm und 4 cm","6 · 4 : 2 = 12 cm²"]],m:"Beim Zerlegen darf kein Stück doppelt gezählt werden.",
 g:()=>{const a=R(5,12),b=R(4,10),c=R(2,a-2),d=R(2,b-2);if(R(0,1))return N(`Aus einem ${a}×${b}-cm-Rechteck wird eine Ecke ${c}×${d} cm ausgeschnitten. Restfläche?`,a*b-c*d,[a*b,a*b+c*d,a*b-c-d]," cm²");const x=2*R(2,7),y=R(3,10);return N(`Rechtwinkliges Dreieck mit den kurzen Seiten ${x} cm und ${y} cm. Fläche?`,x*y/2,[x*y,x+y,x*y/2+y]," cm²")}},
-{t:"Netz und Schrägbild",s:203,k:"Ein Netz ist ein aufgeklappter Körper. Ein Schrägbild zeigt ihn räumlich.",p:["Ein Quader hat <b>6 Flächen, 12 Kanten, 8 Ecken</b>.","Gegenüberliegende Flächen sind gleich groß.","Schrägbild: Kanten nach hinten im 45°-Winkel und halb so lang zeichnen.","Verdeckte Kanten gestrichelt."],f:figNet,b:[["Würfelnetz","besteht aus 6 gleichen Quadraten."]],m:"Nicht jede Anordnung aus 6 Quadraten lässt sich zum Würfel falten.",
+{t:"Netz und Schrägbild",s:203,k:"Ein Netz ist ein aufgeklappter Körper. Ein Schrägbild zeigt ihn räumlich.",p:["Ein Quader hat <b>6 Flächen, 12 Kanten, 8 Ecken</b>.","Gegenüberliegende Flächen sind gleich groß.","Schrägbild: Kanten nach hinten schräg und verkürzt zeichnen.","Verdeckte Kanten gestrichelt."],f:figNet,b:[["Würfelnetz","besteht aus 6 gleichen Quadraten."]],m:"Nicht jede Anordnung aus 6 Quadraten lässt sich zum Würfel falten.",
 g:()=>{if(R(0,1)){const [w,a]=P([["Flächen",6],["Kanten",12],["Ecken",8]]);return N(`Wie viele ${w} hat ein Quader?`,a,[4,6,8,10,12])}const k=R(2,12)*2;return N(`Eine Kante geht ${k} cm nach hinten. Wie lang zeichnest du sie im Schrägbild?`,k/2,[k,2*k,k/2+1]," cm")}},
 {t:"Oberflächeninhalt des Quaders",s:207,k:"Oberfläche = alle 6 Flächen zusammen: O = 2 · (a·b + a·c + b·c)",p:["Je zwei Flächen sind gleich: unten/oben, vorne/hinten, links/rechts.","Würfel: O = 6 · a · a"],f:figNet,b:[["a = 4, b = 3, c = 2 cm","O = 2 · (12 + 8 + 6) = 52 cm²"],["Würfel mit a = 5 cm","O = 6 · 25 = 150 cm²"]],m:"Die 2 vor der Klammer nicht vergessen.",
 g:()=>{const a=R(2,9),b=R(2,7),c=R(2,6);if(R(0,2)===0)return N(`Würfel mit Kante ${a} cm. Oberfläche?`,6*a*a,[a*a*a,4*a*a,6*a]," cm²");const s=a*b+a*c+b*c;return N(`Quader ${a} × ${b} × ${c} cm. Oberfläche?`,2*s,[s,a*b*c,4*(a+b+c)]," cm²")}}]}];
@@ -357,14 +357,14 @@ const el=e.target.closest("[data-go]");if(!el||el.disabled)return;const to=el.da
 window.addEventListener("hashchange",route);
 route();
 </script>
-<script src="mathe-extra.js?v=3.7"></script>
-<script src="ton.js?v=3.7"></script>
-<script src="trainer.js?v=3.7"></script>
-<script src="mathe-train.js?v=3.7"></script>
-<script src="version.js?v=3.7"></script>
-<script src="duo.js?v=3.7"></script>
-<script src="figuren.js?v=3.7"></script>
-<script src="feste.js?v=3.7"></script>
-<script src="einstellungen.js?v=3.7"></script>
+<script src="mathe-extra.js?v=3.8"></script>
+<script src="ton.js?v=3.8"></script>
+<script src="trainer.js?v=3.8"></script>
+<script src="mathe-train.js?v=3.8"></script>
+<script src="version.js?v=3.8"></script>
+<script src="duo.js?v=3.8"></script>
+<script src="figuren.js?v=3.8"></script>
+<script src="feste.js?v=3.8"></script>
+<script src="einstellungen.js?v=3.8"></script>
 </body>
 </html>
