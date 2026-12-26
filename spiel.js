@@ -30,7 +30,7 @@ function nimm(){if(cookie())return true;if(versuche()<1)return false;versuche(-1
 const zurueck=()=>{if(!cookie())versuche(1)};
 function kaufBox(){const g=cookie()?Infinity:read().gems;return `<div class="bo-kauf">${[[1,10],[5,40]].map(([k,p])=>`<button type="button" class="btn secondary" data-kauf="${k}" data-preis="${p}" ${g<p?"disabled":""}>${k} Versuch${k>1?"e":""}<br>${p} 💎</button>`).join("")}</div>`}
 /* Kauf-Karte für die Startbildschirme von Sternenflug und Tic-Tac-Toe */
-const kaufKarte=()=>{const g=view().gems;return `<div class="card2"><h3>💎 Versuche kaufen</h3><p>Du hast ${g===Infinity?"∞":g} Juwelen. Die Versuche gelten für Breakout, Sternenflug und Tic-Tac-Toe. Jeden Tag gibt es einen gratis, wenn du keinen mehr hast.</p>${kaufBox()}</div>`};
+const kaufKarte=()=>{const g=view().gems;return `<div class="card2"><h3>💎 Versuche kaufen</h3><p>Du hast ${g===Infinity?"∞":g} Juwelen. Die Versuche gelten für Blocksturm, Breakout, Sternenflug und Tic-Tac-Toe. Jeden Tag gibt es einen gratis, wenn du keinen mehr hast.</p>${kaufBox()}</div>`};
 function kaufe(b){if(!W.spend(+b.dataset.preis))return false;versuche(+b.dataset.kauf);return true}
 const W={anzahl,nimm,zurueck,kaufBox,kaufKarte,kaufe,versuche,day,get:view,change,toast,name,cookie,
  setName(n){try{localStorage.setItem("lernstudio-name",n)}catch(e){}paint()},

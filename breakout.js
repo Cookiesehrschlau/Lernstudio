@@ -20,7 +20,7 @@ function lobby(msg=""){
  <div class="bo-zahlen"><div><b>${n}</b>Versuche</div><div><b>${s.best}</b>Rekord</div><div><b>${s.level}</b>bestes Level</div></div>
  ${msg?`<p class="t-msg">${msg}</p>`:""}
  <button type="button" class="btn" data-los ${s.tries||frei()?"":"disabled"}>${s.tries||frei()?"Spielen (1 Versuch)":"Keine Versuche"}</button></div>
- <div class="card2"><h3>💎 Versuche kaufen</h3><p>Du hast ${gems===Infinity?"∞":gems} Juwelen. Die Versuche gelten auch für Sternenflug und Tic-Tac-Toe. Jeden Tag gibt es einen gratis, wenn du keinen mehr hast.</p>
+ <div class="card2"><h3>💎 Versuche kaufen</h3><p>Du hast ${gems===Infinity?"∞":gems} Juwelen. Die Versuche gelten auch für Blocksturm, Sternenflug und Tic-Tac-Toe. Jeden Tag gibt es einen gratis, wenn du keinen mehr hast.</p>
  <div class="bo-kauf">${[[1,PREIS],PAKET].map(([k,p])=>`<button type="button" class="btn secondary" data-kauf="${k}" data-preis="${p}" ${gems<p?"disabled":""}>${k} Versuch${k>1?"e":""}<br>${p} 💎</button>`).join("")}</div>
  <small>Jedes erstmals am Tag geschaffte Level bringt 5 💎 zurück.</small></div>`;
 }
