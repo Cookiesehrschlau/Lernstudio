@@ -6,12 +6,21 @@ let view,back,raf=0,G=null;
 const rekord=()=>{try{return +localStorage.getItem(KEY)||0}catch(e){return 0}};
 const merke=v=>{try{localStorage.setItem(KEY,v)}catch(e){}};
 const stop=()=>{cancelAnimationFrame(raf);G=null;document.body.classList.remove("breakout")};
-function open(v,zurueck){view=v;back=()=>{stop();zurueck()};start()}
+function open(v,zurueck){view=v;back=()=>{stop();zurueck()};lobby()}
+const BILD=`<svg class="sp-bild" viewBox="0 0 360 130" aria-hidden="true"><rect width="360" height="130" fill="#1d1248"/><g fill="#cfd8ff"><circle cx="30" cy="22" r="2"/><circle cx="120" cy="104" r="1.5"/><circle cx="176" cy="18" r="1.5"/><circle cx="300" cy="66" r="2"/><circle cx="62" cy="88" r="1"/><circle cx="330" cy="14" r="1"/></g><g fill="#7df3ff"><path d="M236 0h6v26h-6zM236 98h6v32h-6z"/></g><g fill="#8d99c9"><path d="M216 26h46v12h-46zM216 86h46v12h-46z"/></g><path fill="#ffd43b" d="M239 50l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/><g transform="translate(98 66) rotate(-10) scale(1.5)"><path fill="#ff9f43" d="M-15-5-32 0-15 5z"/><path fill="#ff5d5d" d="M-6-8-17-16-15 0-17 16-6 8z"/><ellipse rx="18" ry="11" fill="#eef2ff"/><circle cx="5" r="5" fill="#4cc9f0"/></g></svg>`;
+function lobby(){
+ stop();const n=Wallet.anzahl();
+ view.innerHTML=`<button type="button" class="back" data-zurueck>← Spiele</button>
+ <div class="card2 bo-start">${BILD}<h2>🚀 Sternenflug</h2><p>Tippen gibt Schub. Flieg durch die <b>Laser-Tore</b>, sammle Sterne (+2) und schnapp dir den grünen Schutzschild. Ein Flug kostet 1 Versuch.</p>
+ <div class="bo-zahlen"><div><b>${n}</b>Versuche</div><div><b>${rekord()}</b>Rekord</div></div>
+ <button type="button" class="btn" data-los ${n===0?"disabled":""}>${n===0?"Keine Versuche":"Spielen (1 Versuch)"}</button></div>${Wallet.kaufKarte()}`;
+ view.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-zurueck"))back();else if(b.hasAttribute("data-los"))start();else if(b.dataset.kauf&&Wallet.kaufe(b))lobby()};
+}
 function start(){
  stop();document.body.classList.add("breakout");scrollTo(0,0);
  view.innerHTML=`<div class="bo-top"><button type="button" class="back" data-ende aria-label="Beenden">✕</button><div><b class="fl-punkte">0</b><small>Punkte</small></div><div><b>${rekord()}</b><small>Rekord</small></div><div><b class="fl-versuche">${Wallet.anzahl()}</b><small>Versuche</small></div></div>
  <div class="fl-buehne"><canvas aria-label="Sternenflug: tippen für Schub"></canvas><div class="fl-ende"></div></div>`;
- view.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-ende"))back();else if(b.hasAttribute("data-neu"))start();else if(b.dataset.kauf&&Wallet.kaufe(b))start()};
+ view.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-ende"))lobby();else if(b.hasAttribute("data-neu"))start();else if(b.dataset.kauf&&Wallet.kaufe(b))start()};
  const c=view.querySelector("canvas"),breit=Math.min(view.clientWidth,480,(innerHeight-130)*W/H),dpr=Math.min(devicePixelRatio||1,3);
  c.style.width=breit+"px";c.style.height=breit*H/W+"px";c.width=breit*dpr;c.height=breit*H/W*dpr;
  const x=c.getContext("2d");x.scale(c.width/W,c.width/W);

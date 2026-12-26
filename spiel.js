@@ -21,6 +21,7 @@ function versuche(n=0){
  let s=js("lernstudio-breakout");s=Object.assign({tries:1,day:"",best:0,level:1,paid:{}},s);
  if(s.day!==day()){if(s.day&&!s.tries)s.tries=1;s.day=day();s.paid={}}
  s.tries+=n;try{localStorage.setItem("lernstudio-breakout",JSON.stringify(s))}catch(e){}
+ if(n)paint();
  return s.tries;
 }
 /* Ein gemeinsamer Vorrat für Breakout, Sternenflug und Tic-Tac-Toe */
@@ -28,8 +29,10 @@ const anzahl=()=>cookie()?"∞":versuche();
 function nimm(){if(cookie())return true;if(versuche()<1)return false;versuche(-1);return true}
 const zurueck=()=>{if(!cookie())versuche(1)};
 function kaufBox(){const g=cookie()?Infinity:read().gems;return `<div class="bo-kauf">${[[1,10],[5,40]].map(([k,p])=>`<button type="button" class="btn secondary" data-kauf="${k}" data-preis="${p}" ${g<p?"disabled":""}>${k} Versuch${k>1?"e":""}<br>${p} 💎</button>`).join("")}</div>`}
+/* Kauf-Karte für die Startbildschirme von Sternenflug und Tic-Tac-Toe */
+const kaufKarte=()=>{const g=view().gems;return `<div class="card2"><h3>💎 Versuche kaufen</h3><p>Du hast ${g===Infinity?"∞":g} Juwelen. Die Versuche gelten für Breakout, Sternenflug und Tic-Tac-Toe. Jeden Tag gibt es einen gratis, wenn du keinen mehr hast.</p>${kaufBox()}</div>`};
 function kaufe(b){if(!W.spend(+b.dataset.preis))return false;versuche(+b.dataset.kauf);return true}
-const W={anzahl,nimm,zurueck,kaufBox,kaufe,versuche,day,get:view,change,toast,name,cookie,
+const W={anzahl,nimm,zurueck,kaufBox,kaufKarte,kaufe,versuche,day,get:view,change,toast,name,cookie,
  setName(n){try{localStorage.setItem("lernstudio-name",n)}catch(e){}paint()},
  addGems(n){if(n>0){change(s=>{s.gems+=n});toast(`+${n} 💎`)}},
  spend(n){if(cookie())return true;return change(s=>{if(s.gems<n)return false;s.gems-=n;return true})},
@@ -51,7 +54,7 @@ const bar=document.createElement("nav");bar.className="botnav";
 const hud=document.createElement("a");hud.className="hudbar";hud.href="pfad.html#shop";
 function paint(){
  const s=view(),streak=window.Profil?Profil.get().streak:0;
- hud.innerHTML=`<span>🔥 ${streak}</span><span>💎 ${s.gems===Infinity?"∞":s.gems}</span><span>${s.freeze?"🧊 "+s.freeze:""}</span>`;
+ hud.innerHTML=`<span>🔥 ${streak}</span><span>💎 ${s.gems===Infinity?"∞":s.gems}</span>${here==="spiele.html"?`<span title="Versuche">🎮 ${anzahl()}</span>`:""}<span>${s.freeze?"🧊 "+s.freeze:""}</span>`;
  const open=W.quests().filter(q=>q.done&&!q.claimed).length+(s.chest!==day()?1:0),cur=here+location.hash;
  bar.innerHTML=items.map(([h,i,n])=>{const on=h===cur||(h===here&&!items.some(x=>x[0]===cur));return `<a href="${h}" class="${on?"on":""}"><span>${i==="kalender"?Symbole.kalender():Symbole[i]}${n==="Shop"&&open?'<i class="dot"></i>':""}</span>${n}</a>`}).join("");
 }

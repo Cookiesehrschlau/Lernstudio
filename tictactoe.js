@@ -28,15 +28,27 @@ function computer(f){
  if(gewinn!==undefined)return gewinn;if(block!==undefined)return block;
  return Math.random()<.45?beste(f):zufall(frei(f));
 }
-function open(v,zurueck){view=v;back=()=>{G=null;zurueck()};runde=0;neu()}
+function open(v,zurueck){view=v;back=()=>{G=null;zurueck()};lobby()}
+const BILD=`<div class="sp-bild tt-bild" aria-hidden="true">${[X,"",O,"",X,"",O,"",X].map(z=>`<i>${z}</i>`).join("")}</div>`;
+const stufenKnoepfe=()=>`<div class="tt-stufen">${Object.entries(STUFEN).map(([k,n])=>`<button type="button" data-stufe="${k}" class="${k===stufe?"on":""}">${n}</button>`).join("")}</div>`;
+function lobby(){
+ G=null;scrollTo(0,0);const s=load()[stufe]||{s:0,n:0,u:0},n=Wallet.anzahl();
+ view.innerHTML=`<button type="button" class="back" data-zurueck>← Spiele</button>
+ <div class="card2 bo-start">${BILD}<h2>❌ Tic-Tac-Toe</h2><p>Drei in einer Reihe gegen den Computer. <b>Nur eine Niederlage</b> kostet einen Versuch, Sieg und Remis sind frei.</p>
+ ${stufenKnoepfe()}
+ <div class="bo-zahlen"><div><b>${n}</b>Versuche</div><div><b>${s.s}</b>Siege</div><div><b>${s.u}</b>Remis</div></div>
+ <button type="button" class="btn" data-los ${n===0?"disabled":""}>${n===0?"Keine Versuche":"Spielen"}</button></div>${Wallet.kaufKarte()}`;
+ view.onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(b.hasAttribute("data-zurueck"))back();else if(b.hasAttribute("data-los")){runde=0;neu()}else if(d.stufe){stufe=d.stufe;lobby()}else if(d.kauf&&Wallet.kaufe(b))lobby()};
+}
 function neu(){
  /* wer anfängt, wechselt jede Runde */
  G={f:Array(9).fill(""),dran:runde++%2?"O":"X",ende:null,letzt:-1};scrollTo(0,0);male();if(G.dran==="O")zieht();
 }
 function male(){
  const s=load()[stufe]||{s:0,n:0,u:0},e=G.ende;
- view.innerHTML=`<button type="button" class="back" data-zurueck>← Spiele</button>
- <div class="tt-stufen">${Object.entries(STUFEN).map(([k,n])=>`<button type="button" data-stufe="${k}" class="${k===stufe?"on":""}">${n}</button>`).join("")}</div>
+ view.innerHTML=`<button type="button" class="back" data-zurueck>← Zurück</button>
+ ${stufenKnoepfe()}
  <p class="tt-versuche">Versuche: <b>${Wallet.anzahl()}</b> · nur eine Niederlage kostet einen</p>
  <div class="bo-zahlen tt-stand"><div><b>${s.s}</b>Du</div><div><b>${s.u}</b>Remis</div><div><b>${s.n}</b>Computer</div></div>
  <p class="tt-status">${e?e.wer==="X"?"Du hast gewonnen! 🎉":e.wer==="O"?"Der Computer gewinnt.":"Unentschieden!":G.dran==="X"?"Du bist dran (X)":"Computer überlegt …"}</p>
@@ -55,7 +67,7 @@ function setze(i){
 function zieht(){const game=G;setTimeout(()=>{if(G===game&&!G.ende)setze(computer(G.f))},450)}
 function klick(e){
  const b=e.target.closest("button");if(!b||!G)return;const d=b.dataset;
- if(b.hasAttribute("data-zurueck"))back();else if(b.hasAttribute("data-neu"))neu();
+ if(b.hasAttribute("data-zurueck"))lobby();else if(b.hasAttribute("data-neu"))neu();
  else if(d.stufe){stufe=d.stufe;runde=0;neu()}
  else if(d.kauf){if(Wallet.kaufe(b))male()}
  else if(d.feld&&G.dran==="X"&&!G.ende&&!G.f[d.feld]){
