@@ -87,7 +87,7 @@ function renderAbfrage(){
  view.onclick=e=>{if(e.target.closest("[data-go]"))startAbfrage()};
 }
 /* ---------- Belohnungen und Shop ---------- */
-const SHOP=[["versuch1","🧱","1 Breakout-Versuch","Ein Lauf im Breakout-Spiel",10],["versuch5","🧱","5 Breakout-Versuche","Zum Sparpreis",40],["freeze","🧊","Serien-Schutz","Rettet deine Serie an einem verpassten Tag (höchstens 2)",100],
+const SHOP=[["versuch1","🧱","1 Spiel-Versuch","Für Breakout, Sternenflug und Tic-Tac-Toe",10],["versuch5","🧱","5 Spiel-Versuche","Zum Sparpreis",40],["freeze","🧊","Serien-Schutz","Rettet deine Serie an einem verpassten Tag (höchstens 2)",100],
  ["brett-gruen","🟩","Schachbrett Grün","Dein Startbrett",0],["brett-holz","🟫","Schachbrett Holz","Warmes Holz-Design",80],["brett-blau","🟦","Schachbrett Ozean","Kühles Blau",80],["brett-lila","🟪","Schachbrett Galaxie","Lila für Profis",150]];
 function renderShop(){
  const s=Wallet.get(),chest=s.chest===Wallet.day();

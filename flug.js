@@ -9,18 +9,25 @@ const stop=()=>{cancelAnimationFrame(raf);G=null;document.body.classList.remove(
 function open(v,zurueck){view=v;back=()=>{stop();zurueck()};start()}
 function start(){
  stop();document.body.classList.add("breakout");scrollTo(0,0);
- view.innerHTML=`<div class="bo-top"><button type="button" class="back" data-ende aria-label="Beenden">✕</button><div><b class="fl-punkte">0</b><small>Punkte</small></div><div><b>${rekord()}</b><small>Rekord</small></div></div>
- <canvas aria-label="Sternenflug: tippen für Schub"></canvas><div class="fl-ende"></div>`;
- view.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-ende"))back();else if(b.hasAttribute("data-neu"))start()};
+ view.innerHTML=`<div class="bo-top"><button type="button" class="back" data-ende aria-label="Beenden">✕</button><div><b class="fl-punkte">0</b><small>Punkte</small></div><div><b>${rekord()}</b><small>Rekord</small></div><div><b class="fl-versuche">${Wallet.anzahl()}</b><small>Versuche</small></div></div>
+ <div class="fl-buehne"><canvas aria-label="Sternenflug: tippen für Schub"></canvas><div class="fl-ende"></div></div>`;
+ view.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-ende"))back();else if(b.hasAttribute("data-neu"))start();else if(b.dataset.kauf&&Wallet.kaufe(b))start()};
  const c=view.querySelector("canvas"),breit=Math.min(view.clientWidth,480,(innerHeight-130)*W/H),dpr=Math.min(devicePixelRatio||1,3);
  c.style.width=breit+"px";c.style.height=breit*H/W+"px";c.width=breit*dpr;c.height=breit*H/W*dpr;
  const x=c.getContext("2d");x.scale(c.width/W,c.width/W);
  G={x,y:H/2,vy:0,t:0,last:0,punkte:0,tore:[],naechstes:0,zahl:0,los:false,aus:false,schild:false,schutz:0,
   himmel:Array.from({length:50},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.4}))};
  c.onpointerdown=e=>{e.preventDefault();schub()};
+ if(Wallet.anzahl()===0)leer();
  raf=requestAnimationFrame(tick);
 }
-function schub(){if(!G||G.aus)return;G.los=true;G.vy=SCHUB}
+function leer(){view.querySelector(".fl-ende").innerHTML=`<div class="card2"><h3>Keine Versuche</h3><p>Kauf neue oder komm morgen wieder.</p>${Wallet.kaufBox()}</div>`}
+/* Der Versuch wird erst beim ersten Tippen verbraucht */
+function schub(){
+ if(!G||G.aus)return;
+ if(!G.los){if(!Wallet.nimm())return leer();G.los=true;view.querySelector(".fl-versuche").textContent=Wallet.anzahl()}
+ G.vy=SCHUB;
+}
 function tor(px){
  const n=G.zahl++,luecke=Math.max(128,172-n*2.5);
  G.tore.push({x:px,mitte:110+Math.random()*(H-220),luecke,phase:Math.random()*6,weg:n>=8?Math.min(50,18+n):0,vorbei:false,
@@ -34,7 +41,7 @@ function treffer(){
 }
 function ende(){
  G.aus=true;const alt=rekord(),neu=G.punkte>alt;if(neu)merke(G.punkte);
- const game=G;setTimeout(()=>{if(G!==game)return;view.querySelector(".fl-ende").innerHTML=`<div class="card2"><h3>${neu?"Neuer Rekord! 🏆":"Abgestürzt"}</h3><p><b>${game.punkte}</b> Punkte · Rekord ${Math.max(alt,game.punkte)}</p><button type="button" class="btn" data-neu>Nochmal</button></div>`},350);
+ const game=G;setTimeout(()=>{if(G!==game)return;view.querySelector(".fl-ende").innerHTML=`<div class="card2"><h3>${neu?"Neuer Rekord! 🏆":"Abgestürzt"}</h3><p><b>${game.punkte}</b> Punkte · Rekord ${Math.max(alt,game.punkte)}</p><button type="button" class="btn" data-neu>Nochmal (1 Versuch)</button></div>`},350);
 }
 function update(dt){
  G.t+=dt;G.schutz=Math.max(0,G.schutz-dt);
@@ -75,7 +82,7 @@ function male(){
  x.fillStyle="#eef2ff";x.beginPath();x.ellipse(0,0,18,11,0,0,7);x.fill();
  x.fillStyle="#4cc9f0";x.beginPath();x.arc(5,0,5,0,7);x.fill();x.restore();
  if(G.schild||G.schutz>0){x.strokeStyle=G.schild?"#5ee08a":"rgba(94,224,138,.45)";x.lineWidth=3;x.beginPath();x.arc(X,G.y,24,0,7);x.stroke()}
- if(!G.los){x.fillStyle="#fff";x.font="800 20px system-ui";x.textAlign="center";x.fillText("Tippen zum Starten",W/2,H/2-70);x.font="600 14px system-ui";x.fillText("Sterne +2 · grüner Ring = Schutzschild",W/2,H/2+75)}
+ if(!G.los&&Wallet.anzahl()!==0){x.fillStyle="#fff";x.font="800 20px system-ui";x.textAlign="center";x.fillText("Tippen zum Starten",W/2,H/2-70);x.font="600 14px system-ui";x.fillText("Sterne +2 · grüner Ring = Schutzschild",W/2,H/2+75);x.fillText("Ein Flug kostet 1 Versuch",W/2,H/2+98)}
 }
 function tick(now){
  if(!G)return;if(!document.body.contains(G.x.canvas))return stop();

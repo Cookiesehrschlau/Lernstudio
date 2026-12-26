@@ -23,7 +23,13 @@ function versuche(n=0){
  s.tries+=n;try{localStorage.setItem("lernstudio-breakout",JSON.stringify(s))}catch(e){}
  return s.tries;
 }
-const W={versuche,day,get:view,change,toast,name,cookie,
+/* Ein gemeinsamer Vorrat für Breakout, Sternenflug und Tic-Tac-Toe */
+const anzahl=()=>cookie()?"∞":versuche();
+function nimm(){if(cookie())return true;if(versuche()<1)return false;versuche(-1);return true}
+const zurueck=()=>{if(!cookie())versuche(1)};
+function kaufBox(){const g=cookie()?Infinity:read().gems;return `<div class="bo-kauf">${[[1,10],[5,40]].map(([k,p])=>`<button type="button" class="btn secondary" data-kauf="${k}" data-preis="${p}" ${g<p?"disabled":""}>${k} Versuch${k>1?"e":""}<br>${p} 💎</button>`).join("")}</div>`}
+function kaufe(b){if(!W.spend(+b.dataset.preis))return false;versuche(+b.dataset.kauf);return true}
+const W={anzahl,nimm,zurueck,kaufBox,kaufe,versuche,day,get:view,change,toast,name,cookie,
  setName(n){try{localStorage.setItem("lernstudio-name",n)}catch(e){}paint()},
  addGems(n){if(n>0){change(s=>{s.gems+=n});toast(`+${n} 💎`)}},
  spend(n){if(cookie())return true;return change(s=>{if(s.gems<n)return false;s.gems-=n;return true})},
