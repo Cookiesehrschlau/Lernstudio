@@ -1,0 +1,29 @@
+/* erzeugt von werkzeug/kompat_bauen.py */
+@supports not (color:color-mix(in srgb,red 50%,blue)){
+.fachwahl button.on{background:var(--surface)}
+body.dark{--hell:#fff}
+:root{--edge:var(--accent);--line:var(--border)}
+.list [data-go^="thema/"].neu .num{outline:6px solid var(--accent)}
+.look-row button.on{background:var(--surface)}
+.botnav a.on{background:var(--accent)}
+.ans.sel{background:var(--surface)}
+.seg .on,.chip.on,.arten .on{background:var(--surface)}
+:root{--grad:linear-gradient(135deg,var(--accent),var(--accent))}
+.topbar{background:var(--surface)}
+.hero,.g-kurz{background:linear-gradient(120deg,var(--accent),#6d5dfc,var(--accent),var(--accent))}
+.pick,.tile,.g-card,.g-top-card,.g-acc,.flashcard{background-color:var(--surface)}
+body{background:radial-gradient(800px 400px at 100% 0,var(--accent),transparent 65%),radial-gradient(700px 500px at 0 100%,rgba(109,93,252,.12),transparent 65%),var(--bg)}
+header{background:var(--surface)}
+.hero{box-shadow:0 18px 40px var(--accent)}
+.num{background:var(--accent)}
+.warn{background:var(--surface)}
+.fig .f{fill:var(--accent)}
+.tiles .sel{background:var(--surface)}
+.memo .hit{background:var(--surface)}
+.node{box-shadow:0 8px 0 var(--accent)}
+.layouts .on{background:var(--surface)}
+.who.turn{background:var(--surface)}
+.movelist button.on{background:var(--accent)}
+.tt-stufen .on{background:var(--surface)}
+.tt-feld .sieg{background:var(--surface)}
+}

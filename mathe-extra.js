@@ -188,7 +188,7 @@ ordnen(){
 schatz(){
  let round=0,hits=0;const min=stand.pos>=4?-4:0;
  const next=()=>{const goal=[R(min,min?4:6),R(min,min?4:6)];let open=true;
-  show(head("🏴‍☠ Schatzsuche",`${round+1} / 5`)+`<div class="card center">Der Schatz liegt bei <b class="res">S(${F(goal[0])}|${F(goal[1])})</b></div><div class="card"><div id="map"></div><button class="btn" id="nx" hidden>Weiter →</button></div>`);
+  show(head("☠ Schatzsuche",`${round+1} / 5`)+`<div class="card center">Der Schatz liegt bei <b class="res">S(${F(goal[0])}|${F(goal[1])})</b></div><div class="card"><div id="map"></div><button class="btn" id="nx" hidden>Weiter →</button></div>`);
   const draw=board(el("#map"),min,(x,y)=>{if(!open)return;open=false;const ok=x===goal[0]&&y===goal[1];if(ok)hits++;setTimeout(()=>{if(!el("#map"))return;if(!ok)draw(goal,"");el("#map .res").textContent=ok?"💰 Gefunden!":`Daneben! Du warst bei (${F(x)}|${F(y)}). Der Kreis zeigt den Schatz.`},0);el("#map").querySelector(".grid").style.pointerEvents="none";el("#nx").hidden=false});
   el("#nx").onclick=()=>++round<5?next():finish("💰",`${hits} von 5 Schätzen`,"Erst nach rechts oder links, dann nach oben oder unten.",GAMES.schatz,hits*20);};
  next();

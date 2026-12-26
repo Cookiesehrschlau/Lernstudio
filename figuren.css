@@ -12,7 +12,7 @@
 .board.turning{overflow:visible}
 .promo .pc.svg,.promo .pc.disc{width:54px;height:54px}
 .look-over{position:fixed;inset:0;z-index:80;background:rgba(10,16,30,.6);display:flex;align-items:center;justify-content:center;padding:12px}
-.look-box{background:var(--surface);color:var(--text);border-radius:22px;padding:18px;width:min(440px,100%);max-height:92dvh;overflow:auto}.look-box h3{margin:0 0 10px}
+.look-box{background:var(--surface);color:var(--text);border-radius:22px;padding:18px;width:min(440px,100%);max-height:92vh;max-height:92dvh;overflow:auto}.look-box h3{margin:0 0 10px}
 .look-preview{display:grid;grid-template-columns:repeat(4,1fr);width:220px;margin:0 auto 12px;border-radius:8px;overflow:hidden}
 .look-preview>div{aspect-ratio:1;display:flex;align-items:center;justify-content:center}.look-preview>.l{background:var(--l)}.look-preview>.d{background:var(--d)}
 .look-preview .pc{width:92%;height:92%;display:flex;align-items:center;justify-content:center;font-size:40px}

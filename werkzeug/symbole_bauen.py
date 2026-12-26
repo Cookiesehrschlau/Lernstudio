@@ -214,5 +214,5 @@ rgba=lambda h:tuple(int(h[i:i+2],16)/255 for i in (1,3,5))+(1,)
 fb.setupCPAL([[rgba(c) for c in colors]]);fb.save('symbole.ttf')
 rs=[]
 for cp in sorted(cmap): rs.append('U+%X'%cp)
-open('symbole.css','w').write('/* erzeugt von werkzeug/symbole_bauen.py */\n@font-face{font-family:"LS Symbole";src:url("symbole.ttf") format("truetype");font-display:block;unicode-range:'+','.join(rs)+'}\n/* Eigene Symbole zuerst, danach eine runde Schrift */\n*,*::before,*::after{font-family:"LS Symbole",ui-rounded,"SF Pro Rounded",Nunito,system-ui,-apple-system,"Segoe UI",sans-serif!important}\n')
+open('symbole.css','w').write('/* erzeugt von werkzeug/symbole_bauen.py */\n@font-face{font-family:"LS Symbole";src:url(data:font/ttf;base64,'+__import__("base64").b64encode(open("symbole.ttf","rb").read()).decode()+') format("truetype"),url("symbole.ttf") format("truetype");font-display:block;unicode-range:'+','.join(rs)+'}\n/* Eigene Symbole zuerst, danach eine runde Schrift */\n*,*::before,*::after{font-family:"LS Symbole",ui-rounded,"SF Pro Rounded",Nunito,system-ui,-apple-system,"Segoe UI",sans-serif!important}\n')
 print(len(I),'Symbole')

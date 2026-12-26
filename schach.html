@@ -32,7 +32,7 @@ body.playing .botnav,body.playing .hudbar,body.playing header{display:none}body.
 .who{min-height:46px;padding:4px 8px;border-radius:14px;border:2px solid transparent}.who>span{font-size:28px}.who div{flex:1;line-height:1.2}.who i{display:block;font-style:normal;font-size:14px;min-height:17px;letter-spacing:-2px;color:var(--muted)}.who em{font-style:normal;font-weight:900;color:var(--accent)}
 .who.turn{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 .rot{transform:rotate(180deg)}
-.boardbox{position:relative;width:min(100%,max(260px,calc(100dvh - 250px)));margin:4px auto}
+.boardbox{position:relative;width:min(100%,max(260px,calc(100vh - 250px)));width:min(100%,max(260px,calc(100dvh - 250px)));margin:4px auto}
 .board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);aspect-ratio:1;container-type:inline-size;border-radius:8px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;--l:#ebecd0;--d:#739552}
 .board.brett-holz{--l:#f0d9b5;--d:#b58863}.board.brett-blau{--l:#dee3e6;--d:#5d89a8}.board.brett-lila{--l:#e8e0f4;--d:#7d62ad}
 .board>button{position:relative;border:0;padding:0;margin:0;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
@@ -53,7 +53,7 @@ body.playing .botnav,body.playing .hudbar,body.playing header{display:none}body.
 .movelist{font-size:14px;max-height:78px;overflow:auto;margin:6px 0;font-weight:700;line-height:1.9}.movelist small{color:var(--muted)}
 .movelist button{border:0;background:none;padding:1px 4px;border-radius:7px;font-weight:800}.movelist button.on{background:color-mix(in srgb,var(--accent) 25%,transparent)}
 .t-row .back{flex:1;padding:9px 4px;font-size:14px}
-.ana{display:flex;gap:6px;align-items:stretch;justify-content:center}.ana .boardbox{margin:4px 0;width:min(calc(100% - 30px),max(260px,calc(100dvh - 330px)))}
+.ana{display:flex;gap:6px;align-items:stretch;justify-content:center}.ana .boardbox{margin:4px 0;width:min(calc(100% - 30px),max(260px,calc(100vh - 330px)));width:min(calc(100% - 30px),max(260px,calc(100dvh - 330px)))}
 .evalbar{width:24px;margin:4px 0;position:relative;background:#403d39;border-radius:5px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;flex:none}
 .evalbar.flip{justify-content:flex-start}.evalbar i{display:block;height:50%;background:#fff;transition:height .5s}
 .evalbar b{position:absolute;left:0;right:0;text-align:center;font-size:9.5px;font-weight:900}.evalbar b.low{bottom:3px}.evalbar b.high{top:3px}.evalbar b.onw{color:#403d39}.evalbar b.onb{color:#fff}
@@ -65,36 +65,37 @@ body.playing .botnav,body.playing .hudbar,body.playing header{display:none}body.
 .summary table{width:100%;border-collapse:collapse;font-size:14px}.summary td,.summary th{padding:4px;text-align:center;overflow-wrap:anywhere}.summary td:first-child{text-align:left}.summary .acc td{font-size:19px;font-weight:900}
 .ask{text-align:center;font-weight:800;font-size:17px}.ask .back{width:100%}.ask .btn{width:100%;margin-bottom:10px}.ask .btn.red{background:#ea2b2b!important;border-color:#b81f1f!important;box-shadow:0 4px 0 #b81f1f!important}.ask h3{font-size:22px;margin:0}.ask p{margin:8px 0 16px}.ask-icon{font-size:56px;line-height:1.2;animation:askPop .35s ease-out}@keyframes askPop{from{transform:scale(.3);opacity:0}}
 .cc-form{display:flex;gap:8px}.cc-form input{flex:1;min-width:0}.cc-form .btn{width:auto;margin:0}
-.cc-list{display:grid;gap:8px;max-height:52dvh;overflow:auto}.cc-game{display:flex;gap:10px;align-items:center;text-align:left;background:var(--surface);border:2px solid var(--border);border-radius:15px;padding:9px}
+.cc-list{display:grid;gap:8px;max-height:52vh;max-height:52dvh;overflow:auto}.cc-game{display:flex;gap:10px;align-items:center;text-align:left;background:var(--surface);border:2px solid var(--border);border-radius:15px;padding:9px}
 .cc-game div{min-width:0;overflow-wrap:anywhere;line-height:1.3}.cc-game small{display:block;color:var(--muted)}
 .cc-res{flex:none;width:82px;text-align:center;border-radius:9px;padding:4px 0;font-size:12px;font-weight:900;color:#fff}.cc-res.win{background:#5a9e2f}.cc-res.draw{background:#8b8987}.cc-res.loss{background:#ca3431}.cc-more{width:100%;margin-top:8px}
 </style>
-<link rel="stylesheet" href="duo.css?v=3.9">
-<link rel="stylesheet" href="trainer.css?v=3.9">
-<link rel="stylesheet" href="spiel.css?v=3.9">
-<link rel="stylesheet" href="figuren.css?v=3.9">
-<link rel="stylesheet" href="app.css?v=3.9">
-<link rel="stylesheet" href="symbole.css?v=3.9">
+<link rel="stylesheet" href="duo.css?v=4.0">
+<link rel="stylesheet" href="trainer.css?v=4.0">
+<link rel="stylesheet" href="spiel.css?v=4.0">
+<link rel="stylesheet" href="figuren.css?v=4.0">
+<link rel="stylesheet" href="app.css?v=4.0">
+<link rel="stylesheet" href="symbole.css?v=4.0">
+<link rel="stylesheet" href="kompat.css?v=4.0">
 </head>
 <body>
 <header><a href="index.html" aria-label="Zur App"><img src="icon.svg" alt=""></a><b>Schach<small>Lernstudio</small></b></header>
 <main><div id="view"></div><p class="app-version"></p></main>
 <noscript><p style="padding:20px">Bitte JavaScript einschalten.</p></noscript>
-<script src="icons.js?v=3.9"></script>
-<script src="spiel.js?v=3.9"></script>
-<script src="profil.js?v=3.9"></script>
-<script src="version.js?v=3.9"></script>
-<script src="ton.js?v=3.9"></script>
-<script src="duo.js?v=3.9"></script>
-<script src="figuren.js?v=3.9"></script>
-<script src="note.js?v=3.9"></script>
-<script src="sf.js?v=3.9"></script>
-<script src="premove.js?v=3.9"></script>
-<script src="chesscom.js?v=3.9"></script>
-<script src="chess-core.js?v=3.9"></script>
-<script src="chess-engine.js?v=3.9"></script>
-<script src="schach.js?v=3.9"></script>
-<script src="feste.js?v=3.9"></script>
-<script src="einstellungen.js?v=3.9"></script>
+<script src="icons.js?v=4.0"></script>
+<script src="spiel.js?v=4.0"></script>
+<script src="profil.js?v=4.0"></script>
+<script src="version.js?v=4.0"></script>
+<script src="ton.js?v=4.0"></script>
+<script src="duo.js?v=4.0"></script>
+<script src="figuren.js?v=4.0"></script>
+<script src="note.js?v=4.0"></script>
+<script src="sf.js?v=4.0"></script>
+<script src="premove.js?v=4.0"></script>
+<script src="chesscom.js?v=4.0"></script>
+<script src="chess-core.js?v=4.0"></script>
+<script src="chess-engine.js?v=4.0"></script>
+<script src="schach.js?v=4.0"></script>
+<script src="feste.js?v=4.0"></script>
+<script src="einstellungen.js?v=4.0"></script>
 </body>
 </html>
